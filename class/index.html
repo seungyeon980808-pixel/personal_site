@@ -351,7 +351,7 @@ document.addEventListener('click',e=>{if(!e.target.closest('.scene')&&!e.target.
 
 /* ----- 전시실 배치 ----- */
 // 모든 책을 문구 둘레에 같은 크기로(12-01 안 A, 최신이 오른쪽 위). 너비 0이면 화면에 맞춰 크게
-const WIDE=[[84,26,150],[14,30,150],[10,80,120],[90,78,120],[30,12,110]];
+const WIDE=[[88,26,150],[12,30,150],[10,80,120],[90,78,120],[30,12,110]];
 const NARROW=[[80,14,84],[20,14,84],[84,90,84]];
 const bigW=()=>Math.round(narrowQ()?Math.min(innerWidth*.58,innerHeight*.34):Math.min(innerHeight*.58/1.414,innerWidth*.26));
 function layoutHall(){
