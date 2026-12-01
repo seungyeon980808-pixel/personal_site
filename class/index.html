@@ -350,9 +350,9 @@ function bind(root){
 document.addEventListener('click',e=>{if(!e.target.closest('.scene')&&!e.target.closest('.info')&&!e.target.closest('.viewer'))document.querySelectorAll('.slot.open').forEach(s=>setOpen(s,false))});
 
 /* ----- 전시실 배치 ----- */
-// 첫 책은 크게 글자 뒤에, 나머지는 둘레에 작게. 너비 0이면 화면에 맞춰 크게
-const WIDE=[[71,69,0],[13,30,138],[88,24,120],[10,80,110],[90,78,116],[30,12,96]];
-const NARROW=[[58,56,0],[18,14,80],[84,90,84]];
+// 모든 책을 문구 둘레에 같은 크기로(12-01 안 A, 최신이 오른쪽 위). 너비 0이면 화면에 맞춰 크게
+const WIDE=[[84,26,150],[14,30,150],[10,80,120],[90,78,120],[30,12,110]];
+const NARROW=[[80,14,84],[20,14,84],[84,90,84]];
 const bigW=()=>Math.round(narrowQ()?Math.min(innerWidth*.58,innerHeight*.34):Math.min(innerHeight*.58/1.414,innerWidth*.26));
 function layoutHall(){
   // 위치는 첫 화면(창 높이) 기준. 큰 책은 윗변이 문구 가운데쯤에서 시작한다
@@ -364,7 +364,7 @@ function layoutHall(){
   BOOKS.slice(0,spots.length).forEach((b,n)=>{
     const [x,y,w]=spots[n], W=w||bigW(), H=W*1.414;
     const cy=w?y/100*V:(narrow?.40:.40)*V+H/2;
-    hall.insertAdjacentHTML('beforeend',bookHTML(b,W,!narrow||n===0));
+    hall.insertAdjacentHTML('beforeend',bookHTML(b,W,!narrow));
     const s=hall.lastElementChild; s.style.left=x+'%'; s.style.top=cy+'px';
     need=Math.max(need,cy+H/2+110+innerHeight*.1+40); // 책 아래 라벨 + 스크롤 시차 여유
   });

@@ -28,9 +28,14 @@ def find_drive_folder():
         for my in os.listdir(base):
             if N(my) != '내 드라이브':
                 continue
-            for f in os.listdir(os.path.join(base, my)):
-                if N(f) == 'class 자료실':
-                    return os.path.join(base, my, f)
+            mine = os.path.join(base, my)
+            # 맨 위나 한 단계 아래(예: 「10. 개발/class 자료실」)에서 찾는다.
+            for parent in [mine] + [os.path.join(mine, d) for d in sorted(os.listdir(mine))]:
+                if not os.path.isdir(parent):
+                    continue
+                for f in os.listdir(parent):
+                    if N(f) == 'class 자료실':
+                        return os.path.join(parent, f)
     sys.exit('드라이브에서 「class 자료실」 폴더를 찾지 못했습니다.')
 
 
