@@ -1002,7 +1002,7 @@ async function copy() {
 }
 
 // ---- 요청문 ----
-const PLUGIN_VERSION = '0.1.0', RELEASED = false;
+const PLUGIN_VERSION = '0.1.1', RELEASED = false;
 const ZIP_URL = RELEASED ? `https://github.com/seungyeon980808-pixel/school-gongmun-plugin/archive/refs/tags/v${PLUGIN_VERSION}.zip` : 'https://github.com/seungyeon980808-pixel/school-gongmun-plugin/archive/refs/heads/main.zip';
 const ZIP_DIR = RELEASED ? `school-gongmun-v${PLUGIN_VERSION}` : 'school-gongmun-main';
 const TODAY = (() => { const d = new Date(); return { iso: `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`, ko: fmtDate(`${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}`) }; })();
@@ -1030,7 +1030,7 @@ function reqData() {
   }
   return {
     K, B, title: val('title'),
-    ask: `school-gongmun 스킬(5E_공문서)로 ${K}${josa(K)} 만들어 줘. 먼저 초안(시안 화면)으로 다듬고, 내가 「확정」이라고 하면 그때 한글(HWPX) 파일로 만들어 줘.`,
+    ask: `school-gongmun 스킬(5E_공문서)로 ${K}${josa(K)} 만들어 줘. 먼저 초안(시안 화면)으로 다듬고, 내가 「확정」이라고 하면 그때 한글(HWPX) 파일로 만들어 줘. 대화·질문·보고는 처음부터 끝까지 모두 한국어로 해 줘.`,
     secs: [
       { h: '문서 정보', rows: info },
       { h: '개요', rows: out },
@@ -1045,7 +1045,7 @@ function reqData() {
         '질문: 채팅으로는 시작에 꼭 필요한 것만 묻고, 나머지 모르는 값은 시안 화면의 「확인할 것」 칸으로 넘겨 줘(추천 답 포함, 근거 없는 날짜·금액·이름은 추천하지 말고 ○○로).',
         '내용: 위 「내용의 양」대로 써 줘. 보강한 문단은 노란 「제안」으로 표시해 줘. 내가 적은 쪽수와 날짜·장소, 꼭 지킬 것은 고정 사항으로 적어 두고 지켜 줘.',
         '초안: 실제 한글 모습 그대로의 검토 화면(serve)을 띄워 줘. 내가 의견을 보내면 반영한 뒤 곧바로 serve를 다시 띄워 줘. 열려 있는 화면이 저절로 새 판으로 바뀌니 채팅으로 나를 부르지 않아도 돼.',
-        '확정: 「확정」을 누르면 쪽 다듬기와 자동 검사(양식 흔적·편람 표기·요일·금액·파일 속성)를 하고, 파일 이름 끝에 _1.0을 붙여 작업 폴더에 저장한 뒤 `paper.py finish`로 마무리해 줘(작업기록.html, 작업 중 파일은 휴지통으로, 폴더 열기).'] },
+        '확정: 「확정」을 누르면 `paper.py finalize`로 쪽 다듬기와 저장을 한글 한 번에 하고(검토하는 동안에는 한글을 켜지 말고 rhwp 화면으로), 자동 검사(양식 흔적·편람 표기·요일·금액·파일 속성) 뒤 `paper.py finish`로 마무리해 줘(작업기록.html, 작업 중 파일은 휴지통으로, 폴더 열기).'] },
       { h: '준비 · school-gongmun 스킬이 아직 없을 때만', prep: true, list: [
         '먼저 이 요청서 전체를 작업 폴더에 `요청.md`로 저장해 줘.',
         '없는 것만 차례로 설치해 줘. 나는 「허용」만 누를 거야: Node.js LTS·Python 3 (winget install OpenJS.NodeJS.LTS / Python.Python.3.12) → py -m pip install pywin32 pymupdf (한글 쪽 그림·쪽수 확인용) → claude plugin marketplace add seungyeon980808-pixel/school-gongmun-plugin → claude plugin install school-gongmun@school-gongmun',
