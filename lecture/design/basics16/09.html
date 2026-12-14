@@ -1,0 +1,33 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="demo.css"></head><body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no:9, part:"③ 누를 때", key:"즉", name:"즉시 반응", en:"Response Time (0.1s)",
+  pain:"버튼을 눌렀는데 1초 넘게 아무 변화가 없으면 ‘안 눌렸나?’ 하고 두 번, 세 번 누르게 됩니다.",
+  fix:"누르는 순간(0.1초 이내) 버튼 색이나 문구가 바로 바뀌어 시스템이 받았음을 알립니다.",
+  ai:"즉시 반응(0.1초 규칙)에 맞게: 버튼을 누르자마자 색과 문구(‘처리 중… → 완료됨’)가 0.1초 안에 바뀌게 해 줘.",
+  mount(el, mode){
+    let clicks=0, sent=0, t=null;
+    const delay = mode==='bad' ? 1500 : 80;
+    el.innerHTML=`<div style="max-width:460px;margin:24px auto;text-align:center">
+      <div style="font-size:12px;color:#64748b;margin-bottom:14px">현재 설정된 반응 지연: <b style="color:${mode==='bad'?'#b91c1c':'#15803d'}">${delay}ms (${(delay/1000).toFixed(2)}초)</b></div>
+      <button class="m-btn pri" id="go" style="padding:14px 28px;font-size:15px;min-width:200px">보호자 동의서 제출</button>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:22px">
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px"><small style="color:#64748b;display:block">내가 누른 횟수</small><b id="c1" style="font-size:28px">0</b></div>
+        <div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:14px"><small style="color:#64748b;display:block">서버에 접수된 건수</small><b id="c2" style="font-size:28px;color:${mode==='bad'?'#b91c1c':'#15803d'}">0</b></div>
+      </div>
+      <p id="st" style="margin:14px 0 0;font-size:13.5px;color:#475569">버튼을 눌러 반응 속도를 느껴 보세요.</p></div>`;
+    const btn=el.querySelector('#go'), c1=el.querySelector('#c1'), c2=el.querySelector('#c2'), st=el.querySelector('#st');
+    btn.onclick=()=>{
+      clicks++; c1.textContent=clicks;
+      if(mode==='bad'){
+        t=setTimeout(()=>{ sent++; c2.textContent=sent; st.textContent=clicks>1?`반응이 없어 ${clicks}번 눌렀더니 중복 제출됐습니다!`:'1.5초 뒤에야 반응했습니다. 답답해서 한 번 더 누르게 됩니다.'; }, delay);
+      } else {
+        btn.disabled=true; btn.textContent='제출 중…';
+        t=setTimeout(()=>{ sent++; c2.textContent=sent; btn.textContent='제출 완료 ✓'; btn.style.background='#15803d'; st.textContent='0.08초 만에 즉시 상태가 바뀌어 중복 클릭이 0건입니다.'; }, delay);
+      }
+    };
+    return ()=>clearTimeout(t);
+  }
+});
+</script></body></html>

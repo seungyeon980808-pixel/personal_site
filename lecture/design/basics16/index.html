@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>한눈에 보는 디자인 기본 16가지 — 직접 체험하기</title>
+<meta property="og:title" content="불편하지 않은 웹의 기본 16가지 — 직접 체험 사전">
+<meta property="og:description" content="오시선명 · 묶펼익통 · 즉대신안 · 출유취엄. 안 지켰을 때와 지켰을 때를 직접 눌러 체험해 보세요.">
+<meta property="og:image" content="https://psy.ai.kr/lecture/design/assets/og-thumb.png">
+<style>
+  :root{--font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif}
+  *{box-sizing:border-box}
+  html,body{margin:0;min-height:100vh;background:#08090a;color:#f7f8f8;font:15px/1.55 var(--font);-webkit-font-smoothing:antialiased}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:14px 28px;border-bottom:1px solid rgba(255,255,255,.08)}
+  .top .brand{display:flex;align-items:center;gap:10px;font-size:13px;font-weight:600}
+  .top img{height:20px;filter:brightness(0) invert(1)}
+  .top a{color:#9ca3af;text-decoration:none;font-size:13px;border:1px solid rgba(255,255,255,.14);padding:5px 12px;border-radius:7px}
+  .top a:hover{color:#fff;border-color:rgba(255,255,255,.3)}
+  .wrap{max-width:1340px;margin:0 auto;padding:28px 24px 56px}
+  .hero{display:flex;justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap;margin-bottom:28px}
+  .hero h1{margin:0;font-size:38px;letter-spacing:-.04em;line-height:1.15}
+  .hero p{margin:8px 0 0;font-size:16px;color:#9ca3af}
+  .hero .sum{font-size:14px;color:#9ca3af;letter-spacing:.02em}
+  .hero .sum b{color:#f7f8f8}
+  .grid{display:grid;grid-template-columns:repeat(4,1fr);gap:22px}
+  .b-head{border-top:2px solid #fff;padding:14px 0 12px}
+  .b-head small{display:block;font-size:12px;color:#9ca3af;font-weight:600}
+  .b-chunk{font-size:26px;font-weight:800;letter-spacing:.06em;margin:4px 0 2px}
+  .b-head p{margin:0;font-size:13px;color:#6b7280}
+  .b-list{border-top:1px solid rgba(255,255,255,.08)}
+  .b-item{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:10px;align-items:center;padding:13px 6px;
+    border-bottom:1px solid rgba(255,255,255,.08);text-decoration:none;color:inherit;transition:background .12s}
+  .b-item:hover{background:rgba(255,255,255,.04)}
+  .b-k{font-size:17px;font-weight:800;text-align:center}
+  .b-txt b{display:block;font-size:15px;color:#f7f8f8;letter-spacing:-.01em}
+  .b-txt span{display:block;font-size:12.5px;color:#9ca3af;line-height:1.4;margin-top:2px}
+  .b-go{font-size:11.5px;color:#6b7280;white-space:nowrap}
+  .b-item:hover .b-go{color:#f7f8f8}
+
+  /* 체험 모달 */
+  .modal{position:fixed;inset:0;z-index:80;background:rgba(0,0,0,.78);backdrop-filter:blur(6px);display:none;place-items:center;padding:20px}
+  .modal.on{display:grid}
+  .m-box{width:min(1180px,96vw);height:min(760px,90vh);background:#08090a;border:1px solid rgba(255,255,255,.16);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+  .m-bar{display:flex;justify-content:space-between;align-items:center;padding:8px 14px;background:#101114;border-bottom:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#9ca3af}
+  .m-bar button,.m-bar a{background:transparent;border:1px solid rgba(255,255,255,.16);color:#f7f8f8;border-radius:6px;padding:4px 10px;font-size:12px;cursor:pointer;text-decoration:none}
+  .m-box iframe{flex:1;width:100%;border:0;background:#08090a}
+
+  @media (max-width:1024px){.grid{grid-template-columns:repeat(2,1fr)}}
+  @media (max-width:600px){.grid{grid-template-columns:1fr}.hero h1{font-size:28px}.wrap{padding:18px 14px 40px}}
+  body.embedded .top,body.embedded .hero{display:none}
+  body.embedded .wrap{padding:14px 20px 16px}
+  body.embedded .b-head{padding:8px 0 6px}
+  body.embedded .b-chunk{font-size:20px}
+  body.embedded .b-item{padding:8px 4px}
+  body.embedded .b-txt span{font-size:11.5px}
+</style>
+</head>
+<body>
+<script>if(window.self!==window.top)document.body.classList.add('embedded');</script>
+<header class="top">
+  <span class="brand"><img src="../assets/sen_symbol_ko01.png" alt="">디자인 기본 16가지 · 체험 사전</span>
+  <a href="../index.html#basics16">강의 화면으로 돌아가기</a>
+</header>
+<main class="wrap">
+  <div class="hero">
+    <div>
+      <h1>불편하지 않은 웹의 기본 16가지</h1>
+      <p>아무 항목이나 눌러 「안 지켰을 때 ↔ 지켰을 때」를 직접 체험해 보세요.</p>
+    </div>
+    <div class="sum"><b>오시선명</b> · <b>묶펼익통</b> · <b>즉대신안</b> · <b>출유취엄</b></div>
+  </div>
+  <div class="grid">
+    <section class="b-col">
+      <div class="b-head" style="border-top-color:#8fa8c8">
+        <small>① 열자마자</small>
+        <div class="b-chunk" style="color:#8fa8c8">오시선명</div>
+        <p>첫인상에서 안 막히게</p>
+      </div>
+      <div class="b-list">
+      <a class="b-item" href="01.html" data-open="01.html">
+        <span class="b-k" style="color:#8fa8c8">오</span>
+        <div class="b-txt"><b>5초 이해</b><span>열자마자 5초 안에 뭐 하는 곳인지 알게</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="02.html" data-open="02.html">
+        <span class="b-k" style="color:#8fa8c8">시</span>
+        <div class="b-txt"><b>시선 집중</b><span>한 화면에 가장 중요한 제목·버튼 하나만 강조</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="03.html" data-open="03.html">
+        <span class="b-k" style="color:#8fa8c8">선</span>
+        <div class="b-txt"><b>선택 축소</b><span>겹치는 칸을 빼고 첫 화면 선택지는 5개 안으로</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="04.html" data-open="04.html">
+        <span class="b-k" style="color:#8fa8c8">명</span>
+        <div class="b-txt"><b>명도 대비</b><span>흐린 회색 글씨 금지, 밝은 밖에서도 또렷하게</span></div>
+        <span class="b-go">체험 →</span>
+      </a></div>
+    </section>
+    <section class="b-col">
+      <div class="b-head" style="border-top-color:#74b89c">
+        <small>② 찾을 때</small>
+        <div class="b-chunk" style="color:#74b89c">묶펼익통</div>
+        <p>읽고 고르다 지치지 않게</p>
+      </div>
+      <div class="b-list">
+      <a class="b-item" href="05.html" data-open="05.html">
+        <span class="b-k" style="color:#74b89c">묶</span>
+        <div class="b-txt"><b>정보 묶음</b><span>15개 나열 금지, 3~5개 단위로 묶어 보여 주기</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="06.html" data-open="06.html">
+        <span class="b-k" style="color:#74b89c">펼</span>
+        <div class="b-txt"><b>단계 펼침</b><span>처음엔 제목만 보이고, 누르면 세부 내용 펼치기</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="07.html" data-open="07.html">
+        <span class="b-k" style="color:#74b89c">익</span>
+        <div class="b-txt"><b>익숙 배치</b><span>정부24·나이스처럼 늘 보던 자리에 두기</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="08.html" data-open="08.html">
+        <span class="b-k" style="color:#74b89c">통</span>
+        <div class="b-txt"><b>화면 통일</b><span>페이지가 바뀌어도 버튼 위치·색·용어를 같게</span></div>
+        <span class="b-go">체험 →</span>
+      </a></div>
+    </section>
+    <section class="b-col">
+      <div class="b-head" style="border-top-color:#a5b4fc">
+        <small>③ 누를 때</small>
+        <div class="b-chunk" style="color:#a5b4fc">즉대신안</div>
+        <p>반응 없어서 답답하지 않게</p>
+      </div>
+      <div class="b-list">
+      <a class="b-item" href="09.html" data-open="09.html">
+        <span class="b-k" style="color:#a5b4fc">즉</span>
+        <div class="b-txt"><b>즉시 반응</b><span>누르자마자 0.1초 안에 화면 상태가 바뀌게</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="10.html" data-open="10.html">
+        <span class="b-k" style="color:#a5b4fc">대</span>
+        <div class="b-txt"><b>대기 안내</b><span>1초 넘으면 빈 화면 대신 진행 표시·회색 뼈대</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="11.html" data-open="11.html">
+        <span class="b-k" style="color:#a5b4fc">신</span>
+        <div class="b-txt"><b>클릭 신호</b><span>눌리는 버튼과 읽는 글자를 모양으로 구분</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="12.html" data-open="12.html">
+        <span class="b-k" style="color:#a5b4fc">안</span>
+        <div class="b-txt"><b>쉬운 안내</b><span>오류 코드 대신 원인과 다음 행동을 일상 한국어로</span></div>
+        <span class="b-go">체험 →</span>
+      </a></div>
+    </section>
+    <section class="b-col">
+      <div class="b-head" style="border-top-color:#cbd5e1">
+        <small>④ 막힐 때·손</small>
+        <div class="b-chunk" style="color:#cbd5e1">출유취엄</div>
+        <p>실수하거나 한 손일 때도</p>
+      </div>
+      <div class="b-list">
+      <a class="b-item" href="13.html" data-open="13.html">
+        <span class="b-k" style="color:#cbd5e1">출</span>
+        <div class="b-txt"><b>다음 출구</b><span>「결과 없음」 대신 대안·근거·연락처 제시</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="14.html" data-open="14.html">
+        <span class="b-k" style="color:#cbd5e1">유</span>
+        <div class="b-txt"><b>유연 입력</b><span>띄어쓰기·하이픈(-)·오타는 알아서 보정</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="15.html" data-open="15.html">
+        <span class="b-k" style="color:#cbd5e1">취</span>
+        <div class="b-txt"><b>실행 취소</b><span>잘못 눌러도 언제든 닫기·뒤로·되돌리기(Undo)</span></div>
+        <span class="b-go">체험 →</span>
+      </a>
+      <a class="b-item" href="16.html" data-open="16.html">
+        <span class="b-k" style="color:#cbd5e1">엄</span>
+        <div class="b-txt"><b>엄지 배치</b><span>휴대폰 한 손 아래쪽 배치, 버튼 높이 44px 이상</span></div>
+        <span class="b-go">체험 →</span>
+      </a></div>
+    </section></div>
+</main>
+
+<div class="modal" id="modal">
+  <div class="m-box">
+    <div class="m-bar">
+      <span>직접 체험하기 (ESC로 닫기)</span>
+      <div style="display:flex;gap:8px"><a id="mNew" href="#" target="_blank">새 탭으로 열기 ↗</a><button id="mClose">닫기 ✕</button></div>
+    </div>
+    <iframe id="mFrame" src="about:blank"></iframe>
+  </div>
+</div>
+<script>
+const modal=document.getElementById('modal'), frame=document.getElementById('mFrame'), mNew=document.getElementById('mNew');
+document.querySelectorAll('[data-open]').forEach(a=>a.onclick=e=>{
+  e.preventDefault(); const u=a.dataset.open; frame.src=u; mNew.href=u; modal.classList.add('on');
+});
+const close=()=>{ modal.classList.remove('on'); frame.src='about:blank'; };
+document.getElementById('mClose').onclick=close;
+modal.onclick=e=>{ if(e.target===modal) close(); };
+addEventListener('keydown',e=>{ if(e.key==='Escape') close(); });
+</script>
+</body>
+</html>

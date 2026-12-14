@@ -1,0 +1,34 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:#f8fafc;color:#0f172a;word-break:keep-all}
+  .top{display:flex;align-items:center;gap:8px;padding:14px 18px;background:#fff;border-bottom:1px solid #e2e8f0}
+  .top img{height:20px}.top b{font-size:14px}
+  .hero{padding:28px 18px 22px;background:#fff;border-bottom:1px solid #e2e8f0}
+  .hero h1{margin:0 0 6px;font-size:22px;letter-spacing:-.03em}
+  .hero p{margin:0 0 16px;font-size:13px;color:#64748b}
+  .sbar{display:flex;gap:8px}
+  .sbar input{flex:1;border:1.5px solid #0f172a;border-radius:9px;padding:10px 12px;font-size:13.5px;outline:0}
+  .sbar button{background:#0f172a;color:#fff;border:0;border-radius:9px;padding:0 16px;font-size:13px;font-weight:700}
+  .sec{padding:16px 18px}
+  .grid4{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:16px}
+  .grid4 button{background:#fff;border:1px solid #cbd5e1;border-radius:9px;padding:11px;font-size:13px;font-weight:600;color:#1e293b;text-align:left;cursor:pointer}
+  .item{background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:13px;margin-bottom:8px}
+  .item b{display:block;font-size:13.5px;margin-bottom:4px}.item p{margin:0;font-size:12.5px;color:#475569}
+</style></head><body>
+<div class="top"><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#0f172a;color:#fff;font-size:11px;font-weight:800">대</span><b>대왕중학교</b></div>
+<div class="hero">
+  <h1>AI·에듀테크 안내 찾기</h1>
+  <p>서울시교육청 가이드라인 v1.0 근거 쪽수와 함께 찾습니다.</p>
+  <div class="sbar"><input id="q" placeholder="예: 학운위 심의, 동의서"><button id="go">찾기</button></div>
+</div>
+<div class="sec">
+  <div class="grid4"><button data-k="학운위">학운위 심의</button><button data-k="동의">보호자 동의서</button><button data-k="연령">연령 제한</button><button data-k="수행평가">수행평가</button></div>
+  <div id="list"></div>
+</div>
+<script>
+const ITEMS=[{"p": 28, "cat": "도입·심의", "q": "우리 반 앱, 학운위 심의를 받아야 하나요?", "a": "학생 개인정보를 수집하거나 교육과정 성취기준과 관련된 학습콘텐츠를 포함하면 학운위 심의 대상입니다."}, {"p": 29, "cat": "개인정보", "q": "보호자 사전 동의서는 언제 받나요?", "a": "학생 개인정보를 수집·이용하는 에듀테크 도입 전, 수집 항목과 목적을 알리고 사전 동의를 받습니다."}, {"p": 47, "cat": "학생·연령", "q": "만 14세 미만 학생이 생성형 AI를 써도 되나요?", "a": "서비스 약관상 연령 제한을 먼저 확인하고, 교사 계정 시연이나 교육용 안전 도구를 우선 활용합니다."}, {"p": 66, "cat": "수업·평가", "q": "수행평가에 AI를 써도 되나요?", "a": "평가 목적에 따라 허용 범위를 사전에 안내하고, AI 활용 여부와 출처를 명시하도록 지도합니다."}, {"p": 78, "cat": "학부모", "q": "가정에서 AI 사용 규칙은 어떻게 정하나요?", "a": "가정에서는 사용 시간·목적·개인정보 비공개 원칙을 부모와 함께 정합니다."}];
+const render=(v='')=>document.getElementById('list').innerHTML=ITEMS.filter(x=>!v||(x.q+x.a+x.cat).includes(v)).map(x=>`<div class="item"><b>${x.q}</b><p>${x.a} (${x.p}쪽)</p></div>`).join('')||'<p style="color:#64748b;font-size:13px">결과가 없습니다.</p>';
+document.getElementById('go').onclick=()=>render(document.getElementById('q').value.trim());
+document.querySelectorAll('.grid4 button').forEach(b=>b.onclick=()=>{ document.getElementById('q').value=b.dataset.k; render(b.dataset.k); });
+render();
+</script></body></html>

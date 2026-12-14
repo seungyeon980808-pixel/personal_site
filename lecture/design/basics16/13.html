@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 13, part: "④ 막힐 때·손", key: "출", name: "다음 출구", en: "Empty State · No Dead Ends",
+  pain: "검색 결과가 ‘0건’으로 끝나면 사용자는 그 자리에서 막혀 결국 담당 선생님께 전화를 겁니다.", fix: "결과가 없을 때도 비슷한 검색어 추천, 원문 전체 PDF, 담당 부서 내선 번호를 함께 보여 줍니다.", ai: "다음 출구(막다른 길 없애기)에 맞게: 검색 결과가 없을 때 비슷한 검색어 추천과 담당 부서 내선 번호를 같이 띄워 줘.",
+  mount(el, mode){
+
+      el.innerHTML=`<div style="max-width:480px;margin:20px auto">
+        <div style="display:flex;gap:8px;margin-bottom:18px"><input class="m-input" value="동의서 양식" readonly><button class="m-btn pri">검색</button></div>
+        ${mode==='bad'
+          ? `<div style="padding:36px;text-align:center;color:#9ca3af;border:1px dashed #e5e7eb;border-radius:10px">검색 결과가 없습니다.</div>`
+          : `<div style="padding:20px;border:1px solid #e2e8f0;background:#f8fafc;border-radius:10px">
+              <b style="display:block;margin-bottom:6px">「동의서 양식」 파일은 PDF에 따로 없습니다.</b>
+              <p style="font-size:13.5px;color:#475569;margin:0 0 14px">대신 동의서에 꼭 들어가야 할 항목(29쪽)과 담당 부서를 안내해 드립니다.</p>
+              <div style="display:flex;gap:8px;flex-wrap:wrap">
+                <button class="m-btn">29쪽 필수 항목 보기</button>
+                <button class="m-btn">정보부 내선 123</button>
+              </div></div>`}
+      </div>`;
+    
+  }
+});
+</script>
+</body>
+</html>

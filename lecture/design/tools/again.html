@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+<div class="wrap" style="display:grid;grid-template-columns:1fr 1fr 1.05fr;gap:18px;align-items:start">
+  <div>
+    <div style="font-size:12.5px;color:var(--sub);text-align:center;margin-bottom:8px">DESIGN.md 없이 · 1차시 한 방 <b style="color:#fff">3분 4초</b></div>
+    <div class="phone-box"><iframe src="../examples/ex0.html"></iframe></div>
+  </div>
+  <div>
+    <div style="font-size:12.5px;color:#a5b4fc;text-align:center;margin-bottom:8px">DESIGN.md와 함께 · <b style="color:#fff">2분 38초</b></div>
+    <div class="phone-box"><iframe src="../examples/ex4.html"></iframe></div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div class="card">
+      <div class="card-h"><span>내 한 방 다시 · 새 대화에 복사</span><button class="btn pri" id="cp">복사</button></div>
+      <pre id="pr">첨부한 서울시교육청 AI 가이드라인(PDF)으로 우리 학교 선생님들이 찾아 쓰는 안내 웹페이지를 만들어 줘.
+학교: (우리 학교), 학교 마크는 첨부 이미지야.
+대상: (1차시에 고른 대상) — 가이드라인 (그 쪽수)쪽을 중심으로.
+답에는 가이드라인 문장을 바꾸지 말고 따옴표로 옮기고 인쇄된 쪽수를 달아 줘. 원문에 없는 내용은 「담당자 확인」이라고 써 줘.
+첨부한 DESIGN.md의 규칙을 지켜 줘.</pre>
+    </div>
+    <div style="border-left:3px solid #a5b4fc;padding:6px 0 6px 14px">
+      <div style="font-size:12px;color:#a5b4fc;font-weight:700">핵심 노하우 ③</div>
+      <b style="font-size:17px;display:block;margin:3px 0">규칙으로 남기면, 다음 한 방은 90에서 시작합니다.</b>
+      <span style="font-size:13px;color:var(--sub)">오늘 3시간 고친 것이 다음 사람의 3분이 됩니다.</span>
+    </div>
+  </div>
+</div>
+<script>
+document.getElementById('cp').onclick=e=>copyTxt(document.getElementById('pr').textContent, e.currentTarget);
+</script>
+
+<script>
+window.copyTxt = async function(text, btn){
+  try{ await navigator.clipboard.writeText(text); }catch(_){}
+  if(btn){ const o=btn.textContent; btn.textContent='복사됨 ✓'; setTimeout(()=>btn.textContent=o, 1300); }
+};
+window.bindTimer = function(box, mins){
+  let left = mins*60, iv = null;
+  const b = box.querySelector('b'), go = box.querySelector('[data-go]'), rs = box.querySelector('[data-rs]');
+  const draw = () => { const a=Math.abs(left); b.textContent=(left<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); b.style.color=left<0?'#f87171':'#f7f8f8'; };
+  go.onclick = () => { if(iv){ clearInterval(iv); iv=null; go.textContent='이어서'; } else { go.textContent='멈춤'; iv=setInterval(()=>{ left--; draw(); }, 1000); } };
+  rs.onclick = () => { clearInterval(iv); iv=null; left=mins*60; go.textContent='시작'; draw(); };
+  draw();
+};
+</script>
+</body>
+</html>

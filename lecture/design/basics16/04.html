@@ -1,0 +1,28 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="demo.css"></head><body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no:4, part:"① 열자마자", key:"명", name:"명도 대비", en:"Color Contrast (4.5:1)",
+  pain:"연회색 바탕에 연회색 글씨를 쓰면 실내 모니터에선 그럴듯해 보여도, 햇빛 아래 휴대폰이나 빔프로젝터에서는 거의 안 보입니다.",
+  fix:"본문 글자와 바탕의 명도 대비를 4.5:1 이상으로 유지합니다.",
+  ai:"명도 대비 기준(4.5:1 이상)에 맞게: 흐린 연회색 본문 글씨를 짙은 색으로 바꾸고, 버튼 글자도 또렷하게 읽히게 해 줘.",
+  mount(el, mode){
+    const bad = mode==='bad';
+    el.innerHTML=`
+      <div style="display:flex;align-items:center;gap:12px;margin-bottom:16px;padding:10px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px">
+        <span style="font-size:12.5px;font-weight:700;color:#334155;white-space:nowrap">야외 햇빛 / 빔 반사</span>
+        <input type="range" id="sun" min="0" max="85" value="45" style="flex:1;accent-color:#0f172a">
+        <b id="sunV" style="font-size:12.5px;min-width:36px;text-align:right">45%</b>
+      </div>
+      <div style="position:relative;max-width:480px;margin:14px auto;padding:24px;border-radius:12px;background:${bad?'#f1f5f9':'#ffffff'};border:1px solid #e2e8f0;overflow:hidden">
+        <div style="font-size:12px;color:${bad?'#cbd5e1':'#475569'};margin-bottom:6px;font-weight:600">가이드라인 72쪽 · 교사 핵심 가이드 (대비 ${bad?'1.8 : 1':'14.2 : 1'})</div>
+        <h3 style="margin:0 0 10px;font-size:22px;color:${bad?'#94a3b8':'#0f172a'}">개인정보는 AI 대화창에 넣지 않습니다</h3>
+        <p style="margin:0 0 18px;font-size:15px;color:${bad?'#aeb8c4':'#334155'}">학생 실명, 학번, 사진, 성적 등 개인을 알아볼 수 있는 정보는 입력하지 않고 비식별 처리 후 사용합니다.</p>
+        <button class="m-btn" style="background:${bad?'#e2e8f0':'#0f172a'};color:${bad?'#94a3b8':'#ffffff'};border:0">확인했습니다</button>
+        <div id="glare" style="position:absolute;inset:0;background:linear-gradient(125deg,rgba(255,255,255,.92),rgba(255,255,255,.55));opacity:.45;pointer-events:none"></div>
+      </div>`;
+    const sun=el.querySelector('#sun'), v=el.querySelector('#sunV'), g=el.querySelector('#glare');
+    sun.oninput=()=>{ v.textContent=sun.value+'%'; g.style.opacity=sun.value/100; };
+  }
+});
+</script></body></html>

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 12, part: "③ 누를 때", key: "안", name: "쉬운 안내", en: "UX Writing",
+  pain: "「ERR_403_FORBIDDEN」 같은 기계어가 뜨면 사용자는 내가 뭘 잘못했는지, 다음에 뭘 해야 할지 전혀 모릅니다.", fix: "오류나 상태 안내에는 ① 무슨 일인지 ② 다음에 뭘 누르면 되는지를 일상 한국어로 씁니다.", ai: "쉬운 안내(UX 라이팅)에 맞게: 모든 오류·안내 문구에서 영어 코드와 전문 용어를 빼고, 원인과 다음 행동을 쉬운 한국어 한 줄로 바꿔 줘.",
+  mount(el, mode){
+
+      if(mode==='bad'){
+        el.innerHTML=`<div style="max-width:460px;margin:40px auto;border:1px solid #fca5a5;background:#fef2f2;border-radius:10px;padding:20px">
+          <b style="color:#b91c1c">Error 403: AUTH_TOKEN_EXPIRED</b>
+          <p style="font-size:13.5px;color:#7f1d1d;margin:8px 0 0">요청이 정상적으로 처리되지 않았습니다. 관리자에게 문의하십시오. (code: 0x8004)</p></div>`;
+      } else {
+        el.innerHTML=`<div style="max-width:460px;margin:40px auto;border:1px solid #e5e7eb;background:#f8fafc;border-radius:10px;padding:20px">
+          <b style="color:#0f172a">로그인 시간이 지났어요</b>
+          <p style="font-size:14px;color:#475569;margin:6px 0 16px">보안을 위해 30분 동안 움직임이 없어 로그아웃됐습니다. 다시 로그인하면 방금 보던 쪽으로 돌아갑니다.</p>
+          <button class="m-btn pri" onclick="this.textContent='다시 로그인됨 ✓'">다시 로그인하기</button></div>`;
+      }
+    
+  }
+});
+</script>
+</body>
+</html>

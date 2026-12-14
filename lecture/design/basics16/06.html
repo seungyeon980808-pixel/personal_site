@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 6, part: "② 찾을 때", key: "펼", name: "단계 펼침", en: "Progressive Disclosure",
+  pain: "당장 필요 없는 규정 전문까지 처음부터 다 펼쳐 놓으면 스크롤이 끝없어지고 정작 찾는 질문이 묻힙니다.", fix: "처음에는 질문 제목만 보여 주고, 사용자가 관심 있는 항목을 누를 때 세부 내용을 펼칩니다.", ai: "단계 펼침(점진적 공개)에 맞게: 자주 묻는 질문은 제목만 먼저 보이고, 클릭하면 답과 가이드라인 쪽수가 펼쳐지게 만들어 줘.",
+  mount(el, mode){
+
+      const faqs=[
+        ['우리 반에서 쓰려는 앱, 학운위 심의를 받아야 하나요?','학습지원 소프트웨어 중 학생 개인정보를 수집하거나 교육과정 성취기준과 관련된 학습콘텐츠를 포함하면 심의 대상입니다. (28쪽)'],
+        ['만 14세 미만 학생이 생성형 AI를 써도 되나요?','서비스 약관상 연령 제한을 확인하고, 교사 계정 시연이나 교육용 안전 도구를 우선 활용합니다. (47쪽)'],
+        ['수행평가에 AI를 써도 되나요?','평가 목적에 따라 허용 범위를 사전에 안내하고, AI 활용 여부와 출처를 명시하도록 합니다. (66쪽)']
+      ];
+      if(mode==='bad'){
+        el.innerHTML=`<div style="max-width:540px;margin:0 auto">${faqs.map(([q,a])=>`<div style="margin-bottom:14px;padding-bottom:14px;border-bottom:1px solid #e5e7eb">
+          <b style="display:block;margin-bottom:4px">${q}</b><p style="margin:0;font-size:13.5px;color:#475569">${a} ${a}</p></div>`).join('')}</div>`;
+      } else {
+        el.innerHTML=`<div style="max-width:540px;margin:16px auto">${faqs.map(([q,a])=>`<details style="border-bottom:1px solid #e5e7eb;padding:14px 0">
+          <summary style="cursor:pointer;font-weight:700;font-size:15px">${q}</summary>
+          <p style="margin:10px 0 0;font-size:14px;color:#475569">${a}</p></details>`).join('')}</div>`;
+      }
+    
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 14, part: "④ 막힐 때·손", key: "유", name: "유연 입력", en: "Postel's Law",
+  pain: "전화번호에 하이픈(-)을 빼먹었다고, 검색어에 띄어쓰기를 안 했다고 빨간 오류만 띄우면 입력할 맛이 떨어집니다.", fix: "사용자가 대충 입력해도 시스템이 공백·기호를 알아서 정리해 받아 줍니다.", ai: "유연 입력(포스텔의 법칙)에 맞게: 전화번호나 검색어에 하이픈·띄어쓰기가 빠져도 오류 내지 말고 시스템이 자동으로 정리해 처리해 줘.",
+  mount(el, mode){
+
+      el.innerHTML=`<div style="max-width:440px;margin:28px auto">
+        <label style="display:block;font-size:13px;font-weight:700;margin-bottom:6px">연락처 입력 (예: 01012345678 쳐 보세요)</label>
+        <div style="display:flex;gap:8px"><input class="m-input" id="ph" placeholder="01012345678"><button class="m-btn pri" id="chk" style="white-space:nowrap">확인</button></div>
+        <p id="msg" style="font-size:13.5px;margin:10px 0 0;color:#64748b"></p></div>`;
+      el.querySelector('#chk').onclick=()=>{
+        const v=el.querySelector('#ph').value.trim(), m=el.querySelector('#msg');
+        if(mode==='bad'){
+          if(!/^\d{3}-\d{4}-\d{4}$/.test(v)){ m.style.color='#b91c1c'; m.textContent='오류: 반드시 하이픈(-)을 포함해 010-0000-0000 형식으로 입력하세요!'; }
+          else { m.style.color='#15803d'; m.textContent='통과'; }
+        } else {
+          const d=v.replace(/\D/g,'');
+          if(d.length>=10){ const fmt=d.replace(/^(\d{3})(\d{3,4})(\d{4})$/,'$1-$2-$3'); el.querySelector('#ph').value=fmt; m.style.color='#15803d'; m.textContent=`자동 정리 완료 ✓ (${fmt})`; }
+          else { m.style.color='#475569'; m.textContent='숫자 10~11자리를 입력해 주세요.'; }
+        }
+      };
+    
+  }
+});
+</script>
+</body>
+</html>

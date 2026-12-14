@@ -1,0 +1,54 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="demo.css"></head><body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no:1, part:"① 열자마자", key:"오", name:"5초 이해", en:"Five-second test",
+  pain:"팝업과 공지 배너가 첫 화면을 다 덮고 있으면, 5초 안에 여기가 무슨 사이트인지·뭘 해야 하는지 모르고 바로 나갑니다.",
+  fix:"첫 화면에는 학교 이름, 한 줄 제목, 검색창만 남기고 나머지는 아래로 내립니다.",
+  ai:"첫 화면은 5초 이해 기준에 맞게: 팝업과 긴 소개를 빼고, 학교 이름·한 줄 제목·검색창만 바로 보이게 해 줘.",
+  mount(el, mode){
+    let iv=null;
+    const screen = mode==='bad'
+      ? `<div style="background:#f1f5f9;border:1px solid #cbd5e1;padding:8px 10px;font-size:11.5px;margin-bottom:10px;color:#334155">공지 · 2026학년도 2학기 방과후 만족도 조사 및 급식실 공사 안내 · 행정실 내선 104</div>
+         <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px">
+           <div style="background:#fff;border:1.5px solid #94a3b8;border-radius:8px;padding:10px;font-size:12px"><b>알림 팝업 1</b><br>겨울방학 안전수칙 안내문<br><span style="color:#64748b;font-size:11px">오늘 하루 보지 않기</span></div>
+           <div style="background:#fff;border:1.5px solid #94a3b8;border-radius:8px;padding:10px;font-size:12px"><b>알림 팝업 2</b><br>학부모 연수 신청 기간 연장<br><span style="color:#64748b;font-size:11px">자세히 보기 →</span></div>
+         </div>
+         <p style="font-size:12px;color:#64748b;margin:0 0 8px">우리 학교 AI·에듀테크 활용 안내 포털에 오신 것을 환영합니다. 아래 메뉴에서 학년별·교과별·주체별 규정을 확인하시기 바랍니다.</p>
+         <div style="display:flex;gap:5px;flex-wrap:wrap">${['학교소개','교육과정','학운위','공지사항','가정통신문','자료실','AI안내','민원실'].map(t=>`<span style="border:1px solid #cbd5e1;padding:3px 8px;font-size:11.5px;border-radius:4px;color:#475569">${t}</span>`).join('')}</div>`
+      : `<div style="max-width:420px;margin:34px auto;text-align:center">
+           <div style="font-size:12.5px;color:#475569;font-weight:700;margin-bottom:6px">대왕중학교</div>
+           <h3 style="font-size:26px;letter-spacing:-.035em;margin:0 0 8px;color:#0f172a">AI·에듀테크 안내 찾기</h3>
+           <p style="font-size:13.5px;color:#64748b;margin:0 0 18px">궁금한 낱말을 치면 가이드라인 쪽수와 함께 바로 나옵니다.</p>
+           <div style="display:flex;gap:8px"><input class="m-input" placeholder="예: 학운위 심의, 보호자 동의서"><button class="m-btn pri" style="white-space:nowrap">찾기</button></div>
+         </div>`;
+    el.innerHTML=`
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:12px;padding-bottom:10px;border-bottom:1px solid #e5e7eb">
+        <span style="font-size:12.5px;color:#475569;font-weight:600">실제 5초 시험: 5초 뒤 화면이 가려집니다</span>
+        <div style="display:flex;align-items:center;gap:10px">
+          <b id="cnt" style="font-size:15px;font-variant-numeric:tabular-nums;color:#0f172a">5.0초</b>
+          <button class="m-btn pri" id="start5" style="padding:5px 12px;font-size:12px">5초 시험 시작</button>
+        </div>
+      </div>
+      <div style="height:4px;background:#e2e8f0;border-radius:2px;overflow:hidden;margin-bottom:14px"><div id="bar" style="height:100%;width:100%;background:#0f172a;transition:width .1s linear"></div></div>
+      <div id="view" style="position:relative;min-height:270px">${screen}</div>`;
+    const cnt=el.querySelector('#cnt'), bar=el.querySelector('#bar'), view=el.querySelector('#view');
+    el.querySelector('#start5').onclick=()=>{
+      clearInterval(iv); view.innerHTML=screen;
+      let left=50;
+      iv=setInterval(()=>{
+        left--; cnt.textContent=(left/10).toFixed(1)+'초'; bar.style.width=(left*2)+'%';
+        if(left<=0){
+          clearInterval(iv);
+          view.innerHTML=`<div style="height:260px;display:grid;place-items:center;background:#0f172a;color:#fff;border-radius:10px;text-align:center;padding:24px">
+            <div><b style="font-size:20px;display:block;margin-bottom:8px">5초 끝!</b>
+            <p style="margin:0 0 14px;font-size:14px;color:#cbd5e1">방금 본 화면, <b>무엇을 하는 곳</b>이고 <b>어디를 눌러야</b> 했나요?</p>
+            <button class="m-btn" id="again">다시 보기</button></div></div>`;
+          view.querySelector('#again').onclick=()=>{ view.innerHTML=screen; cnt.textContent='5.0초'; bar.style.width='100%'; };
+        }
+      }, 100);
+    };
+    return ()=>clearInterval(iv);
+  }
+});
+</script></body></html>

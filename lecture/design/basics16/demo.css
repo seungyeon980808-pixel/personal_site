@@ -1,0 +1,58 @@
+/* 디자인 기본 16가지 — 개별 체험 HTML 공통 스타일 (딥 블랙 껍데기 + 실물 체험 창) */
+:root{
+  --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
+  --bg:#08090a;--panel:#101114;--line:rgba(255,255,255,.10);--line2:rgba(255,255,255,.18);
+  --ink:#f7f8f8;--sub:#9ca3af;--muted:#6b7280;--acc:#8fa8c8;
+}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100vh;background:var(--bg);color:var(--ink);font:15px/1.6 var(--font);-webkit-font-smoothing:antialiased}
+button,input{font:inherit}
+
+.d-top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:12px;flex-wrap:wrap;
+  padding:12px 24px;background:rgba(8,9,10,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.d-back{color:var(--sub);text-decoration:none;font-size:13px;padding:5px 10px;border:1px solid var(--line);border-radius:7px}
+.d-back:hover{color:#fff;border-color:var(--line2)}
+.d-part{font-size:12px;font-weight:700;color:var(--acc)}
+.d-title{font-size:16px;font-weight:700;letter-spacing:-.02em}
+.d-seg{margin-left:auto;display:inline-flex;background:#14161a;border:1px solid var(--line2);border-radius:8px;padding:3px;gap:2px}
+.d-seg button{border:0;background:transparent;color:var(--sub);padding:6px 14px;border-radius:6px;font-size:13px;font-weight:600;cursor:pointer;transition:all .12s}
+.d-seg button[aria-pressed="true"]{background:#f7f8f8;color:#08090a}
+.d-seg button[data-mode="bad"][aria-pressed="true"]{background:#f7f8f8;color:#08090a}
+
+.d-wrap{max-width:1120px;margin:0 auto;padding:24px 20px 48px;display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:28px;align-items:start}
+.d-stage-box{background:#fff;color:#111827;border-radius:14px;border:1px solid rgba(255,255,255,.16);overflow:hidden;min-height:480px;display:flex;flex-direction:column}
+.d-browser-bar{display:flex;align-items:center;gap:8px;padding:10px 14px;background:#f3f4f6;border-bottom:1px solid #e5e7eb;font-size:12px;color:#6b7280}
+.d-dots{display:flex;gap:5px}
+.d-dots i{width:9px;height:9px;border-radius:50%;background:#d1d5db;display:block}
+.d-url{background:#fff;border:1px solid #e5e7eb;border-radius:5px;padding:2px 10px;flex:1;font-size:11.5px;color:#6b7280;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.d-mode-tag{font-size:11px;font-weight:700;padding:2px 8px;border-radius:4px}
+.d-mode-tag.bad{background:#fee2e2;color:#b91c1c}
+.d-mode-tag.good{background:#dcfce7;color:#15803d}
+.d-canvas{flex:1;padding:24px;position:relative;overflow:auto}
+
+.d-side{display:flex;flex-direction:column;gap:16px}
+.d-card{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:18px}
+.d-card small{display:block;font-size:11.5px;font-weight:700;color:var(--acc);margin-bottom:6px}
+.d-card h2{margin:0 0 8px;font-size:18px;letter-spacing:-.02em}
+.d-card p{margin:0;font-size:14px;color:var(--sub);line-height:1.6}
+.d-prompt{margin:10px 0 12px;padding:12px;background:#08090a;border:1px solid var(--line);border-radius:8px;font-size:13px;line-height:1.6;color:#e5e7eb;white-space:pre-wrap}
+.d-copy{width:100%;border:0;background:#f7f8f8;color:#08090a;border-radius:8px;padding:9px 14px;font-size:13px;font-weight:700;cursor:pointer}
+.d-copy:hover{background:#e5e7eb}
+.d-nav{display:flex;justify-content:space-between;gap:8px}
+.d-nav a{flex:1;text-align:center;text-decoration:none;color:var(--sub);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:13px}
+.d-nav a:hover{color:#fff;border-color:var(--line2)}
+.d-nav a.off{opacity:.3;pointer-events:none}
+
+/* 데모 내부 공용 유틸 */
+.m-btn{border:1px solid #d1d5db;background:#fff;color:#111827;border-radius:7px;padding:8px 14px;font-size:13.5px;font-weight:600;cursor:pointer}
+.m-btn.pri{background:#111827;border-color:#111827;color:#fff}
+.m-input{border:1px solid #d1d5db;border-radius:8px;padding:9px 12px;font-size:14px;width:100%;outline:none}
+.m-input:focus{border-color:#111827}
+.m-toast{position:absolute;left:50%;bottom:16px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 16px;border-radius:8px;font-size:13px;display:flex;align-items:center;gap:12px;box-shadow:0 8px 24px rgba(0,0,0,.22)}
+.m-toast button{background:#fff;color:#111827;border:0;border-radius:5px;padding:4px 10px;font-size:12px;font-weight:700;cursor:pointer}
+
+@media (max-width:900px){
+  .d-wrap{grid-template-columns:1fr;padding:16px 14px 40px}
+  .d-top{padding:10px 14px}
+  .d-seg{margin-left:0;width:100%;display:grid;grid-template-columns:1fr 1fr}
+}

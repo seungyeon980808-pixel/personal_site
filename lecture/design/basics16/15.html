@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 15, part: "④ 막힐 때·손", key: "취", name: "실행 취소", en: "User Control & Freedom",
+  pain: "실수로 항목을 지웠는데 되돌릴 방법이 없으면, 사용자는 화면을 만지는 것 자체를 두려워하게 됩니다.", fix: "삭제나 변경 직후 하단에 「실행 취소」 버튼을 띄워 1초 만에 복구할 수 있게 합니다.", ai: "실행 취소(사용자 제어)에 맞게: 항목을 삭제하거나 바꿨을 때 하단에 ‘실행 취소’ 토스트를 띄워 바로 되돌릴 수 있게 해 줘.",
+  mount(el, mode){
+
+      let items=['학운위 심의 안내 (28쪽)','보호자 사전 동의 (29쪽)','학부모 안내 기준 (78쪽)'];
+      let last=null;
+      const draw=()=>{
+        el.innerHTML=`<div style="max-width:460px;margin:16px auto">
+          <p style="font-size:13.5px;color:#64748b;margin:0 0 12px">오른쪽 「삭제」 버튼을 실수로 눌러 보세요.</p>
+          ${items.map((x,i)=>`<div style="display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:1px solid #e5e7eb">
+            <span style="font-size:14.5px">${x}</span><button class="m-btn" data-del="${i}" style="color:#b91c1c">삭제</button></div>`).join('')}
+          ${items.length===0?'<p style="color:#9ca3af;text-align:center;padding:24px">항목이 모두 사라졌습니다.</p>':''}
+        </div>
+        ${mode==='good'&&last?`<div class="m-toast"><span>「${last.v}」 삭제됨</span><button id="undo">실행 취소</button></div>`:''}`;
+        el.querySelectorAll('[data-del]').forEach(b=>b.onclick=()=>{
+          const i=+b.dataset.del; last={i,v:items[i]}; items.splice(i,1); draw();
+        });
+        const u=el.querySelector('#undo'); if(u) u.onclick=()=>{ items.splice(last.i,0,last.v); last=null; draw(); };
+      };
+      draw();
+    
+  }
+});
+</script>
+</body>
+</html>

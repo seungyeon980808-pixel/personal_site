@@ -1,0 +1,43 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:#fff;color:#0f172a;word-break:keep-all}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e2e8f0}
+  .top .b{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}.top img{height:19px}
+  .main{padding:20px 18px 64px}
+  h1{margin:0 0 6px;font-size:21px;letter-spacing:-.03em}
+  .sub{margin:0 0 14px;font-size:12.5px;color:#64748b}
+  .inp{width:100%;border:1.5px solid #cbd5e1;background:#f8fafc;border-radius:9px;padding:11px 13px;font-size:14px;outline:0;transition:border-color .1s}
+  .inp:focus{border-color:#0f172a;background:#fff}
+  .cnt{font-size:12px;color:#475569;margin:10px 0 8px;font-weight:600}
+  .card{border-top:1px solid #e2e8f0;padding:13px 0}
+  .card b{display:block;font-size:14px;margin-bottom:4px}
+  .card p{margin:0 0 8px;font-size:13px;color:#475569;line-height:1.55}
+  .row-f{display:flex;justify-content:space-between;align-items:center}
+  .pg{font-size:11.5px;font-weight:700;color:#334155;background:#f1f5f9;padding:2px 8px;border-radius:4px}
+  .cp{border:1px solid #cbd5e1;background:#fff;border-radius:6px;padding:4px 10px;font-size:11.5px;font-weight:600;cursor:pointer}
+  .cp:active{transform:scale(.96);background:#0f172a;color:#fff}
+  .toast{position:fixed;left:50%;bottom:14px;transform:translateX(-50%);background:#0f172a;color:#fff;font-size:12.5px;padding:8px 14px;border-radius:8px;opacity:0;transition:opacity .15s;pointer-events:none}
+  .toast.on{opacity:1}
+</style></head><body>
+<div class="top"><div class="b"><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#0f172a;color:#fff;font-size:11px;font-weight:800">대</span>대왕중학교</div><span style="font-size:11.5px;color:#64748b">가이드라인 v1.0</span></div>
+<div class="main">
+  <h1>AI·에듀테크 안내 찾기</h1>
+  <p class="sub">치는 동안 0.1초 안에 바로 걸러집니다.</p>
+  <input class="inp" id="q" placeholder="예: 동의서, 학운위, 연령">
+  <div class="cnt" id="cnt"></div>
+  <div id="list"></div>
+</div>
+<div class="toast" id="toast">안내 문구를 복사했습니다 ✓</div>
+<script>
+const ITEMS=[{"p": 28, "cat": "도입·심의", "q": "우리 반 앱, 학운위 심의를 받아야 하나요?", "a": "학생 개인정보를 수집하거나 교육과정 성취기준과 관련된 학습콘텐츠를 포함하면 학운위 심의 대상입니다."}, {"p": 29, "cat": "개인정보", "q": "보호자 사전 동의서는 언제 받나요?", "a": "학생 개인정보를 수집·이용하는 에듀테크 도입 전, 수집 항목과 목적을 알리고 사전 동의를 받습니다."}, {"p": 47, "cat": "학생·연령", "q": "만 14세 미만 학생이 생성형 AI를 써도 되나요?", "a": "서비스 약관상 연령 제한을 먼저 확인하고, 교사 계정 시연이나 교육용 안전 도구를 우선 활용합니다."}, {"p": 66, "cat": "수업·평가", "q": "수행평가에 AI를 써도 되나요?", "a": "평가 목적에 따라 허용 범위를 사전에 안내하고, AI 활용 여부와 출처를 명시하도록 지도합니다."}, {"p": 78, "cat": "학부모", "q": "가정에서 AI 사용 규칙은 어떻게 정하나요?", "a": "가정에서는 사용 시간·목적·개인정보 비공개 원칙을 부모와 함께 정합니다."}];
+const toast=document.getElementById('toast');
+function showT(){ toast.classList.add('on'); clearTimeout(toast._t); toast._t=setTimeout(()=>toast.classList.remove('on'),1300); }
+function render(v=''){
+  const hits=ITEMS.filter(x=>!v||(x.q+x.a+x.cat).includes(v));
+  document.getElementById('cnt').textContent=`총 ${hits.length}건 바로 찾음`;
+  document.getElementById('list').innerHTML=hits.map((x,i)=>`<div class="card"><b>${x.q}</b><p>${x.a}</p><div class="row-f"><span class="pg">가이드라인 ${x.p}쪽</span><button class="cp" data-i="${i}">답변 복사</button></div></div>`).join('');
+  document.querySelectorAll('.cp').forEach(b=>b.onclick=()=>showT());
+}
+document.getElementById('q').oninput=e=>render(e.target.value.trim());
+render();
+</script></body></html>

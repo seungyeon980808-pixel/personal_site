@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 8, part: "② 찾을 때", key: "통", name: "화면 통일", en: "Consistency & Standards",
+  pain: "1쪽에서는 파란 ‘확인’ 버튼이 오른쪽, 2쪽에서는 초록 ‘완료’ 버튼이 왼쪽에 있으면 매번 다시 읽고 눌러야 합니다.", fix: "같은 역할을 하는 버튼의 위치·색·용어를 모든 화면에서 하나로 통일합니다.", ai: "화면 통일(일관성)에 맞게: 모든 탭과 화면에서 주요 버튼의 위치·색·용어(‘저장하기’)를 똑같이 맞춰 줘.",
+  mount(el, mode){
+
+      let step=0;
+      const draw=()=>{
+        if(mode==='bad'){
+          const cfg=[{t:'1단계 · 학교 선택',b:'다음으로',c:'#2563eb',a:'flex-end'},{t:'2단계 · 대상 선택',b:'완료',c:'#16a34a',a:'flex-start'},{t:'3단계 · 저장',b:'OK',c:'#ea580c',a:'center'}][step%3];
+          el.innerHTML=`<div style="max-width:460px;margin:28px auto;border:1px solid #e5e7eb;border-radius:10px;padding:20px">
+            <h4 style="margin:0 0 18px">${cfg.t}</h4>
+            <div style="display:flex;justify-content:${cfg.a}"><button class="m-btn" style="background:${cfg.c};color:#fff;border:0" id="nx">${cfg.b}</button></div>
+            <p style="font-size:12px;color:#64748b;margin:14px 0 0">버튼을 눌러 다음 단계로 넘어가 보세요. 위치·색·말이 계속 바뀝니다.</p></div>`;
+        } else {
+          const titles=['1단계 · 학교 선택','2단계 · 대상 선택','3단계 · 저장'];
+          el.innerHTML=`<div style="max-width:460px;margin:28px auto;border:1px solid #e5e7eb;border-radius:10px;padding:20px">
+            <h4 style="margin:0 0 18px">${titles[step%3]}</h4>
+            <div style="display:flex;justify-content:flex-end"><button class="m-btn pri" id="nx">다음 단계 →</button></div>
+            <p style="font-size:12px;color:#64748b;margin:14px 0 0">단계가 바뀌어도 버튼 위치·색·용어가 그대로라 눈을 감고도 누릅니다.</p></div>`;
+        }
+        el.querySelector('#nx').onclick=()=>{ step++; draw(); };
+      };
+      draw();
+    
+  }
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+<div class="wrap">
+  <div class="card" style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+    <div><span style="font-size:12px;color:var(--acc);font-weight:700;margin-right:10px">담임 선생님의 질문</span><b style="font-size:16px">우리 반에서 쓰려는 앱, 학운위 심의를 받아야 하나요?</b></div>
+    <span style="font-size:12px;color:var(--sub)">양쪽에서 직접 찾아 시간을 비교해 보세요</span>
+  </div>
+  <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px">
+    <div class="card" style="display:flex;flex-direction:column;height:400px">
+      <div class="card-h"><span>가 · 메신저에 온 PDF 84쪽에서 찾기</span><b id="t1" style="font-size:18px;color:#fff;font-variant-numeric:tabular-nums">0.0초</b></div>
+      <div id="pdfArea" style="flex:1;background:#fff;color:#111;border-radius:8px;overflow:auto;display:grid;place-items:center;padding:16px;text-align:center">
+        <div>
+          <p style="font-size:13px;color:#6b7280;margin:0 0 10px">3주 전 쪽지에 붙어 온 파일입니다.</p>
+          <button class="btn pri" id="openPdf" style="background:#111;color:#fff">PDF 열기 (84쪽 · 12.4MB)</button>
+        </div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button class="btn" id="r1">처음으로</button><button class="btn pri" id="f1">찾았다</button>
+      </div>
+    </div>
+    <div class="card" style="display:flex;flex-direction:column;height:400px">
+      <div class="card-h"><span>나 · 낱말로 바로 찾기</span><b id="t2" style="font-size:18px;color:#fff;font-variant-numeric:tabular-nums">0.0초</b></div>
+      <div style="flex:1;background:#fff;color:#111;border-radius:8px;padding:14px;overflow:auto">
+        <input id="q" placeholder="낱말 두 개만 쳐 보세요 (예: 학운위 심의)" style="width:100%;padding:9px 12px;border:1px solid #cbd5e1;border-radius:7px;font-size:14px;margin-bottom:10px">
+        <div id="res" style="font-size:13px;color:#64748b">낱말을 치면 해당 가이드라인 쪽이 바로 나옵니다.</div>
+      </div>
+      <div style="display:flex;justify-content:flex-end;gap:8px;margin-top:10px">
+        <button class="btn" id="r2">처음으로</button><button class="btn pri" id="f2">찾았다</button>
+      </div>
+    </div>
+  </div>
+</div>
+<script>
+let s1=0,iv1=null,s2=0,iv2=null;
+const t1=document.getElementById('t1'), t2=document.getElementById('t2');
+const start1=()=>{ if(!iv1){ s1=Date.now(); iv1=setInterval(()=>t1.textContent=((Date.now()-s1)/1000).toFixed(1)+'초',100); } };
+const start2=()=>{ if(!iv2){ s2=Date.now(); iv2=setInterval(()=>t2.textContent=((Date.now()-s2)/1000).toFixed(1)+'초',100); } };
+document.getElementById('openPdf').onclick=()=>{
+  start1();
+  const area=document.getElementById('pdfArea');
+  area.style.display='block';
+  area.innerHTML=[1,2,3,26,27,28,29].map(n=>`<div style="margin-bottom:10px"><img src="../assets/guide/p/${String(n).padStart(2,'0')}.jpg" style="width:100%;border:1px solid #e5e7eb;border-radius:4px"><small style="color:#6b7280">${n}쪽</small></div>`).join('');
+};
+document.getElementById('f1').onclick=()=>{ clearInterval(iv1); iv1=null; };
+document.getElementById('r1').onclick=()=>{ clearInterval(iv1); iv1=null; t1.textContent='0.0초'; location.reload(); };
+
+const DB=[
+  {p:28, t:'학운위 심의 대상과 필수 기준', k:'학운위 심의 소프트웨어 개인정보 교육과정', d:'학습지원 소프트웨어 중 학생 개인정보를 수집하거나 교육과정 성취기준과 관련된 학습콘텐츠를 포함하면 학운위 심의 대상입니다.'},
+  {p:29, t:'개인정보 사전 동의', k:'동의서 보호자 개인정보 학부모 사전', d:'학생 개인정보 수집·이용 시 보호자 사전 동의를 받아야 합니다.'},
+  {p:78, t:'학부모 · 중학교 안내', k:'학부모 가정 중학교 기준 대화', d:'가정에서 AI를 활용할 때 부모와 함께 정하는 기본 규칙입니다.'}
+];
+document.getElementById('q').oninput=e=>{
+  start2();
+  const v=e.target.value.trim();
+  const box=document.getElementById('res');
+  if(!v){ box.textContent='낱말을 치면 해당 가이드라인 쪽이 바로 나옵니다.'; return; }
+  const hits=DB.filter(x=>(x.t+x.k+x.d).includes(v) || v.split(/\s+/).some(w=>w&&(x.t+x.k).includes(w)));
+  box.innerHTML=hits.length ? hits.map(x=>`<div style="padding:10px;border:1px solid #e2e8f0;border-radius:8px;margin-bottom:8px;display:grid;grid-template-columns:64px 1fr;gap:10px;align-items:center">
+    <img src="../assets/guide/p/${String(x.p).padStart(2,'0')}.jpg" style="width:100%;border-radius:4px;border:1px solid #e5e7eb">
+    <div><b style="color:#0f172a">${x.p}쪽 · ${x.t}</b><p style="margin:4px 0 0;font-size:12.5px;color:#475569">${x.d}</p></div></div>`).join('')
+    : '<p style="color:#94a3b8">일치하는 내용이 없습니다. 예: 학운위, 동의서, 학부모</p>';
+};
+document.getElementById('f2').onclick=()=>{ clearInterval(iv2); iv2=null; };
+document.getElementById('r2').onclick=()=>{ clearInterval(iv2); iv2=null; t2.textContent='0.0초'; document.getElementById('q').value=''; document.getElementById('res').textContent='낱말을 치면 해당 가이드라인 쪽이 바로 나옵니다.'; };
+</script>
+
+<script>
+window.copyTxt = async function(text, btn){
+  try{ await navigator.clipboard.writeText(text); }catch(_){}
+  if(btn){ const o=btn.textContent; btn.textContent='복사됨 ✓'; setTimeout(()=>btn.textContent=o, 1300); }
+};
+window.bindTimer = function(box, mins){
+  let left = mins*60, iv = null;
+  const b = box.querySelector('b'), go = box.querySelector('[data-go]'), rs = box.querySelector('[data-rs]');
+  const draw = () => { const a=Math.abs(left); b.textContent=(left<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); b.style.color=left<0?'#f87171':'#f7f8f8'; };
+  go.onclick = () => { if(iv){ clearInterval(iv); iv=null; go.textContent='이어서'; } else { go.textContent='멈춤'; iv=setInterval(()=>{ left--; draw(); }, 1000); } };
+  rs.onclick = () => { clearInterval(iv); iv=null; left=mins*60; go.textContent='시작'; draw(); };
+  draw();
+};
+</script>
+</body>
+</html>

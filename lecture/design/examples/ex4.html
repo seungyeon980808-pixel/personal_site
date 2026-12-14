@@ -1,0 +1,51 @@
+<!doctype html><html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+  *{box-sizing:border-box}body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;background:#fff;color:#0f172a;word-break:keep-all;min-height:100vh;display:flex;flex-direction:column}
+  .top{display:flex;align-items:center;justify-content:space-between;padding:14px 18px;border-bottom:1px solid #e2e8f0}
+  .top .b{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:700}.top img{height:19px}
+  .main{flex:1;padding:18px 18px 104px;overflow:auto}
+  h1{margin:0 0 4px;font-size:21px;letter-spacing:-.03em}
+  .sub{margin:0 0 14px;font-size:12.5px;color:#64748b}
+  .chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:16px}
+  .chips button{border:1px solid #cbd5e1;background:#f8fafc;border-radius:8px;padding:7px 11px;font-size:12.5px;font-weight:600;color:#1e293b;cursor:pointer}
+  .chips button.on{background:#0f172a;border-color:#0f172a;color:#fff}
+  .card{border-top:1px solid #e2e8f0;padding:13px 0}
+  .card b{display:block;font-size:14px;margin-bottom:4px}
+  .card p{margin:0 0 6px;font-size:13px;color:#475569;line-height:1.55}
+  .pg{font-size:11.5px;font-weight:700;color:#334155;background:#f1f5f9;padding:2px 8px;border-radius:4px}
+  .empty{background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px}
+  .empty b{display:block;font-size:13.5px;margin-bottom:4px}.empty p{margin:0 0 10px;font-size:12.5px;color:#475569}
+  .foot-meta{margin-top:18px;padding-top:12px;border-top:1px solid #f1f5f9;font-size:11px;color:#64748b;line-height:1.5}
+  .thumb-bar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.96);backdrop-filter:blur(8px);border-top:1px solid #e2e8f0;padding:10px 14px}
+  .thumb-bar input{width:100%;height:48px;border:1.5px solid #0f172a;border-radius:12px;padding:0 14px;font-size:14.5px;outline:0}
+</style></head><body>
+<div class="top"><div class="b"><span style="display:inline-grid;place-items:center;width:22px;height:22px;border-radius:6px;background:#0f172a;color:#fff;font-size:11px;font-weight:800">대</span>대왕중학교</div><span style="font-size:11.5px;color:#64748b">AI 안내</span></div>
+<div class="main">
+  <h1>학생·학부모 AI 사용 안내</h1>
+  <p class="sub">아래 검색창에 한 손으로 치면 가이드라인 원문과 쪽수가 바로 나옵니다.</p>
+  <div class="chips" id="chips">
+    <button data-k="학운위">학운위 심의</button><button data-k="동의">동의서</button><button data-k="연령">연령 제한</button><button data-k="수행평가">수행평가</button>
+  </div>
+  <div id="list"></div>
+  <div class="foot-meta">생성형 AI 활용 제작 · 출처: 서울특별시교육청 「AI·에듀테크 공교육 도입 및 활용 가이드라인 v1.0」<br>담당자 확인: 교무실 AI·에듀테크 담당 (내선 123)</div>
+</div>
+<div class="thumb-bar"><input id="q" placeholder="한 손 검색 (예: 학운위, 동의서, 연령)"></div>
+<script>
+const ITEMS=[{"p": 28, "cat": "도입·심의", "q": "우리 반 앱, 학운위 심의를 받아야 하나요?", "a": "학생 개인정보를 수집하거나 교육과정 성취기준과 관련된 학습콘텐츠를 포함하면 학운위 심의 대상입니다."}, {"p": 29, "cat": "개인정보", "q": "보호자 사전 동의서는 언제 받나요?", "a": "학생 개인정보를 수집·이용하는 에듀테크 도입 전, 수집 항목과 목적을 알리고 사전 동의를 받습니다."}, {"p": 47, "cat": "학생·연령", "q": "만 14세 미만 학생이 생성형 AI를 써도 되나요?", "a": "서비스 약관상 연령 제한을 먼저 확인하고, 교사 계정 시연이나 교육용 안전 도구를 우선 활용합니다."}, {"p": 66, "cat": "수업·평가", "q": "수행평가에 AI를 써도 되나요?", "a": "평가 목적에 따라 허용 범위를 사전에 안내하고, AI 활용 여부와 출처를 명시하도록 지도합니다."}, {"p": 78, "cat": "학부모", "q": "가정에서 AI 사용 규칙은 어떻게 정하나요?", "a": "가정에서는 사용 시간·목적·개인정보 비공개 원칙을 부모와 함께 정합니다."}];
+const norm=s=>s.replace(/\s+/g,'');
+function render(v=''){
+  const nv=norm(v);
+  const hits=ITEMS.filter(x=>!nv||norm(x.q+x.a+x.cat).includes(nv));
+  document.getElementById('list').innerHTML=hits.length
+    ? hits.map(x=>`<div class="card"><b>${x.q}</b><p>「${x.a}」</p><span class="pg">가이드라인 ${x.p}쪽</span></div>`).join('')
+    : `<div class="empty"><b>「${v}」에 맞는 원문이 없습니다.</b><p>가이드라인에 없는 우리 학교 기준은 담당 부서에서 안내해 드립니다.</p>
+       <button onclick="document.getElementById('q').value='동의';render('동의')" style="border:1px solid #cbd5e1;background:#fff;border-radius:7px;padding:6px 10px;font-size:12px;font-weight:600;cursor:pointer">동의서 기준 보기</button>
+       <span style="font-size:12px;color:#475569;margin-left:8px">정보부 내선 123</span></div>`;
+}
+document.getElementById('q').oninput=e=>render(e.target.value.trim());
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('#chips button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on'); document.getElementById('q').value=b.dataset.k; render(b.dataset.k);
+});
+render();
+</script></body></html>

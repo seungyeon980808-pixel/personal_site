@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 2, part: "① 열자마자", key: "시", name: "시선 집중", en: "Visual Hierarchy · Single CTA",
+  pain: "모든 글자 크기와 버튼 색이 똑같으면 눈이 갈 곳을 잃고, 무엇을 먼저 눌러야 할지 망설이게 됩니다.", fix: "한 화면에서 가장 진한 버튼은 딱 하나만 두고, 제목과 본문의 크기 차이를 확실히 벌립니다.", ai: "시선 집중(시각적 위계)에 맞게: 한 화면에서 진한 강조 버튼은 딱 하나만 남기고, 제목은 크게 보조 설명은 작고 연하게 구분해 줘.",
+  mount(el, mode){
+
+      if(mode==='bad'){
+        el.innerHTML=`<div style="max-width:480px;margin:20px auto;font-size:15px;line-height:1.7">
+          <p style="margin:0 0 10px">AI 활용 보호자 동의서 제출 안내</p>
+          <p style="margin:0 0 14px">수업에서 생성형 AI 도구를 쓰기 전에 보호자 사전 동의를 받아야 합니다. 가이드라인 29쪽을 참고하세요.</p>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <button class="m-btn pri">가이드라인 보기</button>
+            <button class="m-btn pri">동의서 내려받기</button>
+            <button class="m-btn pri">담당자 문의</button>
+            <button class="m-btn pri">자주 묻는 질문</button>
+          </div>
+        </div>`;
+      } else {
+        el.innerHTML=`<div style="max-width:480px;margin:32px auto">
+          <div style="font-size:12px;font-weight:700;color:#475569;margin-bottom:6px">가이드라인 29쪽</div>
+          <h3 style="font-size:28px;letter-spacing:-.03em;margin:0 0 10px">보호자 사전 동의서 받기</h3>
+          <p style="font-size:14.5px;color:#64748b;margin:0 0 24px">수업에 생성형 AI 도구를 도입하기 전, 학부모에게 수집 항목과 목적을 알리고 동의를 받습니다.</p>
+          <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
+            <button class="m-btn pri" style="padding:11px 20px">동의서 양식 받기</button>
+            <button class="m-btn">원문 29쪽 보기</button>
+            <span style="font-size:13px;color:#64748b;margin-left:4px">문의: 정보부 내선 123</span>
+          </div>
+        </div>`;
+      }
+    
+  }
+});
+</script>
+</body>
+</html>

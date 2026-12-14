@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 3, part: "① 열자마자", key: "선", name: "선택 축소", en: "Hick's Law",
+  pain: "선택지가 15~20개씩 늘어서면 고르는 시간과 피로가 급격히 늘어나, 결국 아무것도 안 누르고 닫게 됩니다.", fix: "같은 일을 하는 메뉴를 합치고, 첫 화면 선택지는 4~5개 안쪽으로 비웁니다.", ai: "선택 축소(힉의 법칙)에 맞게: 같은 일을 하는 칩과 카드를 하나로 합치고, 첫 화면 선택지는 5개 안쪽으로 줄여 줘.",
+  mount(el, mode){
+
+      const start = Date.now();
+      const items = mode==='bad'
+        ? ['연령 제한','약관 동의','개인정보','학운위 심의','수행평가','과제 표절','저작권','환각 대응','정서적 의존','교사 윤리','학부모 안내','디벗 관리','계정 발급','보안 점검','유료 결제','공공 클라우드','예산 집행','연수 일정']
+        : ['학운위 심의','보호자 동의서','연령 제한','과제·수행평가'];
+      el.innerHTML=`<div style="max-width:520px;margin:16px auto">
+        <p style="font-size:14px;color:#475569;margin:0 0 14px"><b>미션:</b> 아래에서 <u>「보호자 동의서」</u> 또는 <u>「학운위 심의」</u>를 눌러 보세요. <span id="tOut" style="color:#0f172a;font-weight:700"></span></p>
+        <div style="display:grid;grid-template-columns:repeat(${mode==='bad'?3:2},1fr);gap:8px">
+          ${items.map(t=>`<button class="m-btn" style="padding:${mode==='bad'?'8px':'16px'};text-align:left">${t}</button>`).join('')}
+        </div></div>`;
+      el.querySelectorAll('button').forEach(b=>b.onclick=()=>{
+        const sec=((Date.now()-start)/1000).toFixed(2);
+        el.querySelector('#tOut').textContent=`→ ${sec}초 만에 선택!`;
+        b.classList.add('pri');
+      });
+    
+  }
+});
+</script>
+</body>
+</html>

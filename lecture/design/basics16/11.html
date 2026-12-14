@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 11, part: "③ 누를 때", key: "신", name: "클릭 신호", en: "Affordance & Signifiers",
+  pain: "그냥 제목인데 버튼처럼 테두리가 있거나, 실제 버튼인데 일반 글자랑 똑같으면 헛클릭과 혼란이 생깁니다.", fix: "클릭 가능한 요소만 버튼 모양·밑줄·호버 변화로 명확히 구분합니다.", ai: "클릭 신호(어포던스)에 맞게: 누를 수 없는 안내 문구에서 버튼 모양을 빼고, 실제 누르는 버튼만 테두리와 호버 변화를 줘.",
+  mount(el, mode){
+
+      if(mode==='bad'){
+        el.innerHTML=`<div style="max-width:460px;margin:28px auto">
+          <div style="display:inline-block;background:#111827;color:#fff;padding:8px 14px;border-radius:8px;font-size:14px;margin-bottom:16px">2026 AI 가이드라인 안내 (눌리지 않음)</div>
+          <p style="font-size:14px;color:#475569">어느 것이 진짜 버튼일까요? 눌러 보세요.</p>
+          <span id="real" style="color:#475569;font-size:14px">동의서 내려받기</span></div>`;
+        el.querySelector('#real').onclick=function(){ this.textContent='← 사실 이게 진짜 버튼이었습니다!'; };
+      } else {
+        el.innerHTML=`<div style="max-width:460px;margin:28px auto">
+          <h3 style="margin:0 0 8px">2026 AI 가이드라인 안내</h3>
+          <p style="font-size:14px;color:#475569;margin:0 0 18px">읽는 글은 깔끔한 텍스트로, 누르는 행동만 버튼으로 구분합니다.</p>
+          <button class="m-btn pri" onclick="this.textContent='동의서를 받았습니다 ✓'">동의서 내려받기</button></div>`;
+      }
+    
+  }
+});
+</script>
+</body>
+</html>

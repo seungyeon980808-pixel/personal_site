@@ -1,0 +1,34 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 5, part: "② 찾을 때", key: "묶", name: "정보 묶음", en: "Miller's Law · Chunking",
+  pain: "항목이 구분 없이 12~15개씩 쭉 이어지면 사람의 단기 기억 용량(약 4~7개)을 넘어 한눈에 파악되지 않습니다.", fix: "관련 항목끼리 3~4개 단위로 묶고 짧은 묶음 제목을 붙입니다.", ai: "정보 묶음(밀러의 법칙)에 맞게: 길게 나열된 목록을 주제별로 3~4개씩 묶고 짧은 소제목을 붙여 줘.",
+  mount(el, mode){
+
+      if(mode==='bad'){
+        const all=['학운위 심의 대상','보호자 사전 동의','개인정보 수집 제한','연령 제한 확인','수행평가 AI 기준','과제 출처 표기','표절 예방 안내','환각 검증 방법','교사 계정 분리','무료 도구 보안','학부모 가정통신문','학생 디지털 습관'];
+        el.innerHTML=`<ul style="max-width:500px;margin:8px auto;padding:0;list-style:none">${all.map((x,i)=>`<li style="padding:7px 0;border-bottom:1px solid #f1f5f9;font-size:14px">${i+1}. ${x}</li>`).join('')}</ul>`;
+      } else {
+        const groups=[['도입 전 확인',['학운위 심의 대상','보호자 사전 동의','개인정보 수집 제한','연령 제한 확인']],
+          ['수업·평가',['수행평가 AI 기준','과제 출처 표기','표절 예방 안내','환각 검증 방법']],
+          ['가정·계정',['교사 계정 분리','무료 도구 보안','학부모 가정통신문','학생 디지털 습관']]];
+        el.innerHTML=`<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-top:16px">
+          ${groups.map(([g,ls])=>`<div style="background:#f8fafc;border:1px solid #e2e8f0;border-radius:10px;padding:16px">
+            <b style="display:block;font-size:14px;color:#0f172a;margin-bottom:10px">${g}</b>
+            ${ls.map(x=>`<div style="font-size:13.5px;color:#475569;padding:5px 0;border-top:1px solid #e2e8f0">${x}</div>`).join('')}
+          </div>`).join('')}</div>`;
+      }
+    
+  }
+});
+</script>
+</body>
+</html>

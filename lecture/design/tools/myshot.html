@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+<div class="wrap" style="display:grid;grid-template-columns:.95fr 1.05fr;gap:24px;align-items:start">
+  <div class="card" style="display:flex;flex-direction:column;gap:12px">
+    <div><label style="font-size:12px;color:var(--sub);display:block;margin-bottom:4px">우리 학교 이름</label><input class="inp" id="sch" placeholder="예: 대왕중학교"></div>
+    <div><label style="font-size:12px;color:var(--sub);display:block;margin-bottom:4px">학교급</label>
+      <div class="seg" id="lv"><button data-v="초등학교" aria-pressed="false">초등학교</button><button data-v="중학교" aria-pressed="true">중학교</button><button data-v="고등학교" aria-pressed="false">고등학교</button></div></div>
+    <div><label style="font-size:12px;color:var(--sub);display:block;margin-bottom:4px">대상</label>
+      <div class="seg" id="tg"><button data-v="학생" aria-pressed="false">학생</button><button data-v="교사" aria-pressed="false">교사</button><button data-v="학부모" aria-pressed="true">학부모</button><button data-v="학교(도입)" aria-pressed="false">도입</button></div></div>
+    <div><label style="font-size:12px;color:var(--sub);display:block;margin-bottom:4px">장면</label>
+      <div class="seg" id="sc"><button data-v="수업 시간" aria-pressed="false">수업</button><button data-v="과제·평가" aria-pressed="false">평가</button><button data-v="가정에서" aria-pressed="true">가정</button><button data-v="앱 도입·심의" aria-pressed="false">심의</button></div></div>
+    <div style="display:flex;gap:8px;margin-top:4px;flex-wrap:wrap">
+      <a class="btn pri" href="https://claude.ai/new" target="_blank">Claude 열기 ↗</a>
+      <a class="btn" href="../assets/oneshot/guideline.pdf" target="_blank">가이드라인 PDF 받기</a>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span>복사 카드 · 내 한 방 (원문 검증 줄 포함)</span><button class="btn pri" id="cp">복사</button></div>
+    <pre id="pr"></pre>
+  </div>
+</div>
+<script>
+const PGS={'초등학교':{'학생':'40~41·63~65','교사':'42~43·72~74','학부모':'44~45·77','학교(도입)':'26·28~30'},
+  '중학교':{'학생':'47~48·66~68','교사':'49~50·72~75','학부모':'51~52·78','학교(도입)':'26·28~30'},
+  '고등학교':{'학생':'54~55·69~71','교사':'56~58·72~75','학부모':'59~60·79','학교(도입)':'26·28~30'}};
+let st={sch:'',lv:'중학교',tg:'학부모',sc:'가정에서'};
+const build=()=>`첨부한 서울시교육청 AI 가이드라인(PDF)으로 우리 학교 선생님들이 찾아 쓰는 안내 웹페이지를 만들어 줘.
+학교: ${st.sch||'___'}, 학교 마크는 첨부 이미지야.
+대상: ${st.lv} ${st.tg} — 가이드라인 ${PGS[st.lv][st.tg]}쪽을 중심으로.
+장면: ${st.sc}
+궁금한 걸 검색하면 관련 내용과 가이드라인 쪽수가 나오게 해 줘. HTML 파일 하나로 만들어 줘.
+답에는 가이드라인 문장을 바꾸지 말고 따옴표로 옮기고 인쇄된 쪽수를 달아 줘. 원문에 없는 내용은 지어내지 말고 「담당자 확인」이라고 써 줘.
+먼저 이 대상이 자주 물을 질문 10개와 근거 쪽수를 표로 보여 주고, 이어서 페이지를 만들어 줘.`;
+const paint=()=>document.getElementById('pr').textContent=build();
+document.getElementById('sch').oninput=e=>{ st.sch=e.target.value; paint(); };
+[['lv','lv'],['tg','tg'],['sc','sc']].forEach(([id,k])=>{
+  document.querySelectorAll(`#${id} button`).forEach(b=>b.onclick=()=>{
+    document.querySelectorAll(`#${id} button`).forEach(x=>x.setAttribute('aria-pressed',x===b));
+    st[k]=b.dataset.v; paint();
+  });
+});
+document.getElementById('cp').onclick=e=>copyTxt(build(), e.currentTarget);
+paint();
+</script>
+
+<script>
+window.copyTxt = async function(text, btn){
+  try{ await navigator.clipboard.writeText(text); }catch(_){}
+  if(btn){ const o=btn.textContent; btn.textContent='복사됨 ✓'; setTimeout(()=>btn.textContent=o, 1300); }
+};
+window.bindTimer = function(box, mins){
+  let left = mins*60, iv = null;
+  const b = box.querySelector('b'), go = box.querySelector('[data-go]'), rs = box.querySelector('[data-rs]');
+  const draw = () => { const a=Math.abs(left); b.textContent=(left<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); b.style.color=left<0?'#f87171':'#f7f8f8'; };
+  go.onclick = () => { if(iv){ clearInterval(iv); iv=null; go.textContent='이어서'; } else { go.textContent='멈춤'; iv=setInterval(()=>{ left--; draw(); }, 1000); } };
+  rs.onclick = () => { clearInterval(iv); iv=null; left=mins*60; go.textContent='시작'; draw(); };
+  draw();
+};
+</script>
+</body>
+</html>

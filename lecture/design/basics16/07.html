@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="demo.css">
+</head>
+<body>
+<script src="demo.js"></script>
+<script>
+initBasicDemo({
+  no: 7, part: "② 찾을 때", key: "익", name: "익숙 배치", en: "Jakob's Law",
+  pain: "닫기(×)가 왼쪽 아래에 있거나 검색창이 구석에 숨어 있으면, 사용자는 매번 새 규칙을 배워야 해서 답답합니다.", fix: "로고는 왼쪽 위, 검색은 중앙, 닫기(×)는 오른쪽 위처럼 모두가 익숙한 표준 배치를 따릅니다.", ai: "익숙 배치(야콥의 법칙)에 맞게: 로고는 왼쪽 위, 검색창은 상단 중앙, 닫기 버튼은 오른쪽 위에 두는 표준 배치로 만들어 줘.",
+  mount(el, mode){
+
+      if(mode==='bad'){
+        el.innerHTML=`<div style="border:1px solid #e5e7eb;border-radius:10px;padding:18px;max-width:500px;margin:16px auto">
+          <div style="text-align:right;font-weight:700;margin-bottom:24px">대왕중학교 AI 안내</div>
+          <p style="font-size:14px;color:#475569;margin-bottom:32px">가이드라인 내용을 확인하신 뒤 창을 닫아 주세요.</p>
+          <div style="display:flex;justify-content:space-between;align-items:center;gap:10px">
+            <button class="m-btn" onclick="this.textContent='닫힘'">✕ 닫기</button>
+            <input class="m-input" style="max-width:200px" placeholder="검색">
+          </div></div>`;
+      } else {
+        el.innerHTML=`<div style="border:1px solid #e5e7eb;border-radius:10px;padding:18px;max-width:500px;margin:16px auto">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:18px">
+            <b>대왕중학교 AI 안내</b>
+            <button class="m-btn" style="padding:4px 10px" onclick="this.textContent='닫힘'">✕</button>
+          </div>
+          <input class="m-input" placeholder="궁금한 내용을 검색하세요" style="margin-bottom:16px">
+          <p style="font-size:14px;color:#475569;margin:0">늘 보던 자리에 로고·검색·닫기가 있어 1초 만에 찾습니다.</p>
+        </div>`;
+      }
+    
+  }
+});
+</script>
+</body>
+</html>
