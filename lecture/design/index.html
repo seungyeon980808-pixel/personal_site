@@ -24,9 +24,29 @@
   *{box-sizing:border-box}
   html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#000;color:var(--ink);font-family:var(--font);-webkit-font-smoothing:antialiased}
 
-  .viewport{position:fixed;inset:0;display:grid;place-items:center;background:#000}
-  .stage{position:relative;width:1280px;height:720px;background:var(--slide);overflow:hidden;
+  .viewport{position:fixed;inset:0;overflow:hidden;background:#000}
+  .stage{position:absolute;left:50%;top:50%;width:1280px;height:720px;background:var(--slide);overflow:hidden;
     box-shadow:0 24px 80px rgba(0,0,0,.8);border:1px solid rgba(255,255,255,.07);transform-origin:center center}
+
+  /* 모바일 세로 전용 엄지 하단 바 (데스크톱/가로에서는 숨김) */
+  .mob-tip,.mob-bar,.mob-toc{display:none}
+  @media (max-width:760px) and (orientation:portrait){
+    .stage{top:44%}
+    .mob-tip{display:flex;align-items:center;justify-content:space-between;position:fixed;top:0;left:0;right:0;z-index:60;
+      padding:10px 16px;background:rgba(8,9,10,.92);border-bottom:1px solid var(--line);font-size:12px;color:var(--sub)}
+    .mob-tip a{color:var(--acc);text-decoration:none;font-weight:700}
+    .mob-bar{display:grid;grid-template-columns:1fr auto auto 1fr;gap:8px;align-items:center;position:fixed;left:0;right:0;bottom:0;z-index:60;
+      padding:10px 14px calc(12px + env(safe-area-inset-bottom,0px));background:#0c0d10;border-top:1px solid var(--line2)}
+    .mob-bar button{height:46px;border-radius:10px;border:1px solid var(--line2);background:#151820;color:#fff;font:inherit;font-size:15px;font-weight:700;padding:0 14px;cursor:pointer}
+    .mob-bar button.pri{background:#f7f8f8;border-color:#f7f8f8;color:#08090a}
+    .mob-bar button:disabled{opacity:.35}
+    .mob-pg{font-size:13px;color:var(--sub);font-variant-numeric:tabular-nums;padding:0 4px;text-align:center}
+    .mob-toc{position:fixed;inset:44px 0 70px;z-index:70;background:rgba(8,9,10,.97);overflow:auto;padding:12px 16px}
+    .mob-toc.on{display:block}
+    .mob-toc .toc-d{font-size:12.5px;padding:10px 6px 4px}
+    .mob-toc button{display:flex;gap:10px;width:100%;text-align:left;border:0;background:transparent;color:#e5e7eb;padding:11px 10px;border-radius:8px;font:inherit;font-size:14.5px}
+    .mob-toc button[aria-current="true"]{background:rgba(255,255,255,.12);color:#fff;font-weight:700}
+  }
 
   .prog{position:absolute;left:0;top:0;height:2px;background:var(--acc);z-index:30;transition:width .22s ease-out}
 
@@ -535,6 +555,14 @@
       </div>
     </div>
   </div>
+  <div class="mob-tip"><span>가로로 돌리면 크게 보입니다</span><a href="basics16/index.html">16가지 사전 ↗</a></div>
+  <nav class="mob-toc" id="mobToc"></nav>
+  <div class="mob-bar">
+    <button id="mPrev">← 이전</button>
+    <button id="mTocBtn">목차</button>
+    <span class="mob-pg" id="mPg">1 / 37</span>
+    <button class="pri" id="mNext">다음 →</button>
+  </div>
 </div>
 
 <script>
@@ -552,11 +580,22 @@
   const noteTxt = document.getElementById('noteTxt');
   let cur = 0;
 
+  const mPrev = document.getElementById('mPrev');
+  const mNext = document.getElementById('mNext');
+  const mPg = document.getElementById('mPg');
+  const mTocBtn = document.getElementById('mTocBtn');
+  const mobToc = document.getElementById('mobToc');
+
   function fit(){
-    const s = Math.min(window.innerWidth / 1280, window.innerHeight / 720);
-    stage.style.transform = `scale(${s})`;
+    const vw = window.innerWidth, vh = window.innerHeight;
+    const isMobPort = vw <= 760 && vh > vw;
+    const availH = isMobPort ? Math.max(200, vh - 120) : vh;
+    const s = Math.min(vw / 1280, availH / 720);
+    stage.style.transform = `translate(-50%, -50%) scale(${s})`;
   }
-  addEventListener('resize', fit); fit();
+  addEventListener('resize', fit);
+  addEventListener('orientationchange', () => setTimeout(fit, 120));
+  fit();
 
   // 목차 생성
   let lastD = 0, th = '';
@@ -566,7 +605,9 @@
     th += `<button data-i="${m.i}"><span style="opacity:.5;min-width:18px">${m.i+1}</span><span>${m.toc}</span></button>`;
   });
   toc.innerHTML = th;
+  mobToc.innerHTML = th;
   toc.querySelectorAll('button').forEach(b => b.onclick = () => { go(+b.dataset.i); toc.classList.remove('on'); });
+  mobToc.querySelectorAll('button').forEach(b => b.onclick = () => { go(+b.dataset.i); mobToc.classList.remove('on'); });
 
   // embed4 탭 전환
   document.querySelectorAll('.emb-tabs').forEach(g => {
@@ -591,19 +632,32 @@
     document.body.dataset.day = el.dataset.day;
     prog.style.width = ((cur + 1) / slides.length * 100) + '%';
     pg.textContent = `${cur + 1} / ${slides.length}`;
-    prev.disabled = cur === 0;
-    next.disabled = cur === slides.length - 1;
+    mPg.textContent = `${cur + 1} / ${slides.length}`;
+    prev.disabled = mPrev.disabled = cur === 0;
+    next.disabled = mNext.disabled = cur === slides.length - 1;
     const st = el.dataset.stage || '';
     stbar.innerHTML = ['분석','기획','제작','확산'].map(x => `<span class="${st.includes(x)?'on':''}">${x}</span>`).join('<i>›</i>');
     noteTxt.textContent = el.dataset.note || '';
     toc.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === cur));
+    mobToc.querySelectorAll('button').forEach(b => b.setAttribute('aria-current', +b.dataset.i === cur));
     history.replaceState(null, '', '#' + el.dataset.id);
   }
 
-  prev.onclick = () => go(cur - 1);
-  next.onclick = () => go(cur + 1);
+  prev.onclick = mPrev.onclick = () => go(cur - 1);
+  next.onclick = mNext.onclick = () => go(cur + 1);
   document.getElementById('tocBtn').onclick = () => toc.classList.toggle('on');
+  mTocBtn.onclick = () => mobToc.classList.toggle('on');
   document.getElementById('noteBtn').onclick = () => noteBox.classList.toggle('on');
+
+  // 모바일 좌우 스와이프
+  let tx = 0, ty = 0;
+  document.addEventListener('touchstart', e => { if(e.touches.length===1){ tx=e.touches[0].clientX; ty=e.touches[0].clientY; } }, {passive:true});
+  document.addEventListener('touchend', e => {
+    if(!tx) return;
+    const dx = e.changedTouches[0].clientX - tx, dy = e.changedTouches[0].clientY - ty;
+    tx = 0;
+    if(Math.abs(dx) > 55 && Math.abs(dx) > Math.abs(dy) * 1.5){ go(cur + (dx < 0 ? 1 : -1)); }
+  }, {passive:true});
   addEventListener('keydown', e => {
     if (['INPUT','TEXTAREA'].includes(document.activeElement.tagName)) return;
     if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(cur + 1); }
