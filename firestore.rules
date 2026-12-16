@@ -239,6 +239,30 @@ service cloud.firestore {
         && request.resource.data.free is bool && request.resource.data.open is bool
         && request.resource.data.rev is int && request.resource.data.started is timestamp
         && request.resource.data.run is string;
+      match /runs/{run}/interaction/live {
+        function member() {
+          let room = get(/databases/$(database)/documents/trainingRooms/$(code)).data;
+          return trainingGuest() && activeTraining(room) && room.run == run
+            && exists(/databases/$(database)/documents/trainingRooms/$(code)/runs/$(run)/participants/$(request.auth.uid));
+        }
+        allow get: if trainingTeacher() || member();
+        allow create, update: if trainingTeacher();
+        match /rounds/{round}/votes/{id} {
+          function validVote() {
+            let poll = get(/databases/$(database)/documents/trainingRooms/$(code)/runs/$(run)/interaction/live).data;
+            let answer = request.resource.data.value;
+            return poll.id == round && poll.phase == 'open'
+              && request.resource.data.keys().hasOnly(['value'])
+              && ((poll.kind == 'text' && answer is string && answer.size() > 0 && answer.size() <= 160)
+                || (poll.kind in ['single','multiple'] && answer is list && answer.size() > 0
+                  && answer.size() <= 10 && answer.toSet().size() == answer.size()
+                  && answer.hasOnly(poll.options) && (poll.kind == 'multiple' || answer.size() == 1)));
+          }
+          allow read: if trainingTeacher();
+          allow get: if member() && request.auth.uid == id;
+          allow create, update: if member() && request.auth.uid == id && validVote();
+        }
+      }
       match /runs/{run}/participants/{id} {
         function roomData() {
           return get(/databases/$(database)/documents/trainingRooms/$(code)).data;

@@ -203,6 +203,7 @@ function reflectPanels(){
  $('bSide').setAttribute('aria-expanded',left)
  $('bPane').title=right?'오른쪽 패널 접기':'오른쪽 패널 펼치기'
  $('bPane').setAttribute('aria-expanded',right)
+ $('paneLabel').textContent=(!$('board').hidden?'결과':$('pollTab').dataset.live?'설문 진행 중':admin?'참여자 · 설문':'활동 · 설문')+(right?' 접기':' 열기')
  $('side').inert=!right
 }
 window.addEventListener('resize',reflectPanels)
@@ -210,19 +211,22 @@ function shell(){
  document.body.className=screenMode?'screen':''
  $('app').className='app'
  $('app').innerHTML=`<aside id=steps class="side rel">
- <div class=srow><span class=mark>연수실</span><span class=sp></span><button class=ib id=bSide onclick="panel('steps')" aria-label="연수 단계">${icon('side')}</button></div>
+ <div class=srow><span class=mark>연수실</span><span class=sp></span><button class=ib id=bSide onclick="panel('steps')" aria-label="목차 접기">${icon('side')}</button></div>
  <div class=lookup><input type=search id=finder placeholder="장면 찾기" aria-label="장면 찾기" oninput="searchMenu(this.value)"><small hidden id=noResult>일치하는 장면이 없습니다.</small></div><div class=cvs id=nav></div>
  <button class="me me2 rel ibProfile" title="연수실 설정" onclick="optionsMenu()">${!admin&&logo?`<img class=av src="${logo}" alt="학교 마크">`:'<span class=av>'+(admin?'박':esc(me?.name[0]||''))+'</span>'}<span class=who><span>${admin?'박승연 강사':esc(me?.name||'')+' 선생님'}<small>${admin?'연수 운영':esc(me?.school||'')}</small></span></span><span class=sp></span>${icon("gear")}</button></aside>
  <div class=main id=layout><div class=work id=work><div class=chat>
- <div class=head><button class="ib mobileLeft" onclick="panel('steps')" title="연수 단계">${icon('side')}</button>
+ <div class=head><button class="btn mobileLeft" onclick="panel('steps')" title="연수 단계">목차</button>
  <span class=roleName>${(admin?'강사':'수강생')+' · '+esc(code)}</span><b class=course>${esc(course.title)}</b><span class=sp></span>
- <button class=ib id=bPane onclick="panel('right')" aria-label="오른쪽 패널">${icon('pane')}</button></div>
- <div class=stage id=stage></div><div id=bar></div></div>
- <aside class=panel id=side></aside></div></div>
- ${screenMode?modeSelect():""}<footer class="foot foot3"><span class=fl id=foot></span><span class=cr>${embedded?"":esc(course.org||'')}</span><span class=fr id=mode></span></footer>`
+ <button class=btn id=bPane onclick="panel('right')" aria-controls="side"><span id=paneLabel>활동</span></button></div>
+ <section id=board hidden></section><div class=stage id=stage></div><div id=bar></div></div>
+ <aside class=panel id=side>
+ <div id=roomTabs><button id=peopleTab onclick="roomTab(false)" aria-pressed="true">${admin?'참여자':'내 활동'}</button><button id=pollTab onclick="roomTab(true)" aria-pressed="false">설문 · 의견</button><button class="ib closePane" onclick="panel('right')" title="패널 닫기">${icon('x')}</button></div>
+ <div id=participation></div><section id=polls hidden></section></aside></div></div>
+ ${screenMode?modeSelect():""}<footer class="foot foot3"><span class=fl id=stepLabel></span><span class=cr>${embedded?"":esc(course.org||'')}</span><span class=fr id=mode></span></footer>`
 
- if(admin)$('side').innerHTML=`<div class=stats><div class=between><h2>참여자</h2><a href="?teacher" class="btn gh" target=_top>내 연수</a></div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div>${course.design?'<details class=cue open><summary>강사 진행 메모</summary><p id=cue></p></details>':''}<div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
+ if(admin)$('participation').innerHTML=`<div class=stats><div class=between><h2>접속 현황</h2><a href="?teacher" class="btn gh" target=_top>내 연수</a></div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div>${course.design?'<details class=cue open><summary>강사 진행 메모</summary><p id=cue></p></details>':''}<div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
  reflectPanels()
+ startPolls()
 }
 const guide='/lecture/design/'
 const resource=(text,url)=>`<a class=line href="${url}" rel=noopener target=_blank>${text} ↗</a>`
@@ -257,6 +261,29 @@ function mountActivity(){
  frame.onload=()=>{
   const doc=frame.contentDocument
   if(!doc)return
+  const basics=frame.dataset.src.endsWith('basics16/index.html')
+  if(basics){
+   const head=open.closest('.emb-head')
+   const demo=!!doc.querySelector('.d-top')
+   head.classList.toggle('demoOpen',demo)
+   head.querySelector('.backList')?.remove()
+   open.href=doc.URL
+   if(demo){
+    const back=document.createElement('button')
+    back.className='btn backList';back.textContent='← 원칙 16가지 목록'
+    back.onclick=()=>show(frame.dataset.src)
+    head.prepend(back)
+    frame.title=doc.title
+   }else{
+    doc.defaultView.openModal=url=>show(new URL(url,doc.URL).href)
+    frame.title='디자인 기본 16가지 지도'
+   }
+   $('stage').scrollTop=0
+  }
+  if(doc.querySelector('.d-seg')){
+   doc.querySelector('[data-mode=bad]').textContent='개선 전'
+   doc.querySelector('[data-mode=good]').textContent='개선 후'
+  }
   const style=doc.createElement('style')
   style.id='skin';doc.head.append(style);skin()
   doc.querySelectorAll('a[href*="index.html#"]').forEach(a=>a.hidden=true)
@@ -269,6 +296,7 @@ function skin(){
  const c=getComputedStyle(document.documentElement)
  style.textContent=':root{--font:Pretendard,"Apple SD Gothic Neo",sans-serif;'+Object.entries({bg:'raise',panel:'bar',panel2:'app',ink:'ink',sub:'ink-2',muted:'ink-3',line:'line',line2:'line-strong',acc:'selected-icon'}).map(([k,v])=>'--'+k+':'+c.getPropertyValue('--ds-'+v)).join(';')+'}body{font-family:var(--font)}'+`@font-face{font-family:Pretendard;src:url('/lecture/room/pretendard/PretendardVariable.woff2');font-weight:100 900;font-display:swap}
 html,body{font-family:Pretendard,sans-serif;overflow-wrap:anywhere}
+.d-top{padding:9px 14px}.d-seg button{transition:none;min-height:32px}
 .t-btn:not(.on),.st-head h2,.pc-chunk,.pc-tags span,.d-back,.d-tabs button:not(.on),.st-hint{color:var(--ink)}
 .playground{--ink:#f7f8f8;--sub:#acb5c4;color:var(--ink)}
 .d-top,.d-seg,.inp{background:var(--panel);color:var(--ink)}
@@ -347,18 +375,20 @@ function scene(){
   $('stage').scrollTop=0
  }
  if(admin&&course.design)$('cue').textContent=deck[n].note
- $('bar').innerHTML=`<b>${esc(stages[n])}</b>${admin?`<button class="${st.free?'green':'line'}" onclick="sendStage(n,!st.free)">${st.free?'현재 장면으로 모으기':'자유 탐색 허용'}</button>`:`<span class=mark>${st.free?'자유 탐색 중':'● 강의 따라가는 중'}</span>`}`;$('mode').textContent=st.free?'자유 탐색':admin?'강사 진행':'강의 따라가는 중'
+ $('stepLabel').textContent=stages[n]
+ $('mode').textContent=st.free?'수강생이 각자 앞뒤로 이동할 수 있습니다':'모두 강사와 같은 장면을 봅니다'
+ $('bar').innerHTML=`<div id=foot></div>${admin?`<div class=pace role=group aria-label="수강생 이동 방식"><button aria-pressed="${!st.free}" title="모든 수강생을 현재 장면으로 모읍니다" onclick="if(st.free)sendStage(n,false)">강사 따라가기</button><button aria-pressed="${st.free}" title="수강생이 각자 장면을 선택합니다" onclick="if(!st.free)sendStage(n,true)">자유 이동</button></div>`:`<b>${st.free?'자유 이동 중':'강사 따라가는 중'}</b>`}`
  $('foot').innerHTML=admin||st.free?`<button class=line onclick="go(n-1)" ${n?'':'disabled'}>← 이전</button><b>${n+1} / ${stages.length}</b><button class=green onclick="go(n+1)" ${n<stages.length-1?'':'disabled'}>다음 →</button>`:`진도 ${me?.done.length||0} / ${stages.length}`
  if(!admin&&!screenMode)student()
 }
-function go(i){if(!admin&&!st.free&&i===n){$('layout').className='';reflectPanels();return}if(i<0||i>=stages.length)return;$('layout').className='';reflectPanels();if(admin)sendStage(i,st.free);else if(st.free){n=i;scene()}}
+function go(i){if(!$('board').hidden)return toast('결과 공유를 종료한 뒤 이동할 수 있습니다.');if(!admin&&!st.free&&i===n){$('layout').className='';reflectPanels();return}if(i<0||i>=stages.length)return;$('layout').className='';reflectPanels();if(admin)sendStage(i,st.free);else if(st.free){n=i;scene()}}
 async function sendStage(i,free){await sync({n:i,free})}
 function student(){
  document.querySelectorAll('.tick').forEach(el=>el.textContent=me.done.includes(+el.dataset.index)?'✓':'')
  const opened=document.querySelector('.kit details:last-child')?.open
  if(!st.free)$('foot').textContent='진도 '+me.done.length+' / '+stages.length
  const done=me.done.includes(n)
- $('side').innerHTML=`<div class=pad><div class=between><h3>내 진도</h3><b class=mark>${me.done.length} / ${stages.length}</b></div><section class=task><progress class=full style="accent-color:#73adff" max=${stages.length} value=${me.done.length}></progress><p class=space>${esc(stages[n])}</p><button class="full space ${done?'pill on':'green'}" aria-pressed="${done}"  onclick="complete()">${done?'✓ 완료 취소':'완료했어요'}</button></section><section class=reply><h3>${course.design&&n===36?'링크 제출':'한 줄 응답'}</h3><p>${course.design?deck[n].question:'이번 단계에서 무엇을 배웠나요?'}</p><textarea rows=3 id=answer placeholder="강사에게만 보여요." maxlength=180 oninput="(trial?trialDraft:sessionStorage)['reply'+uid+activeRoom?.run+code+'-'+n]=this.value">${esc((trial?trialDraft:sessionStorage)['reply'+uid+activeRoom?.run+code+'-'+n]??me.replies[n]??'')}</textarea><button class=send onclick="answer()" title="${me.replies[n]?'응답 수정':'응답 보내기'}">${icon('up')}</button></section>${course.design?toolsForScene():''}</div><div class=bottom><div class=support><button class="full line" onclick="ask()">${me.help?'도움 요청 확인':'도움 요청 · 문제 신고'}</button></div><button class="smallBtn full" onclick="panel('right')">강의로 돌아가기</button></div>`
+ $('participation').innerHTML=`<div class=pad><div class=between><h3>내 진도</h3><b class=mark>${me.done.length} / ${stages.length}</b></div><section class=task><progress class=full style="accent-color:#73adff" max=${stages.length} value=${me.done.length}></progress><p class=space>${esc(stages[n])}</p><button class="full space ${done?'pill on':'green'}" aria-pressed="${done}"  onclick="complete()">${done?'✓ 완료 취소':'완료했어요'}</button></section><section class=reply><h3>${course.design&&n===36?'링크 제출':'한 줄 응답'}</h3><p>${course.design?deck[n].question:'이번 단계에서 무엇을 배웠나요?'}</p><textarea rows=3 id=answer placeholder="강사에게만 보여요." maxlength=180 oninput="(trial?trialDraft:sessionStorage)['reply'+uid+activeRoom?.run+code+'-'+n]=this.value">${esc((trial?trialDraft:sessionStorage)['reply'+uid+activeRoom?.run+code+'-'+n]??me.replies[n]??'')}</textarea><button class=send onclick="answer()" title="${me.replies[n]?'응답 수정':'응답 보내기'}">${icon('up')}</button></section>${course.design?toolsForScene():''}</div><div class=bottom><div class=support><button class="full line" onclick="ask()">${me.help?'도움 요청 확인':'도움 요청 · 문제 신고'}</button></div><button class="smallBtn full" onclick="panel('right')">강의로 돌아가기</button></div>`
  if(opened&&course.design)document.querySelector('.kit details:last-child').open=true
 }
 async function complete(){await sync({done:me.done.includes(n)?me.done.filter(x=>x!==n):[...me.done,n],n})}
@@ -383,14 +413,13 @@ function roster(users){
  }
  $('answers').innerHTML=`<div class=between><b>도움 요청 ${helped.length}</b><b>응답 ${answers.length}</b></div>`+[...helped.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${esc(u.help)}</p><button class=line onclick="sync({resolve:'${u.id}'})">해결 완료</button></div>`),...answers.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${course.design&&n===36&&/^https?:\/\//i.test(u.answer)?resource('제출작 보기',esc(u.answer)):esc(u.answer)}</p></div>`)].join('')
 }
-document.addEventListener('keydown',e=>{if((admin||st?.free&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(n+(e.key==='ArrowRight'?1:-1))})
+document.addEventListener('keydown',e=>{if(!$('board')?.hidden)return;if((admin||st?.free&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(n+(e.key==='ArrowRight'?1:-1))})
 function dress(){
  document.querySelectorAll('button:not(.btn,.nav,.ib,.send,.pill,.ibProfile,#viewSwitch),a:not(.btn,.nav,.ib)').forEach(el=>{
  el.classList.add('btn')
  if(el.matches('.green,.soft'))el.classList.add('pri')
  })
- const head=document.querySelector('#side>.pad>.between,.stats>.between')
- if(head&&!head.querySelector('.closePane'))head.insertAdjacentHTML('beforeend','<button class="ib closePane" onclick="panel(\'right\')" title="패널 닫기">'+icon('x')+'</button>')
+
 }
 new MutationObserver(dress).observe(document.body,{childList:true,subtree:true})
 startLive().catch(e=>{issue(e);card('<h1>연결을 확인해 주세요</h1><button class=btn onclick="location.reload()">다시 연결</button>')})

@@ -1,0 +1,57 @@
+#app.side-off{--sw:0px}
+#app.side-off #steps{visibility:hidden;overflow:hidden}
+@media(min-width:981px){#app:not(.side-off) .mobileLeft{display:none}}
+#app.side-off .mobileLeft,.head #bPane{display:inline-flex;flex:none}
+#app .head .btn,#bSide{border:1px solid var(--ds-line-strong);color:var(--ds-ink);opacity:1;min-height:32px}
+#app .course{min-width:0}
+#bar,#foot,.pace,#roomTabs{display:flex;align-items:center;gap:6px;flex-shrink:0}
+#bar{flex-wrap:wrap;background:var(--ds-bar);padding:9px 12px}
+#bar .btn,#roomTabs .btn,#polls .btn{min-height:36px;height:auto;font-size:14px;padding:6px 12px;border:1px solid var(--ds-line-strong)}
+#foot{gap:12px;font-size:14px;font-variant-numeric:tabular-nums}
+.pace,#roomTabs{background:var(--ds-app);padding:3px;border-radius:10px;border:1px solid var(--ds-line)}
+#roomTabs{margin:10px;position:sticky;top:0;z-index:2}
+#roomTabs .btn,.pace .btn{flex:1;border-color:transparent!important;white-space:nowrap;color:var(--ds-ink-2);background:transparent}
+#roomTabs .btn[aria-pressed=true],.pace .btn[aria-pressed=true],#polls .green,#bar .green:not(:disabled){background:var(--ds-ink);color:var(--ds-raise);font-weight:650}
+.pace button:before{content:'✓';visibility:hidden;margin-right:5px}
+.pace button[aria-pressed=true]:before{visibility:visible}
+#roomTabs #pollTab[data-live=yes]:after{content:'';width:7px;height:7px;border-radius:50%;background:#24ba89}
+#bar button:hover,#roomTabs button:hover,#polls button:hover{box-shadow:inset 0 0 0 1px currentColor}
+#side [hidden],#board[hidden],.chat:has(#board:not([hidden])) :is(#stage,#bar){display:none!important}
+#participation{display:contents}
+#participation>.pad{overflow:auto;min-height:140px}
+#participation>.pad>.between{display:flex;padding:10px 14px;border-bottom:1px solid var(--ds-line)}
+#polls,#board{overflow:auto;overflow-wrap:anywhere;word-break:keep-all;padding:16px;min-height:0;line-height:1.55}
+#polls,#polls form{display:flex;flex-direction:column;gap:14px}
+#polls>*{flex-shrink:0}
+#polls p,#polls small,#board small{color:var(--ds-ink-2)}
+#polls h3{font-size:18px}
+#polls h2{font-size:16px}
+#polls select{display:block;width:100%;height:38px;border:1px solid var(--ds-line-strong);border-radius:8px;background:var(--ds-raise);color:inherit;margin-top:6px}
+#polls .choice{display:flex;gap:10px;align-items:center;background:var(--ds-raise);padding:12px;border:1px solid var(--ds-line);border-radius:9px;cursor:pointer}
+#polls .choice:has(:checked){border-color:var(--ds-selected-icon);box-shadow:inset 0 0 0 1px var(--ds-selected-icon)}
+#polls .choice input{width:18px;height:18px;flex:none;appearance:auto;accent-color:var(--ds-selected-icon)}
+#board{flex:1;font-size:clamp(18px,2vw,32px);padding:5%}
+#board h2{line-height:1.28;margin:12px 0 1em}
+.result{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 12px;margin-bottom:.75em}
+.result progress{width:100%;grid-column:1/-1;accent-color:var(--ds-selected-icon);height:1em}
+.wall{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.wall blockquote{padding:1em;margin:0;background:var(--ds-raise);border:1px solid var(--ds-line);border-radius:12px;white-space:pre-wrap}
+.demoOpen>div{display:none}
+.emb-head.demoOpen{padding:10px 14px}
+#stage .reading:has(.demoOpen){height:100cqh;min-height:0}
+.demoOpen+.emb-frame-wrap{min-height:0}
+@media(max-width:740px){
+ #bar{justify-content:space-around;padding:6px}
+ #bar .btn{min-height:38px}
+ #stepLabel{max-width:42vw}
+ #app #mode{font-size:11px;white-space:nowrap}
+ #app .head .btn{font-size:12px;padding:4px 7px}
+}
+#bar .green:not(:disabled),#polls .green:not(:disabled),#board .exitBoard{background:var(--hx-fill)!important;color:var(--hx-fill-ink)!important}
+#board .exitBoard{display:none}
+@media(max-width:740px){#board .exitBoard{display:flex;min-height:38px;margin-bottom:16px}}
+@media(min-width:741px){#work.panel-off #board .exitBoard{display:flex;min-height:38px;margin-bottom:16px}}
+.chat:has(#board:not([hidden]))~#side #roomTabs{position:sticky}
+#app:has(#board:not([hidden])) #mode{display:none}
+#app:has(#board:not([hidden])) #stepLabel{font-size:0}
+#app:has(#board:not([hidden])) #stepLabel:after{content:'설문 결과 공유 중';font-size:12px}
