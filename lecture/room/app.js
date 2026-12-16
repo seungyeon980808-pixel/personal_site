@@ -152,7 +152,7 @@ function resolveTrial(){parent.simulatedPerson.help='';publishTrial();drawTrial(
 function optionsMenu(){
  $('box').innerHTML=`<div class=between><h3>연수실 설정</h3><button onclick="$('box').close()">닫기</button></div><div class="prefs"><label>화면 모드 ${modeSelect()}</label>
  ${course.design?resource('구글 드라이브 자료',drive):''}
- ${admin?`<button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink+'?join='+code)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test#compare">비교 테스트</a><button onclick="endRoom()">연수 종료</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
+ ${admin?`<a href="?teacher" target=_top>진행 중인 연수</a><button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink+'?join='+code)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test#compare">비교 테스트</a><button onclick="endRoom()">연수 종료</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
  $('box').showModal()
 }
 window.simulatedPerson=trialPerson
@@ -215,13 +215,13 @@ function shell(){
  <button class="me me2 rel ibProfile" title="연수실 설정" onclick="optionsMenu()">${!admin&&logo?`<img class=av src="${logo}" alt="학교 마크">`:'<span class=av>'+(admin?'박':esc(me?.name[0]||''))+'</span>'}<span class=who><span>${admin?'박승연 강사':esc(me?.name||'')+' 선생님'}<small>${admin?'연수 운영':esc(me?.school||'')}</small></span></span><span class=sp></span>${icon("gear")}</button></aside>
  <div class=main id=layout><div class=work id=work><div class=chat>
  <div class=head><button class="ib mobileLeft" onclick="panel('steps')" title="연수 단계">${icon('side')}</button>
- <span class=roleName>${admin?'강사 · '+esc(code):'수강생'}</span><b class=course>${esc(course.title)}</b><span class=sp></span>
+ <span class=roleName>${(admin?'강사':'수강생')+' · '+esc(code)}</span><b class=course>${esc(course.title)}</b><span class=sp></span>
  <button class=ib id=bPane onclick="panel('right')" aria-label="오른쪽 패널">${icon('pane')}</button></div>
  <div class=stage id=stage></div><div id=bar></div></div>
  <aside class=panel id=side></aside></div></div>
  ${screenMode?modeSelect():""}<footer class="foot foot3"><span class=fl id=foot></span><span class=cr>${embedded?"":esc(course.org||'')}</span><span class=fr id=mode></span></footer>`
 
- if(admin)$('side').innerHTML=`<div class=stats><div class=between><h2>참여자</h2></div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div>${course.design?'<details class=cue open><summary>강사 진행 메모</summary><p id=cue></p></details>':''}<div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
+ if(admin)$('side').innerHTML=`<div class=stats><div class=between><h2>참여자</h2><a href="?teacher" class="btn gh" target=_top>연수실 변경</a></div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div>${course.design?'<details class=cue open><summary>강사 진행 메모</summary><p id=cue></p></details>':''}<div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
  reflectPanels()
 }
 const guide='/lecture/design/'
@@ -368,14 +368,19 @@ async function answer(){let answer=$('answer').value.trim();if(!answer)return to
 function ask(){$('box').innerHTML=`<div class=between><h3>도움 요청</h3><button onclick="$('box').close()">닫기 ×</button></div><textarea id=msg rows=3 placeholder="어디에서 막히셨나요?" maxlength=140>${esc(me.help)}</textarea><button class=green onclick="requestHelp(false)">${me.help?'수정':'보내기'}</button>${me.help?'<button onclick="requestHelp(true)">요청 취소</button>':''}`;$('box').showModal()}
 async function requestHelp(cancel){$('box').close();await sync({help:cancel?'':$('msg').value.trim()||'직접 봐 주세요.'})}
 function roster(users){
- let sig=n+JSON.stringify(users.map(({seen,...u})=>u));if(sig===last)return;last=sig
+ const roomHint=$('otherRooms')?.innerHTML
+ let sig=n+filter+JSON.stringify(users.map(({seen,...u})=>u));if(sig===last)return;last=sig
  users=users.map(u=>({...u,answer:u.replies?.[n]}));let helped=users.filter(u=>u.help),answers=users.filter(u=>u.answer)
  $('total').innerHTML=`<div class=row><i class="dot on"></i><b>${users.filter(u=>u.online).length}</b>접속<small>등록 ${users.length}명</small></div>`
  let seen={};const ord=new Map();for(const u of [...users].reverse()){const key=u.key||label(u);seen[key]=(seen[key]||0)+1;ord.set(u,seen[key])}
  $('roster').innerHTML=users.filter(u=>(u.key||label(u)).includes(filter.trim())).map(u=>{
  let name=u.key||label(u)
  return `<div class=person><i class="dot ${u.online?'on':''}" aria-label="${u.online?'접속':'자리 비움'}"></i><strong>${esc(name)}${ord.get(u)>1?' ('+ord.get(u)+')':''}</strong><small class="${u.help?'warn':''}">${u.example?'예시':!u.online?'자리 비움':u.help?'도움 요청':u.done.includes(n)?'✓ 완료':u.done.length+' / '+stages.length}</small></div>`
- }).join('')||`<p class="sub space">${users.length?'일치하는 참여자가 없습니다.':'참여자가 학교를 확인하고 등록하면 여기에 초록색 불이 켜집니다.'}</p>`
+ }).join('')||(users.length?'<p class="sub space">일치하는 참여자가 없습니다.</p>':`<div id=emptyRoom><p>${esc(code)}번 방에 등록된 수강생이 없습니다. 수강생 화면의 코드와 비교해 주세요.</p><div id=otherRooms></div></div>`)
+ if(!users.length){
+  if(roomHint) $('otherRooms').innerHTML=roomHint
+  else otherRooms($('otherRooms'))
+ }
  $('answers').innerHTML=`<div class=between><b>도움 요청 ${helped.length}</b><b>응답 ${answers.length}</b></div>`+[...helped.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${esc(u.help)}</p><button class=line onclick="sync({resolve:'${u.id}'})">해결 완료</button></div>`),...answers.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${course.design&&n===36&&/^https?:\/\//i.test(u.answer)?resource('제출작 보기',esc(u.answer)):esc(u.answer)}</p></div>`)].join('')
 }
 document.addEventListener('keydown',e=>{if((admin||st?.free&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(n+(e.key==='ArrowRight'?1:-1))})

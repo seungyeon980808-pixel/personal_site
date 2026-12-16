@@ -40,11 +40,19 @@ async function teacherStart(){
    return connect()
   }
  }
- card(`<h1>연수실 열기</h1><p>${meta.title}</p>
- <form id=startForm><label class=space for=code>수강생에게 알려 줄 네 자리 코드</label>
- <input id=code maxlength=4 inputmode=numeric pattern="[0-9]{4}" required value="${String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0')}">
- <button class="full green" type=submit>연수 시작 또는 이어가기</button></form>
- <p class="sub space">코드를 직접 바꿀 수 있습니다. 연수실은 시작 후 4시간 동안 열립니다. 테스트에는 가명을 사용해 주세요.</p>
+ card('<h1>연수실 확인 중</h1>')
+ const rooms=await currentRooms()
+ const ids=new Set(rooms.map(r=>r.code))
+ let fresh
+ do{fresh=String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0')}while(ids.has(fresh))
+ card(`<h1>${rooms.length?'진행 중인 연수':'연수실 열기'}</h1><p>${meta.title}</p>
+ ${pathCode?'<p class="sub space">요청한 연수 코드는 현재 열려 있지 않습니다.</p>':''}
+ <div class="roomPicker">${rooms.map(roomLink).join('')}</div>
+ <details class="newRoom" ${rooms.length?'':'open'}><summary>새 연수실 만들기</summary>
+ <form id=startForm><label class=space for=code>연수 코드</label>
+ <input id=code maxlength=4 inputmode=numeric pattern="[0-9]{4}" required value="${fresh}">
+ <button class="full green" type=submit>연수 시작</button></form>
+ <p class="sub space">새 코드를 만들면 별도의 명단으로 시작합니다. 연수실은 4시간 동안 열립니다.</p></details>
  <button class="full space" onclick="logout()">로그아웃</button>`)
  $('startForm').onsubmit=async e=>{
   e.preventDefault()
@@ -60,6 +68,30 @@ async function teacherStart(){
    location.replace('?teacher&room='+val)
   }catch(err){issue(err);$('status').textContent='연수실을 열지 못했습니다.';e.target.querySelector('button').disabled=false}
  }
+}
+async function currentRooms(exclude=''){
+ const recent=F.query(F.collection(db,'trainingRooms'),F.where('started','>',F.Timestamp.fromMillis(Date.now()-14400000)))
+ const rooms=(await F.getDocsFromServer(recent)).docs.filter(d=>d.id!==exclude&&isLive(d.data())&&/^\d{4}$/.test(d.id))
+ const result=await Promise.all(rooms.map(async d=>{
+  const value=d.data()
+  const members=F.collection(d.ref,'runs',value.run,'participants')
+  const count=(await F.getCountFromServer(members)).data().count
+  return {code:d.id,count,n:value.n,started:value.started.toMillis()}
+ }))
+ return result.sort((a,b)=>b.count-a.count||b.started-a.started)
+}
+function roomLink(r){
+ return `<a class="roomChoice" target="_top" href="?teacher&room=${r.code}"><span><b>${r.code}</b> · 등록 ${r.count}명<small>${r.n+1}장 · ${esc(meta.topics[r.n])}</small></span><span>입장 →</span></a>`
+}
+async function otherRooms(target){
+ try{
+  const matches=(await currentRooms(code)).filter(r=>r.count)
+  if(!target.isConnected)return
+  const key=JSON.stringify(matches)
+  if(target.dataset.rooms===key)return
+  target.dataset.rooms=key
+  target.innerHTML=matches.length?'<p>다른 방에 등록된 수강생이 있습니다.</p>'+matches.map(roomLink).join(''):''
+ }catch(e){issue(e)}
 }
 function isLive(data){return data?.open&&data.started?.toMillis()+14400000>Date.now()}
 async function loadRoom(val){
@@ -85,6 +117,7 @@ async function register(withLogo){
   else await F.setDoc(myRef,{...data,done:[],help:'',step:0,replies:{}})
   logo=withLogo?marks[idx]||'':''
   sessionStorage.setItem('trainingRoom',code)
+  history.replaceState(null,'','?join='+code)
   sessionStorage.setItem('trainingLogo',logo)
   connect()
  }catch(e){issue(e);toast('등록하지 못했습니다. 연수 코드와 연결을 확인해 주세요.');$('join').disabled=false}
@@ -127,7 +160,11 @@ function connect(){
    users=snap.docs.map(d=>({...d.data(),id:d.id,seen:d.data().seen?.toMillis()||0}))
    renderList()
   },failure))
-  onlineTick=setInterval(renderList,15000)
+  let checks=0
+  onlineTick=setInterval(()=>{
+   renderList()
+   if(++checks%2===0&&!users.length&&$('otherRooms')&&!document.hidden)otherRooms($('otherRooms'))
+  },15000)
  }else if(!screenMode){
   off.push(F.onSnapshot(myRef,snap=>{
    if(!snap.exists())return ended()
@@ -180,7 +217,7 @@ async function startLive(){
  db=F.getFirestore(instance)
  if(teacher)return teacherStart()
  const invite=new URLSearchParams(location.search).get('join')
- if(auth.currentUser&&sessionStorage.trainingRoom&&(!invite||invite===sessionStorage.trainingRoom)){
+ if(auth.currentUser&&sessionStorage.trainingRoom&&invite===sessionStorage.trainingRoom){
   code=sessionStorage.trainingRoom;uid=auth.currentUser.uid;logo=sessionStorage.trainingLogo||''
   try{if(await loadRoom(code)&&(await F.getDocFromServer(myRef)).exists())return connect()}catch(e){issue(e)}
  }

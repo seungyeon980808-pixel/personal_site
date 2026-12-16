@@ -122,3 +122,13 @@ summary{cursor:pointer}
 
 .gateBox .teacherEntry{display:flex;width:fit-content;margin:14px auto 0;color:var(--ds-ink-2);font-weight:500}
 .gateBox .teacherEntry:hover{color:var(--ds-ink)}
+.roomPicker{display:grid;gap:8px;margin:18px 0;max-height:44dvh;overflow:auto}
+a.roomChoice.btn{display:flex;width:100%;justify-content:space-between;height:auto;gap:12px;text-align:left;padding:12px;white-space:normal;background:var(--ds-soft-bg)}
+.roomChoice b{font-size:17px;font-variant-numeric:tabular-nums}
+.roomChoice small{display:block;font-size:12px}
+.roomChoice span:last-child{white-space:nowrap}
+.newRoom{border-top:1px solid var(--ds-line);padding-top:14px}
+.newRoom summary{font-weight:600}
+#emptyRoom{padding:12px 0;line-height:1.6;color:var(--ds-ink-2)}
+#otherRooms p{margin:14px 0 8px;color:var(--ds-ink)}
+#otherRooms a{margin-bottom:6px}
