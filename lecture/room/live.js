@@ -179,11 +179,16 @@ async function startLive(){
  await auth.authStateReady()
  db=F.getFirestore(instance)
  if(teacher)return teacherStart()
- if(auth.currentUser&&sessionStorage.trainingRoom){
+ const invite=new URLSearchParams(location.search).get('join')
+ if(auth.currentUser&&sessionStorage.trainingRoom&&(!invite||invite===sessionStorage.trainingRoom)){
   code=sessionStorage.trainingRoom;uid=auth.currentUser.uid;logo=sessionStorage.trainingLogo||''
   try{if(await loadRoom(code)&&(await F.getDocFromServer(myRef)).exists())return connect()}catch(e){issue(e)}
  }
  entry()
+ if(invite&&/^\d{4}$/.test(invite)){
+  $('code').value=invite
+  await enterRoom()
+ }
 }
 const CONFIG = {
   apiKey: "AIzaSyAbHRNi10RttJNoLJCuxZQHucwp5Vttn90",

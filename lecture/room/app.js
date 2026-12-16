@@ -26,7 +26,7 @@ function entry(){
  $('code').focus()
 }
 async function enterRoom(e){
- e.preventDefault()
+ e?.preventDefault()
  const val=$('code').value.trim()
  if(!/^\d{4}$/.test(val))return $('status').textContent='숫자 네 자리를 입력하세요.'
  $('unlock').disabled=true
@@ -34,7 +34,7 @@ async function enterRoom(e){
  await guestSession()
  if(!await loadRoom(val))throw Error()
  code=val
- $('app').innerHTML=header('<button class=line onclick="entry()">코드 변경</button>')+`<div class=entry><div class=join>${poster()}<section class=form id=form></section></div></div>`
+ $('app').innerHTML=header('<button class=line onclick="location.replace(\'./\')">코드 변경</button>')+`<div class=entry><div class=join>${poster()}<section class=form id=form></section></div></div>`
  edit()
  }catch(e){issue(e);$('status').textContent='코드가 다르거나 열리지 않은 연수입니다. 강사에게 확인해 주세요.'}
  finally{if($('unlock'))$('unlock').disabled=false}
@@ -42,7 +42,7 @@ async function enterRoom(e){
 function setCourse(r){course=r;stages=r.topics.map(x=>x.split("|")[0].trim());title(r.title)}
 function description(i){return course.topics[i].split('|').slice(1).join('|').trim()}
 function customPoster(){return `<article class="poster plain"><div><small>${esc(course.org||'연수실')}</small><h1>${esc(course.title)}</h1><p>${esc(description(0)||stages[0])}</p></div><div class=credit><small>전체 ${stages.length}단계</small></div></article>`}
-async function copyCode(v){try{await navigator.clipboard.writeText(v);toast('복사했습니다.')}catch{toast(v)}}
+async function copyCode(v){try{await navigator.clipboard.writeText(v);toast('복사했습니다.')}catch{prompt('직접 복사해 주세요.',v)}}
 const hostView=admin&&pathCode&&window===top&&new URLSearchParams(location.search).has('test')
 const embedded=parent!==window&&window.name.startsWith('room-preview-')&&parent.document.getElementById('reviewDesk')!==null
 const trial=embedded&&!admin
@@ -152,7 +152,7 @@ function resolveTrial(){parent.simulatedPerson.help='';publishTrial();drawTrial(
 function optionsMenu(){
  $('box').innerHTML=`<div class=between><h3>연수실 설정</h3><button onclick="$('box').close()">닫기</button></div><div class="prefs"><label>화면 모드 ${modeSelect()}</label>
  ${course.design?resource('구글 드라이브 자료',drive):''}
- ${admin?`<button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test#compare">비교 테스트</a><button onclick="endRoom()">연수 종료</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
+ ${admin?`<button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink+'?join='+code)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test#compare">비교 테스트</a><button onclick="endRoom()">연수 종료</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
  $('box').showModal()
 }
 window.simulatedPerson=trialPerson
