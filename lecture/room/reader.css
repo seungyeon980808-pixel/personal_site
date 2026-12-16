@@ -119,3 +119,6 @@ summary{cursor:pointer}
 #viewSwitch:hover,#viewSwitch:active{background:#173f90}
 #viewSwitch:active{cursor:grabbing}
 #viewSwitch:focus-visible{outline:3px solid #75baff;outline-offset:3px}
+
+.gateBox .teacherEntry{display:flex;width:fit-content;margin:14px auto 0;color:var(--ds-ink-2);font-weight:500}
+.gateBox .teacherEntry:hover{color:var(--ds-ink)}

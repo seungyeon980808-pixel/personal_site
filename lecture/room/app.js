@@ -19,10 +19,10 @@ function modeSelect(){
  return '<select class="modeSelect" title="화면 모드" aria-label="화면 모드" onchange="setMode(this.value)">'+Object.entries(modes).map(([key,name])=>'<option value="'+key+'" '+(key===document.documentElement.dataset.mode?'selected':'')+'>'+name+'</option>').join('')+'</select>'
 }
 function title(t){document.title=t? t+' · 연수실':'연수실'}
-function header(end){return `<header><div class=row>${course.design?'<img src=logo.png alt="서울특별시교육청">':`<b class=org>${esc(course.org||'연수실')}</b>`}<strong class=wide>${esc(course.title)}</strong></div><div class=row>${modeSelect()}${end}</div></header>`}
+function header(end){return `<header><div class=row>${course.design?'<img src=room/logo.png alt="서울특별시교육청">':`<b class=org>${esc(course.org||'연수실')}</b>`}<strong class=wide>${esc(course.title)}</strong></div><div class=row>${modeSelect()}${end}</div></header>`}
 function entry(){
  title('');code='';draft={};course=null;document.body.className='';$('app').className=''
- $('app').innerHTML=`<div class=gate><form class=gateBox onsubmit="enterRoom(event)"><div class=keyIcon>${emblem}${modeSelect()}</div><h1>연수실 입장</h1><label for=code>안내받은 연수 코드 네 자리를 입력하세요.</label><input id=code autocomplete=off inputmode=numeric aria-label="연수 코드" maxlength=4 required autofocus><button class="green full" id=unlock>입장하기 <svg width=17 height=17 viewBox="0 0 18 18" fill=none stroke=currentColor stroke-width="1.5"><path d="M2 9h13m-5-5 5 5-5 5"/></svg></button><p role=status id=status></p></form></div>`
+ $('app').innerHTML=`<div class=gate><form class=gateBox onsubmit="enterRoom(event)"><div class=keyIcon>${emblem}${modeSelect()}</div><h1>연수실 입장</h1><label for=code>안내받은 연수 코드 네 자리를 입력하세요.</label><input id=code autocomplete=off inputmode=numeric aria-label="연수 코드" maxlength=4 required autofocus><button class="green full" id=unlock>입장하기 <svg width=17 height=17 viewBox="0 0 18 18" fill=none stroke=currentColor stroke-width="1.5"><path d="M2 9h13m-5-5 5 5-5 5"/></svg></button><p role=status id=status></p><a class="btn gh teacherEntry" href="?teacher">강사 로그인</a></form></div>`
  $('code').focus()
 }
 async function enterRoom(e){
@@ -224,7 +224,7 @@ function shell(){
  if(admin)$('side').innerHTML=`<div class=stats><div class=between><h2>참여자</h2></div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div>${course.design?'<details class=cue open><summary>강사 진행 메모</summary><p id=cue></p></details>':''}<div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
  reflectPanels()
 }
-const guide='../design/'
+const guide='/lecture/design/'
 const resource=(text,url)=>`<a class=line href="${url}" rel=noopener target=_blank>${text} ↗</a>`
 const chapters=[[0,2,'시작하기'],[2,18,'1차시 · 보는 눈'],[18,28,'2차시 · 고치는 손'],[28,38,'3차시 · 남기는 규칙']]
 const chapter=i=>chapters.find(([a,b])=>a<=i&&i<b)
@@ -330,7 +330,7 @@ function searchMenu(v){
 }
 function toolsForScene(){
  const key='memo:'+code+':'+uid+':'+n
- return `<div class=kit><details class=refs><summary>실습 자료</summary><div class=links>${resource('가이드라인 PDF','../design/assets/oneshot/guideline.pdf')}<button onclick="dictionary()">16가지 사전</button>${resource('UI 용어','activities/glossary.html')}${resource('완성작','../design/examples/ex4.html')}</div>
+ return `<div class=kit><details class=refs><summary>실습 자료</summary><div class=links>${resource('가이드라인 PDF','/lecture/design/assets/oneshot/guideline.pdf')}<button onclick="dictionary()">16가지 사전</button>${resource('UI 용어','/lecture/room/activities/glossary.html')}${resource('완성작','/lecture/design/examples/ex4.html')}</div>
  </details><details><summary>내 메모 · 이 장면</summary><textarea aria-label="개인 메모" placeholder="이 탭에만 보관됩니다." oninput="sessionStorage['${key}']=this.value">${esc(sessionStorage[key]||'')}</textarea><button onclick="copyMemo()">메모 복사</button></details></div>`
 }
 async function copyMemo(){try{await navigator.clipboard.writeText(document.querySelector('.kit textarea').value);toast('메모를 복사했습니다.')}catch{toast('메모를 직접 선택해 복사해 주세요.')}}
