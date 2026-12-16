@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+<div class="wrap" id="app"></div>
+<script>
+const ROUNDS={
+  1:{part:'① 오시선명', title:'첫 화면 비우고, 5초 안에 읽히게', from:'ex0', to:'ex1',
+     look:'첫 화면에 검색창이 바로 보이나요? 같은 일을 하는 칩과 카드가 겹쳐 있진 않나요?',
+     p1:'오시선명(5초 이해·시선 집중·선택 축소·명도 대비)에 맞게 고쳐 줘: 첫 화면에는 학교 이름·한 줄 제목·검색창만 보이게 하고, 겹치는 칩과 주제 카드는 하나로 합쳐 선택지를 5개 안으로 줄여 줘. 다른 곳은 건드리지 마. 바꾸기 전에 지금 모습과 바꿀 모습을 나란히 보여 줘(시안). 아직 고치지는 마.',
+     p2:'좋아, 시안대로 고쳐서 새 판으로 저장해 줘. 이전 판은 그대로 두고, 다른 곳은 건드리지 마.',
+     chk:['첫 화면에 한 줄 제목과 검색창이 바로 보인다','겹치는 칸이 사라지고 선택지가 5개 안이다','흐린 회색 글씨 없이 또렷하게 읽힌다']},
+  2:{part:'② 묶펼익통', title:'학교 홈페이지처럼 익숙하고 단정하게', from:'ex1', to:'ex2',
+     look:'그라데이션·이모지·길게 펼쳐진 목록 때문에 학교 안내문 같지 않진 않나요?',
+     p1:'묶펼익통(정보 묶음·단계 펼침·익숙 배치·화면 통일)에 맞게 고쳐 줘: 그라데이션·이모지 장식을 빼고 정부24·나이스처럼 단정하게, 긴 목록은 3~4개씩 묶어 누르면 펼쳐지게 바꿔 줘. 다른 곳은 건드리지 마. 바꾸기 전에 시안부터 보여 줘. 아직 고치지는 마.',
+     p2:'좋아, 시안대로 고쳐서 새 판으로 저장해 줘. 이전 판은 그대로 두고, 다른 곳은 건드리지 마.',
+     chk:['장식 그라데이션과 이모지가 사라졌다','긴 항목이 주제별로 묶이거나 접혀 있다','학교 안내문과 같이 놓아도 어색하지 않다']},
+  3:{part:'③ 즉대신안', title:'누르면 0.1초 안에 반응하고, 기다림을 안내하게', from:'ex2', to:'ex3',
+     look:'버튼을 눌렀을 때 바로 반응이 오나요? 로딩이나 복사 완료가 눈에 보이나요?',
+     p1:'즉대신안(즉시 반응·대기 안내·클릭 신호·쉬운 안내)에 맞게 고쳐 줘: 버튼을 누르자마자 색과 상태가 바뀌게 하고, 검색 입력 즉시 결과가 나오게, 복사하면 「복사됨」 안내가 뜨게 해 줘. 다른 곳은 건드리지 마. 먼저 시안부터 보여 줘.',
+     p2:'좋아, 시안대로 고쳐서 새 판으로 저장해 줘. 이전 판은 그대로 두고, 다른 곳은 건드리지 마.',
+     chk:['버튼을 누르면 즉시 상태가 바뀐다','검색어를 치는 동안 바로 결과가 나온다','어려운 오류 문구 없이 쉬운 한국어로 안내된다']},
+  4:{part:'④ 출유취엄', title:'결과 없음에 출구를 두고, 휴대폰 한 손에 맞게', from:'ex3', to:'ex4',
+     look:'없는 말을 검색했을 때 다음 출구가 있나요? 휴대폰 한 손으로 검색창에 엄지가 닿나요?',
+     p1:'출유취엄(다음 출구·유연 입력·실행 취소·엄지 배치)에 맞게 고쳐 줘: 검색 결과가 없으면 비슷한 검색어와 담당 부서 내선을 보여 주고, 띄어쓰기가 달라도 찾게 하며, 모바일에서는 검색창과 주요 버튼을 아래쪽 엄지 영역(높이 44px 이상)에 둬 줘. 다른 곳은 건드리지 마. 먼저 시안부터 보여 줘.',
+     p2:'좋아, 시안대로 고쳐서 새 판으로 저장해 줘. 이전 판은 그대로 두고, 다른 곳은 건드리지 마.',
+     chk:['결과가 없어도 비슷한 검색어·담당 부서가 나온다','휴대폰 한 손으로 검색창과 버튼을 누를 수 있다','모든 답에 근거 쪽수가 붙어 있다']}
+};
+const rNo = +(new URLSearchParams(location.search).get('r') || 1);
+const d = ROUNDS[rNo] || ROUNDS[1];
+document.getElementById('app').innerHTML=`
+  <div style="display:grid;grid-template-columns:1fr 1.08fr;gap:22px;align-items:start">
+    <div style="display:flex;flex-direction:column;gap:12px">
+      <div style="display:flex;justify-content:space-between;align-items:center">
+        <span style="font-size:13px;font-weight:700;color:#74b89c">라운드 ${rNo} / 4 · ${d.part}</span>
+        <div class="tmr" id="tmr"><b>08:00</b><button class="btn" data-go>시작</button><button class="btn" data-rs>↺</button></div>
+      </div>
+      <div style="border-left:3px solid #74b89c;padding:4px 0 4px 12px;font-size:13.5px;color:#e5e7eb">${d.look}</div>
+      <div class="card"><div class="card-h"><span>① 시안 요청 · 복사해서 보내기</span><button class="btn pri" id="cp1">복사</button></div><pre>${d.p1}</pre></div>
+      <div class="card"><div class="card-h"><span>② 시안이 마음에 들면 · 그대로 적용</span><button class="btn pri" id="cp2">복사</button></div><pre>${d.p2}</pre></div>
+      <ul class="chk">${d.chk.map(c=>`<li><label><input type="checkbox"><span>${c}</span></label></li>`).join('')}</ul>
+    </div>
+    <div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px">
+        <span style="font-size:12.5px;color:var(--sub);font-weight:600">모범 진행 · 지금 → 고친 뒤 (390px 실물 비율)</span>
+        <a class="btn" href="../../design/basics16/index.html" target="_blank">16가지 사전 ↗</a>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+        <div><div style="font-size:12px;color:var(--sub);text-align:center;margin-bottom:6px">고치기 전</div>
+          <div class="phone-box"><iframe src="../../design/examples/${d.from}.html"></iframe></div></div>
+        <div><div style="font-size:12px;color:#74b89c;font-weight:700;text-align:center;margin-bottom:6px">고친 뒤</div>
+          <div class="phone-box"><iframe src="../../design/examples/${d.to}.html"></iframe></div></div>
+      </div>
+    </div>
+  </div>`;
+window.addEventListener('DOMContentLoaded',()=>bindTimer(document.getElementById('tmr'), 8));
+document.getElementById('cp1').onclick=e=>copyTxt(d.p1, e.currentTarget);
+document.getElementById('cp2').onclick=e=>copyTxt(d.p2, e.currentTarget);
+</script>
+
+<script>
+window.copyTxt = async function(text, btn){
+  try{ await navigator.clipboard.writeText(text); }catch(_){window.prompt('직접 복사해 주세요.',text);return}
+  if(btn){ const o=btn.textContent; btn.textContent='복사됨 ✓'; setTimeout(()=>btn.textContent=o, 1300); }
+};
+window.bindTimer = function(box, mins){
+  let left = mins*60, iv = null;
+  const b = box.querySelector('b'), go = box.querySelector('[data-go]'), rs = box.querySelector('[data-rs]');
+  const draw = () => { const a=Math.abs(left); b.textContent=(left<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); b.style.color=left<0?'#f87171':'#f7f8f8'; };
+  go.onclick = () => { if(iv){ clearInterval(iv); iv=null; go.textContent='이어서'; } else { go.textContent='멈춤'; iv=setInterval(()=>{ left--; draw(); }, 1000); } };
+  rs.onclick = () => { clearInterval(iv); iv=null; left=mins*60; go.textContent='시작'; draw(); };
+  draw();
+};
+</script>
+</body>
+</html>

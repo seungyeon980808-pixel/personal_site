@@ -1,0 +1,196 @@
+// Separate Auth sessions keep the teacher and the learner independent on one computer.
+const sdk='https://www.gstatic.com/firebasejs/12.14.0/'
+const meta={title:'예쁜 것보다 불편하지 않은 것',org:'서울특별시교육청',design:true,topics:deck.map(x=>x.title)}
+const publicLink=new URL('./',location.href).href
+let refreshList=()=>{},auth,db,A,F,roomRef,peopleRef,myRef,activeRoom,off=[],heartbeat,expiry,onlineTick
+const issue=e=>console.warn('연수실',e.code||e.message)
+function card(body){
+ if($('box').open)$('box').close()
+ document.body.className=''
+ $('app').className=''
+ $('app').innerHTML='<div class=gate><section class=gateBox><div class=keyIcon>'+emblem+modeSelect()+'</div>'+body+'<p role=status id=status></p></section></div>'
+}
+function authGate(msg=''){
+ card(`<h1>강사 로그인</h1><p>등록된 강사 계정으로 로그인해 주세요.</p>
+ <button class="green full space" id=google>Google로 로그인</button><a class="full space" href="./">수강생 입장</a>`)
+ $('status').textContent=msg
+ $('google').onclick=async()=>{
+  $('google').disabled=true
+  try{
+   const provider=new A.GoogleAuthProvider()
+   provider.setCustomParameters({prompt:'select_account'})
+   await A.signInWithPopup(auth,provider)
+   await teacherStart()
+  }catch(e){issue(e);authGate(e.code==='auth/popup-closed-by-user'?'로그인을 취소했습니다.':'로그인할 수 없습니다. 팝업 허용과 네트워크를 확인해 주세요.')}
+ }
+}
+async function teacherStart(){
+ if(!auth.currentUser)return authGate()
+ try{await F.getDocFromServer(F.doc(db,'trainingRooms','access'))}
+ catch(e){
+  issue(e)
+  if(e.code==='permission-denied')await A.signOut(auth)
+  return authGate(e.code==='permission-denied'?'강사 권한이 없는 계정입니다.':'강사 권한을 확인할 수 없습니다. 다시 시도해 주세요.')
+ }
+ if(pathCode&&/^\d{4}$/.test(pathCode)){
+  code=pathCode
+  const current=await loadRoom(code)
+  if(current){
+   if(hostView)return reviewDesk()
+   return connect()
+  }
+ }
+ card(`<h1>연수실 열기</h1><p>${meta.title}</p>
+ <form id=startForm><label class=space for=code>수강생에게 알려 줄 네 자리 코드</label>
+ <input id=code maxlength=4 inputmode=numeric pattern="[0-9]{4}" required value="${String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0')}">
+ <button class="full green" type=submit>연수 시작 또는 이어가기</button></form>
+ <p class="sub space">코드를 직접 바꿀 수 있습니다. 연수실은 시작 후 4시간 동안 열립니다. 테스트에는 가명을 사용해 주세요.</p>
+ <button class="full space" onclick="logout()">로그아웃</button>`)
+ $('startForm').onsubmit=async e=>{
+  e.preventDefault()
+  const val=$('code').value
+  if(!/^\d{4}$/.test(val))return
+  e.target.querySelector('button').disabled=true
+  try{
+   const ref=F.doc(db,'trainingRooms',val)
+   await F.runTransaction(db,async tx=>{
+    const existing=(await tx.get(ref)).data()
+    if(!isLive(existing))tx.set(ref,{open:true,n:0,free:false,rev:1,started:F.serverTimestamp(),run:crypto.randomUUID()})
+   })
+   location.replace('?teacher&room='+val)
+  }catch(err){issue(err);$('status').textContent='연수실을 열지 못했습니다.';e.target.querySelector('button').disabled=false}
+ }
+}
+function isLive(data){return data?.open&&data.started?.toMillis()+14400000>Date.now()}
+async function loadRoom(val){
+ roomRef=F.doc(db,'trainingRooms',val)
+ const value=(await F.getDocFromServer(roomRef)).data()
+ if(!isLive(value))return false
+ activeRoom=value
+ peopleRef=F.collection(roomRef,'runs',value.run,'participants')
+ myRef=F.doc(peopleRef,auth.currentUser.uid)
+ setCourse(meta)
+ return true
+}
+async function guestSession(){
+ if(!auth.currentUser)await A.signInAnonymously(auth)
+ uid=auth.currentUser.uid
+}
+async function register(withLogo){
+ $('join').disabled=true
+ try{
+  const old=await F.getDocFromServer(myRef)
+  const data={name:draft.name,school:school.name,present:true,seen:F.serverTimestamp()}
+  if(old.exists())await F.updateDoc(myRef,data)
+  else await F.setDoc(myRef,{...data,done:[],help:'',step:0,replies:{}})
+  logo=withLogo?marks[idx]||'':''
+  sessionStorage.setItem('trainingRoom',code)
+  sessionStorage.setItem('trainingLogo',logo)
+  connect()
+ }catch(e){issue(e);toast('등록하지 못했습니다. 연수 코드와 연결을 확인해 주세요.');$('join').disabled=false}
+}
+function stopLive(){
+ for(const fn of off)fn()
+ off=[];clearTimeout(expiry);clearInterval(heartbeat);clearInterval(onlineTick)
+}
+function ended(){
+ stopLive()
+ if(embedded){parent.location.replace('?teacher');return}
+ card('<h1>연수가 종료되었습니다</h1><a class="btn full space" href="'+(admin||screenMode?'?teacher':'./')+'">돌아가기</a>')
+}
+function connect(){
+ stopLive()
+ let users=[]
+ const renderList=()=>{if($('layout'))roster(users.map(u=>({...u,online:u.present&&Date.now()-u.seen<100000})))}
+ refreshList=renderList
+ function render(force){
+  if(!st||(!admin&&!screenMode&&!me))return
+  const first=!$('layout')
+  if(first)shell()
+  if(first||force){
+   if($('box').open&&$('box').querySelector('.dict'))$('box').close()
+   if(first||admin||screenMode||!st.free)n=st.n
+   scene()
+   if(admin){renderList();publishTrial();drawTrial()}
+  }else if(!admin&&!screenMode)student()
+ }
+ const failure=e=>{issue(e);ended()}
+ expiry=setTimeout(ended,Math.max(0,activeRoom.started.toMillis()+14400000-Date.now()))
+ off.push(F.onSnapshot(roomRef,snap=>{
+  const next=snap.data()
+  if(!next?.open||next.run!==activeRoom.run)return ended()
+  if(st?.rev===next.rev)return
+  st=next;render(true)
+ },failure))
+ if(admin){
+  off.push(F.onSnapshot(peopleRef,snap=>{
+   users=snap.docs.map(d=>({...d.data(),id:d.id,seen:d.data().seen?.toMillis()||0}))
+   renderList()
+  },failure))
+  onlineTick=setInterval(renderList,15000)
+ }else if(!screenMode){
+  off.push(F.onSnapshot(myRef,snap=>{
+   if(!snap.exists())return ended()
+   const {seen,present,...value}=snap.data()
+   if(JSON.stringify(value)!==JSON.stringify(me)){me=value;render(false)}
+  },failure))
+  heartbeat=setInterval(()=>F.updateDoc(myRef,{seen:F.serverTimestamp(),present:true}).catch(issue),45000)
+ }
+}
+async function sync(data={}){
+ if(trial)return updateTrial(data)
+ if(!st)return
+ try{
+  if(admin){
+   if(data.resolve)await F.updateDoc(F.doc(peopleRef,data.resolve),{help:''})
+   else if('n'in data)await F.updateDoc(roomRef,{n:data.n,free:data.free,rev:F.increment(1)})
+
+  }else{
+   const patch={seen:F.serverTimestamp(),step:n}
+   if('answer'in data)patch['replies.'+n]=data.answer
+   if('done'in data)patch.done=data.done
+   if('help'in data)patch.help=data.help
+   await F.updateDoc(myRef,patch)
+  }
+  return true
+ }catch(e){issue(e);toast('반영되지 않았습니다. 현재 장면과 연결을 확인해 주세요.');return false}
+}
+async function leave(){
+ stopLive()
+ try{await F.updateDoc(myRef,{present:false,seen:F.serverTimestamp()})}catch(e){issue(e)}
+ sessionStorage.removeItem('trainingRoom');sessionStorage.removeItem('trainingLogo')
+ await A.signOut(auth);location.replace('./')
+}
+async function endRoom(){
+ if(!confirm('모든 수강생의 연수 참여를 종료할까요? 제출 기록은 저장됩니다.'))return
+ try{await F.updateDoc(roomRef,{open:false})}catch(e){issue(e);toast('종료하지 못했습니다.')}
+}
+async function logout(){
+ stopLive();await A.signOut(auth);top.location.replace('?teacher')
+}
+async function startLive(){
+ if(trial){uid='trial';setCourse(meta);updateTrial();return}
+ const [app,authSDK,store]=await Promise.all(['app','auth','firestore'].map(m=>import(sdk+'firebase-'+m+'.js')))
+ A=authSDK;F=store
+ const teacher=admin||screenMode
+ const instance=app.initializeApp(CONFIG,teacher?'trainingTeacher':'trainingGuest')
+ auth=A.getAuth(instance)
+ await A.setPersistence(auth,A.browserSessionPersistence)
+ await auth.authStateReady()
+ db=F.getFirestore(instance)
+ if(teacher)return teacherStart()
+ if(auth.currentUser&&sessionStorage.trainingRoom){
+  code=sessionStorage.trainingRoom;uid=auth.currentUser.uid;logo=sessionStorage.trainingLogo||''
+  try{if(await loadRoom(code)&&(await F.getDocFromServer(myRef)).exists())return connect()}catch(e){issue(e)}
+ }
+ entry()
+}
+const CONFIG = {
+  apiKey: "AIzaSyAbHRNi10RttJNoLJCuxZQHucwp5Vttn90",
+  authDomain: "edunote-96bd7.firebaseapp.com",
+  projectId: "edunote-96bd7",
+  storageBucket: "edunote-96bd7.firebasestorage.app",
+  messagingSenderId: "769455023609",
+  appId: "1:769455023609:web:3cdaa733ef3bf47aaa0928",
+  measurementId: "G-X5PJX6XHYP",
+};

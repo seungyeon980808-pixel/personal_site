@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+<div class="wrap" style="display:grid;grid-template-columns:1.1fr .9fr;gap:24px;align-items:start">
+  <div>
+    <table style="width:100%;border-collapse:separate;border-spacing:6px" id="tbl">
+      <thead><tr style="font-size:12.5px;color:var(--sub)"><th></th><th>초등</th><th>중학교</th><th>고등학교</th></tr></thead>
+      <tbody></tbody>
+    </table>
+    <div style="border-left:3px solid var(--acc);padding:6px 0 6px 14px;margin-top:14px">
+      <div style="font-size:12px;color:var(--acc);font-weight:700">분석 = 자료에서 맥락·조건으로 뽑기</div>
+      <b style="font-size:15px">누가 · 어떤 학교급에서 · 어떤 장면에 찾는지 정하면 84쪽이 세 쪽이 됩니다.</b>
+    </div>
+  </div>
+  <div>
+    <div id="selTitle" style="font-size:15px;font-weight:700;margin-bottom:12px">중학교 · 학부모 → 가이드라인 51·52·78쪽</div>
+    <div id="pages" style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>
+  </div>
+</div>
+<script>
+const DATA=[
+  ['학생', [['초등 학생',[40,41,63]],['중학교 학생',[47,48,66]],['고등학교 학생',[54,55,69]]]],
+  ['교사', [['초등 교사',[42,43,72]],['중학교 교사',[49,50,72]],['고등학교 교사',[56,57,72]]]],
+  ['학부모', [['초등 학부모',[44,45,77]],['중학교 학부모',[51,52,78]],['고등학교 학부모',[59,60,79]]]],
+  ['학교(도입)', [['초등 도입',[26,28,29]],['중학교 도입',[26,28,29]],['고등학교 도입',[26,28,29]]]]
+];
+let cur=[2,1];
+const tb=document.querySelector('#tbl tbody');
+function draw(){
+  tb.innerHTML=DATA.map(([row,cols],ri)=>`<tr><th style="text-align:left;font-size:13px;color:var(--sub);padding-right:6px">${row}</th>${cols.map(([lbl,ps],ci)=>{
+    const on=cur[0]===ri&&cur[1]===ci;
+    return `<td><button data-r="${ri}" data-c="${ci}" style="width:100%;padding:12px 6px;border-radius:8px;cursor:pointer;border:1px solid ${on?'#f7f8f8':'var(--line2)'};background:${on?'#f7f8f8':'var(--panel)'};color:${on?'#08090a':'#f7f8f8'}">
+      <b style="display:block;font-size:13.5px">${ps.join('·')}쪽</b><small style="font-size:11px;opacity:.75">${ps.length}쪽</small></button></td>`;
+  }).join('')}</tr>`).join('');
+  const [lbl,ps]=DATA[cur[0]][1][cur[1]];
+  document.getElementById('selTitle').textContent=`${lbl} → 가이드라인 ${ps.join('·')}쪽`;
+  document.getElementById('pages').innerHTML=ps.map(n=>`<a class="gp" href="../../design/assets/guide/p/${String(n).padStart(2,'0')}.jpg" target="_blank"><img src="../../design/assets/guide/p/${String(n).padStart(2,'0')}.jpg"><span>${n}쪽</span></a>`).join('');
+  localStorage.setItem('d1-pick-v2', JSON.stringify({lbl, ps}));
+  tb.querySelectorAll('button').forEach(b=>b.onclick=()=>{ cur=[+b.dataset.r,+b.dataset.c]; draw(); });
+}
+draw();
+</script>
+
+<script>
+window.copyTxt = async function(text, btn){
+  try{ await navigator.clipboard.writeText(text); }catch(_){window.prompt('직접 복사해 주세요.',text);return}
+  if(btn){ const o=btn.textContent; btn.textContent='복사됨 ✓'; setTimeout(()=>btn.textContent=o, 1300); }
+};
+window.bindTimer = function(box, mins){
+  let left = mins*60, iv = null;
+  const b = box.querySelector('b'), go = box.querySelector('[data-go]'), rs = box.querySelector('[data-rs]');
+  const draw = () => { const a=Math.abs(left); b.textContent=(left<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); b.style.color=left<0?'#f87171':'#f7f8f8'; };
+  go.onclick = () => { if(iv){ clearInterval(iv); iv=null; go.textContent='이어서'; } else { go.textContent='멈춤'; iv=setInterval(()=>{ left--; draw(); }, 1000); } };
+  rs.onclick = () => { clearInterval(iv); iv=null; left=mins*60; go.textContent='시작'; draw(); };
+  draw();
+};
+</script>
+</body>
+</html>

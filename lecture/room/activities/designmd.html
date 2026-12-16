@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+<div class="wrap" style="display:grid;grid-template-columns:1fr 1fr;gap:20px;align-items:start">
+  <div style="display:flex;flex-direction:column;gap:12px">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <span style="font-size:13px;font-weight:700;color:#a5b4fc">규칙 남기기 · 5분</span>
+      <div class="tmr" id="tmr"><b>05:00</b><button class="btn" data-go>시작</button><button class="btn" data-rs>↺</button></div>
+    </div>
+    <div class="card">
+      <div class="card-h"><span>복사해서 보내기 · 오늘 고친 것을 규칙으로</span><button class="btn pri" id="cp">복사</button></div>
+      <pre id="pr">오늘 이 대화에서 고친 것들을 다음 페이지에도 지킬 규칙으로 정리해서 DESIGN.md 파일 하나로 만들어 줘.
+4파트(오시선명 · 묶펼익통 · 즉대신안 · 출유취엄)별로 짧은 글머리표로, 40줄 안쪽으로.
+색·글꼴·첫 화면 구성·검색 결과·연락처처럼 바로 따라 할 수 있게 구체적으로 써 줘.
+「근거」 항목도 넣어 줘: 답은 원문 문장 그대로 + 인쇄된 쪽수, 원문에 없으면 「담당자 확인」, 바닥에 생성형 AI 활용·출처 표기.
+끝에 통과 기준 4개도 넣어 줘.</pre>
+    </div>
+  </div>
+  <div class="card">
+    <div class="card-h"><span>예시 · 강사가 만든 DESIGN.md</span><button class="btn" id="cpEx">예시 복사</button></div>
+    <pre id="ex" style="max-height:390px;overflow:auto">불러오는 중…</pre>
+  </div>
+</div>
+<script>
+window.addEventListener('DOMContentLoaded',()=>bindTimer(document.getElementById('tmr'), 5));
+document.getElementById('cp').onclick=e=>copyTxt(document.getElementById('pr').textContent, e.currentTarget);
+fetch('../../design/assets/oneshot/DESIGN.md').then(r=>r.text()).then(t=>{
+  document.getElementById('ex').textContent=t;
+  document.getElementById('cpEx').onclick=e=>copyTxt(t, e.currentTarget);
+}).catch(()=>{ document.getElementById('ex').textContent='# DESIGN.md 예시를 불러오지 못했습니다.'; });
+</script>
+
+<script>
+window.copyTxt = async function(text, btn){
+  try{ await navigator.clipboard.writeText(text); }catch(_){window.prompt('직접 복사해 주세요.',text);return}
+  if(btn){ const o=btn.textContent; btn.textContent='복사됨 ✓'; setTimeout(()=>btn.textContent=o, 1300); }
+};
+window.bindTimer = function(box, mins){
+  let left = mins*60, iv = null;
+  const b = box.querySelector('b'), go = box.querySelector('[data-go]'), rs = box.querySelector('[data-rs]');
+  const draw = () => { const a=Math.abs(left); b.textContent=(left<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); b.style.color=left<0?'#f87171':'#f7f8f8'; };
+  go.onclick = () => { if(iv){ clearInterval(iv); iv=null; go.textContent='이어서'; } else { go.textContent='멈춤'; iv=setInterval(()=>{ left--; draw(); }, 1000); } };
+  rs.onclick = () => { clearInterval(iv); iv=null; left=mins*60; go.textContent='시작'; draw(); };
+  draw();
+};
+</script>
+</body>
+</html>

@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="stylesheet" href="tool.css">
+</head>
+<body>
+
+<div class="wrap" style="display:grid;grid-template-columns:.85fr 1.15fr;gap:24px;align-items:start">
+  <div style="display:flex;flex-direction:column;gap:14px">
+    <div class="card">
+      <div class="card-h"><span>진행 순서 (4분씩 역할 교대)</span></div>
+      <ol style="margin:0;padding-left:18px;font-size:13.5px;color:#d1d5db;line-height:1.85">
+        <li>오른쪽에 실제 질문 세 개를 적습니다.</li>
+        <li>짝은 휴대폰을 <b>한 손</b>으로 쥡니다. 말로 돕지 않습니다.</li>
+        <li>하나씩 「시작」 → 30초 안에 찾는지 잽니다.</li>
+        <li>막힌 곳은 16가지 사전에서 이름을 찾아 적어 둡니다.</li>
+      </ol>
+    </div>
+    <div class="card">
+      <div class="card-h"><span>통과 기준</span></div>
+      <ul class="chk">
+        <li><label><input type="checkbox"><span>질문 3개 모두 묻지 않고 30초 안에 찾았다</span></label></li>
+        <li><label><input type="checkbox"><span>답마다 가이드라인 근거 쪽수가 보였다</span></label></li>
+        <li><label><input type="checkbox"><span>휴대폰 한 손으로 끝까지 조작했다</span></label></li>
+      </ul>
+    </div>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:12px" id="qs"></div>
+</div>
+<script>
+const PH=['예: 우리 반 앱, 학운위 심의 받아야 하나요?','예: 보호자 동의서는 어디 있어요?','예: 생성형 AI로 과제를 해도 되나요?'];
+document.getElementById('qs').innerHTML=PH.map((p,i)=>`
+  <div class="card" data-q="${i}">
+    <div class="card-h"><span>질문 ${i+1}</span><span data-res style="font-weight:700"></span></div>
+    <input class="inp" placeholder="${p}" style="margin-bottom:10px">
+    <div style="display:flex;align-items:center;gap:8px">
+      <b data-clk style="font-size:24px;font-variant-numeric:tabular-nums;min-width:44px">30</b>
+      <button class="btn pri" data-st>시작</button>
+      <button class="btn" data-ok>찾았다 ✓</button>
+      <button class="btn" data-ng>물어봤다</button>
+    </div>
+  </div>`).join('');
+document.querySelectorAll('[data-q]').forEach(box=>{
+  let left=30, iv=null;
+  const clk=box.querySelector('[data-clk]'), res=box.querySelector('[data-res]');
+  box.querySelector('[data-st]').onclick=()=>{
+    clearInterval(iv); left=30; clk.textContent=30; clk.style.color='#f7f8f8'; res.textContent='';
+    iv=setInterval(()=>{ left--; clk.textContent=left; if(left<=0){ clearInterval(iv); clk.style.color='#f87171'; res.textContent='30초 초과'; res.style.color='#f87171'; } },1000);
+  };
+  box.querySelector('[data-ok]').onclick=()=>{ clearInterval(iv); res.textContent=`통과 (${30-left}초)`; res.style.color='#74b89c'; };
+  box.querySelector('[data-ng]').onclick=()=>{ clearInterval(iv); res.textContent='막힘 → 고칠 곳'; res.style.color='#f87171'; };
+});
+</script>
+
+<script>
+window.copyTxt = async function(text, btn){
+  try{ await navigator.clipboard.writeText(text); }catch(_){window.prompt('직접 복사해 주세요.',text);return}
+  if(btn){ const o=btn.textContent; btn.textContent='복사됨 ✓'; setTimeout(()=>btn.textContent=o, 1300); }
+};
+window.bindTimer = function(box, mins){
+  let left = mins*60, iv = null;
+  const b = box.querySelector('b'), go = box.querySelector('[data-go]'), rs = box.querySelector('[data-rs]');
+  const draw = () => { const a=Math.abs(left); b.textContent=(left<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0'); b.style.color=left<0?'#f87171':'#f7f8f8'; };
+  go.onclick = () => { if(iv){ clearInterval(iv); iv=null; go.textContent='이어서'; } else { go.textContent='멈춤'; iv=setInterval(()=>{ left--; draw(); }, 1000); } };
+  rs.onclick = () => { clearInterval(iv); iv=null; left=mins*60; go.textContent='시작'; draw(); };
+  draw();
+};
+</script>
+</body>
+</html>
