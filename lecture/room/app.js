@@ -152,7 +152,7 @@ function resolveTrial(){parent.simulatedPerson.help='';publishTrial();drawTrial(
 function optionsMenu(){
  $('box').innerHTML=`<div class=between><h3>연수실 설정</h3><button onclick="$('box').close()">닫기</button></div><div class="prefs"><label>화면 모드 ${modeSelect()}</label>
  ${course.design?resource('구글 드라이브 자료',drive):''}
- ${admin?`<a href="?teacher" target=_top>진행 중인 연수</a><button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink+'?join='+code)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test#compare">비교 테스트</a><button onclick="endRoom()">연수 종료</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
+ ${admin?`<a href="?teacher" target=_top>내 연수</a><button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink+'?join='+code)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test#compare">비교 테스트</a><button onclick="endRoom()">연수 종료</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
  $('box').showModal()
 }
 window.simulatedPerson=trialPerson
@@ -221,7 +221,7 @@ function shell(){
  <aside class=panel id=side></aside></div></div>
  ${screenMode?modeSelect():""}<footer class="foot foot3"><span class=fl id=foot></span><span class=cr>${embedded?"":esc(course.org||'')}</span><span class=fr id=mode></span></footer>`
 
- if(admin)$('side').innerHTML=`<div class=stats><div class=between><h2>참여자</h2><a href="?teacher" class="btn gh" target=_top>연수실 변경</a></div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div>${course.design?'<details class=cue open><summary>강사 진행 메모</summary><p id=cue></p></details>':''}<div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
+ if(admin)$('side').innerHTML=`<div class=stats><div class=between><h2>참여자</h2><a href="?teacher" class="btn gh" target=_top>내 연수</a></div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div>${course.design?'<details class=cue open><summary>강사 진행 메모</summary><p id=cue></p></details>':''}<div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
  reflectPanels()
 }
 const guide='/lecture/design/'

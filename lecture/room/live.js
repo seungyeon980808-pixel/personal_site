@@ -40,33 +40,44 @@ async function teacherStart(){
    return connect()
   }
  }
- card('<h1>연수실 확인 중</h1>')
+ card('<h1>담당 연수 확인 중</h1>')
+ const assignment=(await F.getDocFromServer(F.doc(db,'trainingCourses','design'))).data()
+ if(!/^\d{4}$/.test(assignment?.code||'')){
+  card('<h1>연결된 연수가 없습니다</h1><button class="full space" onclick="logout()">로그아웃</button>')
+  return
+ }
+ const number=assignment.code
  const rooms=await currentRooms()
- const ids=new Set(rooms.map(r=>r.code))
- let fresh
- do{fresh=String(crypto.getRandomValues(new Uint32Array(1))[0]%10000).padStart(4,'0')}while(ids.has(fresh))
- card(`<h1>${rooms.length?'진행 중인 연수':'연수실 열기'}</h1><p>${meta.title}</p>
- ${pathCode?'<p class="sub space">요청한 연수 코드는 현재 열려 있지 않습니다.</p>':''}
- <div class="roomPicker">${rooms.map(roomLink).join('')}</div>
- <details class="newRoom" ${rooms.length?'':'open'}><summary>새 연수실 만들기</summary>
- <form id=startForm><label class=space for=code>연수 코드</label>
- <input id=code maxlength=4 inputmode=numeric pattern="[0-9]{4}" required value="${fresh}">
- <button class="full green" type=submit>연수 시작</button></form>
- <p class="sub space">새 코드를 만들면 별도의 명단으로 시작합니다. 연수실은 4시간 동안 열립니다.</p></details>
- <button class="full space" onclick="logout()">로그아웃</button>`)
- $('startForm').onsubmit=async e=>{
-  e.preventDefault()
-  const val=$('code').value
-  if(!/^\d{4}$/.test(val))return
-  e.target.querySelector('button').disabled=true
+ const active=rooms.find(r=>r.code===number)
+ const others=rooms.filter(r=>r.code!==number)
+ card(`<div class="assigned">
+ <div class="courseOwner">내 연수 · 박승연 강사</div>
+ <div class="courseNumber"><span>연수 번호</span><strong>${number}</strong></div>
+ <h1>${esc(meta.title)}</h1>
+ <p class="courseMeta">${esc(meta.org)} · 3차시</p>
+ <div class="courseState">${active?'진행 중 · 등록 '+active.count+'명<br>'+ (active.n+1)+'장 · '+esc(meta.topics[active.n]):'시작 전 · 새 회차는 빈 명단으로 시작합니다.'}</div>
+ <button id="openCourse" class="green full">${active?'강의 이어가기':'연수 시작'}</button>
+ <button id="shareCourse" class="full space">수강생 초대 링크 복사</button>
+ <small class="courseExpiry">${active?'서울 시간 '+new Date(active.started+14400000).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'})+'까지 참여 가능':'시작 후 4시간 동안 참여할 수 있습니다.'}</small>
+ ${others.length?'<details class="newRoom"><summary>다른 진행 중인 방 ('+others.length+')</summary><div class="roomPicker">'+others.map(roomLink).join('')+'</div></details>':''}
+ <button class="btn gh full space" onclick="logout()">로그아웃</button></div>`)
+ $('shareCourse').onclick=()=>copyCode(publicLink+'?join='+number)
+ $('openCourse').onclick=async e=>{
+  const button=e.currentTarget
+  button.disabled=true
   try{
-   const ref=F.doc(db,'trainingRooms',val)
+   const ref=F.doc(db,'trainingRooms',number)
    await F.runTransaction(db,async tx=>{
     const existing=(await tx.get(ref)).data()
-    if(!isLive(existing))tx.set(ref,{open:true,n:0,free:false,rev:1,started:F.serverTimestamp(),run:crypto.randomUUID()})
+    if(isLive(existing))return
+    if(active)throw Error('expired')
+    tx.set(ref,{open:true,n:0,free:false,rev:1,started:F.serverTimestamp(),run:crypto.randomUUID()})
    })
-   location.replace('?teacher&room='+val)
-  }catch(err){issue(err);$('status').textContent='연수실을 열지 못했습니다.';e.target.querySelector('button').disabled=false}
+   location.replace('?teacher&room='+number)
+  }catch(err){
+   if(err.message==='expired')return location.replace('?teacher')
+   issue(err);$('status').textContent='연수실을 열지 못했습니다.';button.disabled=false
+  }
  }
 }
 async function currentRooms(exclude=''){

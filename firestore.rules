@@ -226,6 +226,10 @@ service cloud.firestore {
     function activeTraining(r) {
       return r.open == true && request.time < r.started + duration.value(4,'h');
     }
+    // 담당 연수 번호는 강사 로그인 후에만 읽는다. 배정은 운영 설정으로 관리한다.
+    match /trainingCourses/{course} {
+      allow get: if trainingTeacher() && resource.data.instructor == request.auth.token.email;
+    }
     match /trainingRooms/{code} {
       allow get: if trainingTeacher() || (trainingGuest() && activeTraining(resource.data));
       allow list: if trainingTeacher();

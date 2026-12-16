@@ -20,8 +20,14 @@ test('Only the verified Google instructor controls progress and reads the roster
  const student=auth('s')
  const path='trainingRooms/4653',people=path+'/runs/test/participants'
  const data={open:{booleanValue:true},started:{timestampValue:new Date().toISOString()},n:{integerValue:'0'},free:{booleanValue:false},rev:{integerValue:'1'},run:{stringValue:'test'}}
+ const course='trainingCourses/design'
+ const assignment={instructor:{stringValue:owner},code:{stringValue:'4653'}}
+ await check(course,'owner',200,assignment)
+ await check(course,teacher,200)
+ await check(course,teacher,403,assignment)
  await check(path,teacher,200,data)
  for(const other of [null,student,auth('g','google.com','other@example.org'),auth('n','google.com',owner,false),auth('p','password',owner)]){
+  await check(course,other,403)
   await check(path,other,403,data)
   await check(people,other,403)
   await check(people+'/someone_else',other,403)

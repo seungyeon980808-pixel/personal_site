@@ -132,3 +132,11 @@ a.roomChoice.btn{display:flex;width:100%;justify-content:space-between;height:au
 #emptyRoom{padding:12px 0;line-height:1.6;color:var(--ds-ink-2)}
 #otherRooms p{margin:14px 0 8px;color:var(--ds-ink)}
 #otherRooms a{margin-bottom:6px}
+.gateBox:has(.assigned){width:min(100%,454px)}
+.courseOwner,.courseMeta,.courseExpiry{font-size:13px;color:var(--ds-ink-2)}
+.courseNumber{margin:22px 0 12px;display:flex;align-items:center;gap:12px;font-size:14px;font-weight:600;color:var(--ds-selected-icon)}
+.courseNumber strong{font-size:32px;letter-spacing:.13em;line-height:1;font-variant-numeric:tabular-nums}
+.assigned h1{font-size:25px;line-height:1.35;margin-bottom:6px}
+.courseState{border-top:1px solid var(--ds-line);padding-top:16px;margin:20px 0;font-size:15px;line-height:1.65}
+.courseExpiry{display:block;text-align:center;margin:12px 0 20px}
+#shareCourse{margin-top:8px}
