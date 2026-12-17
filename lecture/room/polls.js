@@ -211,7 +211,7 @@ function startPolls(){
    applyMaterial(material||{})
    if($('layout')){menu();teach()}
   }
-  if(course.design&&cursor&&(cursor.rev!==sharedPart?.rev||cursor.scene!==sharedPart?.scene||cursor.index!==sharedPart?.index))followExercise(cursor)
+  if(course.design&&cursor&&(cursor.rev!==sharedPart?.rev||cursor.scene!==sharedPart?.scene||cursor.index!==sharedPart?.index||cursor.tab!==sharedPart?.tab))followExercise(cursor)
   showPoll(payload.id?payload:undefined)
  },failed))
 }

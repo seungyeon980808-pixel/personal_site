@@ -24,7 +24,8 @@ function setupSchool(){
  h.querySelector('.aiMark').outerHTML='<img class="symbolOnly" src="/guide/assets/sen_symbol_mark.png" alt="서울특별시교육청">'
  h.querySelector('.mobileLeft').innerHTML=icon('side')
  h.querySelector('.course').insertAdjacentHTML('beforeend','<small>　「하루만에 끝내는 UX/UI 기초」</small>')
- $('stage').innerHTML=`<div id="schoolCard"><div id="talk"></div><iframe hidden title="디자인 실습" id="labFrame"></iframe></div>`
+ $('bPane').insertAdjacentHTML('beforebegin','<button type="button" class="btn pptBtn" id="pptBtn" onclick="togglePPT()" title="화면을 꽉 채우는 발표 모드 (Esc로 종료)">PPT 모드</button>')
+ $('stage').innerHTML=`<div id="schoolCard"><div id="talk"></div><iframe hidden title="디자인 실습" id="labFrame"></iframe></div><div class="pptDock" id="pptDock" hidden><button type="button" onclick="advanceStage(-1)" aria-label="이전">←</button><button type="button" onclick="advanceStage(1)" aria-label="다음">→</button><button type="button" class="pptExit" onclick="togglePPT(false)">PPT 종료 (Esc)</button></div>`
  const frame=$('labFrame')
  frame.onload=()=>{
  const lab=labRef()
@@ -663,6 +664,25 @@ input.oninput=search;search()
  box.showModal()
 }
 
+function togglePPT(force){
+ const on=force===undefined?!document.body.classList.contains('pptMode'):!!force
+ document.body.classList.toggle('pptMode',on)
+ if($('pptDock'))$('pptDock').hidden=!on
+ if($('pptBtn'))$('pptBtn').setAttribute('aria-pressed',on)
+ try{
+  if(on&&!document.fullscreenElement&&!document.webkitFullscreenElement){
+   (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)?.catch?.(()=>{})
+  }else if(!on&&(document.fullscreenElement||document.webkitFullscreenElement)){
+   (document.exitFullscreen||document.webkitExitFullscreen)?.call(document)?.catch?.(()=>{})
+  }
+ }catch{}
+}
+window.addEventListener('keydown',e=>{
+ if(e.key==='Escape'&&document.body.classList.contains('pptMode')&&!$('box')?.open){e.preventDefault();togglePPT(false)}
+},true)
+const syncFsExit=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&document.body.classList.contains('pptMode'))togglePPT(false)}
+document.addEventListener('fullscreenchange',syncFsExit)
+document.addEventListener('webkitfullscreenchange',syncFsExit)
 function showSources(){
  const box=$('box')
  box.innerHTML='<div class="between"><b>연수 자료</b><button onclick="this.closest(\'dialog\').close()">닫기</button></div><iframe class="sourcePage" title="참고한 사이트" src="workshop/sources.html"></iframe>'
