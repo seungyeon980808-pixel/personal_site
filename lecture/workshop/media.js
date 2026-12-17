@@ -192,7 +192,7 @@ function renderSceneSlide(i,idx,tabIdx=0){
    const build=()=>{
     const link=inp.value.trim()
     remember('folderLink',link)
-    const body='이 폴더 안의 가이드북 PDF, DESIGN.md 양식, 학교 마크, 서울특별시교육청 AI 생성 마크를 활용해 우리 학교 선생님들이 원문을 쉽게 찾을 수 있는 웹사이트를 만들어 줘. 브라우저에서 바로 열 수 있는 index.html 파일 하나로 만들어 줘.'
+    const body='이 폴더 안의 가이드북 PDF, DESIGN.md 양식, 학교 마크, 서울특별시교육청 AI 생성 마크를 활용해 우리 학교 선생님들이 원문을 쉽게 찾을 수 있는 웹사이트를 만들어 줘. 링크를 공유했을 때 대표 이미지가 보이도록 썸네일 이미지(og.png 또는 SVG)와 og:image·og:title 메타 태그도 함께 만들어 넣고, 브라우저에서 바로 열 수 있는 index.html 파일로 구성해 줘.'
     plainPrompt=(link?`[자료 폴더] ${link}\n`:'')+body
     req.innerHTML=`<div class="rawLine ${link?'filled':''}">[자료 폴더] ${esc(link||'여기에 위에서 입력한 폴더 링크가 자동으로 들어갑니다')}</div><p>${esc(body)}</p>`
    }

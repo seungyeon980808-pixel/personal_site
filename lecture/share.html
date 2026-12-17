@@ -17,20 +17,20 @@
 *{box-sizing:border-box;margin:0;padding:0;word-break:keep-all}
 body{min-height:100dvh;background:radial-gradient(ellipse 75% 45% at 50% 0%,rgba(72,126,232,.14),transparent 65%),var(--bg);color:var(--ink);font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;line-height:1.55}
 .topBar{position:sticky;top:0;z-index:10;backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);background:color-mix(in srgb,var(--bg) 82%,transparent);border-bottom:1px solid var(--line)}
-.topIn{max-width:1040px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.topIn{max-width:1100px;margin:0 auto;padding:14px 20px;display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:12px;text-decoration:none;color:var(--ink)}
 .brand b{font-size:15px;font-weight:750;letter-spacing:-.02em}
 .brand span{font-size:12.5px;color:var(--sub)}
 .topActs{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
 .ghost{display:inline-flex;align-items:center;gap:6px;padding:7px 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:13px;font-weight:600;cursor:pointer;text-decoration:none;transition:background .15s,color .15s}
 .ghost:hover{background:color-mix(in srgb,var(--ink) 7%,transparent);color:var(--ink)}
-main{max-width:1040px;margin:0 auto;padding:36px 20px 80px;display:grid;gap:36px}
+main{max-width:1100px;margin:0 auto;padding:34px 20px 80px;display:grid;gap:34px}
 .hero{text-align:center;display:grid;gap:10px;justify-items:center}
 .eyebrow{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.01em}
 .hero h1{font-size:clamp(28px,5vw,44px);font-weight:800;letter-spacing:-.045em;line-height:1.18}
-.hero p{font-size:16px;color:var(--sub);max-width:34em}
+.hero p{font-size:16px;color:var(--sub);max-width:36em}
 
-.submitCard{background:var(--card);border:1px solid var(--line-s);border-radius:18px;padding:24px 26px;box-shadow:0 20px 44px -18px rgba(0,0,0,.45);display:grid;gap:16px}
+.submitCard{background:var(--card);border:1px solid var(--line-s);border-radius:18px;padding:24px 26px;box-shadow:0 20px 44px -18px rgba(0,0,0,.45);display:grid;gap:14px}
 .formGrid{display:grid;grid-template-columns:220px 1fr;gap:12px}
 .field{display:grid;gap:6px}
 .field label{font-size:12.5px;font-weight:650;color:var(--sub)}
@@ -45,24 +45,58 @@ main{max-width:1040px;margin:0 auto;padding:36px 20px 80px;display:grid;gap:36px
 .wallHead{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-bottom:12px;border-bottom:1px solid var(--line)}
 .wallHead h2{font-size:21px;font-weight:750;letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
 .countPill{font-size:13px;font-weight:700;padding:3px 10px;border-radius:99px;background:color-mix(in srgb,var(--accent) 16%,transparent);color:var(--accent)}
-.wallGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:14px}
-.siteCard{background:var(--card);border:1px solid var(--line);border-radius:15px;padding:18px 20px;display:flex;flex-direction:column;gap:12px;transition:transform .18s,border-color .18s}
+.wallGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:16px;align-items:start}
+
+.siteCard{background:var(--card);border:1px solid var(--line);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;transition:transform .18s,border-color .18s}
 .siteCard:hover{transform:translateY(-2px);border-color:var(--line-s)}
+.scThumb{position:relative;aspect-ratio:1200/630;background:linear-gradient(135deg,#131b2b 0%,#1d2b44 100%);border-bottom:1px solid var(--line);overflow:hidden;display:grid;place-items:center;text-decoration:none}
+[data-theme=light] .scThumb{background:linear-gradient(135deg,#e2e8f0 0%,#f1f5f9 100%)}
+.scThumb img{width:100%;height:100%;object-fit:cover;display:block}
+.scThumbFallback{padding:18px;text-align:center;display:grid;gap:6px;color:var(--sub)}
+.scThumbFallback b{font-size:16px;color:var(--ink);letter-spacing:-.02em}
+.scThumbFallback span{font-size:12px;opacity:.8;word-break:break-all}
+.scMineBadge{position:absolute;top:10px;left:10px;padding:4px 9px;border-radius:99px;background:rgba(15,23,42,.82);color:#fff;font-size:11px;font-weight:750;backdrop-filter:blur(6px)}
+
+.scBody{padding:16px 18px;display:flex;flex-direction:column;gap:10px;flex:1}
 .scTop{display:flex;align-items:center;justify-content:space-between;gap:8px}
 .scAuthor{font-size:14px;font-weight:750;color:var(--ink)}
 .scTime{font-size:12px;color:var(--sub)}
-.scDesc{font-size:14.5px;line-height:1.58;color:var(--ink);flex:1}
-.scHost{font-size:12px;color:var(--accent);font-weight:600;word-break:break-all;background:color-mix(in srgb,var(--accent) 10%,transparent);padding:5px 10px;border-radius:8px;width:fit-content;max-width:100%}
+.scDesc{font-size:14px;line-height:1.58;color:var(--ink)}
+.scHost{font-size:12px;color:var(--accent);font-weight:600;word-break:break-all}
 .scActs{display:flex;align-items:center;gap:8px;padding-top:10px;border-top:1px solid var(--line)}
 .scOpen{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:9px 14px;border-radius:9px;background:var(--btn-bg);color:var(--btn-ink);text-decoration:none;font-size:13.5px;font-weight:700}
 .scOpen:hover{opacity:.9}
-.scCopy,.scDel{padding:9px 12px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
+.scCopy,.scDel{padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--sub);font:inherit;font-size:12.5px;font-weight:600;cursor:pointer}
 .scCopy:hover{color:var(--ink);border-color:var(--line-s)}
 .scDel{color:#f87171;border-color:rgba(248,113,113,.3)}
 .scDel:hover{background:rgba(248,113,113,.12)}
+
+/* Private Comments Drawer per Site */
+.fbWrap{border-top:1px solid var(--line);background:color-mix(in srgb,var(--card2) 70%,transparent);padding:12px 18px 14px;display:grid;gap:10px}
+.fbToggle{display:flex;align-items:center;justify-content:space-between;width:100%;background:transparent;border:0;color:var(--sub);font:inherit;font-size:12.5px;font-weight:650;cursor:pointer;padding:2px 0;text-align:left}
+.fbToggle:hover{color:var(--ink)}
+.fbToggle b{color:var(--accent)}
+.fbPanel{display:grid;gap:10px}
+.fbLock{padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--ink) 4%,transparent);border:1px dashed var(--line-s);font-size:12.5px;color:var(--sub);line-height:1.5}
+.fbList{display:grid;gap:8px}
+.fbBadge{font-size:11.5px;font-weight:700;color:#10b981}
+.fbItem{padding:10px 12px;border-radius:10px;background:var(--card);border:1px solid var(--line);display:grid;gap:4px}
+.fbItemTop{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px}
+.fbItemTop b{color:var(--ink);font-weight:700}
+.fbItemTop span{color:var(--sub)}
+.fbItem p{font-size:13px;line-height:1.52;color:var(--ink)}
+.fbDel{background:transparent;border:0;color:#f87171;font:inherit;font-size:11.5px;cursor:pointer;padding:0 4px}
+.fbForm{display:grid;gap:6px}
+.fbForm input{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line-s);background:var(--card);color:var(--ink);font:inherit;font-size:13px}
+.fbForm input:focus{outline:none;border-color:var(--accent)}
+.fbFormRow{display:flex;gap:6px}
+.fbFormRow input{flex:1;min-width:0}
+.fbSend{padding:9px 13px;border-radius:9px;border:0;background:var(--btn-bg);color:var(--btn-ink);font:inherit;font-size:12.5px;font-weight:700;cursor:pointer;white-space:nowrap}
+.fbSend:disabled{opacity:.45;cursor:default}
+
 .emptyState{grid-column:1/-1;text-align:center;padding:56px 20px;border-radius:16px;border:1px dashed var(--line-s);color:var(--sub);display:grid;gap:8px}
 .emptyState strong{font-size:17px;color:var(--ink)}
-#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:650;box-shadow:0 12px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s}
+#toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%);background:#111827;color:#fff;padding:10px 18px;border-radius:99px;font-size:13.5px;font-weight:650;box-shadow:0 12px 30px rgba(0,0,0,.4);opacity:0;pointer-events:none;transition:opacity .2s;z-index:99}
 #toast.show{opacity:1}
 @media(max-width:680px){.formGrid{grid-template-columns:1fr}.submitCard{padding:18px}}
 </style>
@@ -87,7 +121,7 @@ main{max-width:1040px;margin:0 auto;padding:36px 20px 80px;display:grid;gap:36px
   <section class="hero">
     <div class="eyebrow">서울특별시교육청 직무연수 · 하루만에 끝내는 UX/UI 기초</div>
     <h1>우리 학교 웹사이트 완성작 공유실</h1>
-    <p>직접 만들고 배포한 사이트 주소를 올려 주세요. 동료 선생님들의 작품도 바로 열어 볼 수 있습니다.</p>
+    <p>직접 만들고 배포한 사이트 주소를 올려 주세요. 각 작품 아래 남긴 피드백 댓글은 <b>링크를 올린 선생님과 강사만</b> 볼 수 있습니다.</p>
   </section>
 
   <form class="submitCard" id="shareForm">
@@ -106,7 +140,7 @@ main{max-width:1040px;margin:0 auto;padding:36px 20px 80px;display:grid;gap:36px
       <input id="fIntro" maxlength="140" placeholder="예) 학운위 심의·개인정보 원문을 5초 안에 찾는 우리 학교 검색 사이트입니다.">
     </div>
     <div class="formFoot">
-      <span class="formHint" id="formStatus">실시간으로 아래 목록에 바로 올라갑니다. (개인정보가 없는 공개 주소만 올려 주세요)</span>
+      <span class="formHint" id="formStatus">실시간으로 아래 목록에 올라가며, 사이트에 og:image 썸네일이 있으면 자동으로 표시됩니다.</span>
       <button type="submit" class="primaryBtn" id="submitBtn">링크 올리기 →</button>
     </div>
   </form>
@@ -155,10 +189,9 @@ function toast(msg){
   el.textContent = msg
   el.classList.add('show')
   clearTimeout(toastTimer)
-  toastTimer = setTimeout(() => el.classList.remove('show'), 2600)
+  toastTimer = setTimeout(() => el.classList.remove('show'), 2800)
 }
 
-// Theme sync
 const savedMode = localStorage.getItem('training.theme') || 'navy'
 document.documentElement.dataset.theme = savedMode === 'white' ? 'light' : 'dark'
 $('themeBtn').onclick = () => {
@@ -174,10 +207,28 @@ $('copyPageUrl').onclick = async () => {
   catch { prompt('공유실 주소', location.href) }
 }
 
+function getOwnedIds(){
+  try { return JSON.parse(localStorage.getItem('lecture.share.owned') || '[]') }
+  catch { return [] }
+}
+function addOwnedId(id){
+  const list = getOwnedIds()
+  if (!list.includes(id)) {
+    list.push(id)
+    try { localStorage.setItem('lecture.share.owned', JSON.stringify(list)) } catch {}
+  }
+}
+
 let isAdmin = false
+let currentUid = ''
 let latestDocs = []
+const openPanels = new Set()
+const fbMap = new Map() // siteId -> array of feedback docs
+const fbUnsubs = new Map() // siteId -> unsubscribe fn
+const thumbCache = new Map() // url -> image url or ''
 
 onAuthStateChanged(auth, user => {
+  currentUid = user?.uid || ''
   isAdmin = !!(user && !user.isAnonymous && user.email === ADMIN_EMAIL && user.emailVerified)
   $('adminBtn').textContent = isAdmin ? '강사 모드 (로그아웃)' : '강사 관리'
   renderWall()
@@ -197,7 +248,7 @@ $('adminBtn').onclick = async () => {
       await signOut(auth)
       toast('강사 계정이 아닙니다.')
     } else {
-      toast('강사 관리 모드로 전환했습니다.')
+      toast('강사 관리 모드로 전환했습니다. 모든 비공개 피드백을 볼 수 있습니다.')
     }
   } catch (e) {
     toast('로그인이 취소되었거나 실패했습니다.')
@@ -235,6 +286,36 @@ function relTime(ts){
   return `${d.getMonth()+1}/${d.getDate()}`
 }
 
+async function resolveThumb(siteId, url){
+  if (thumbCache.has(url)) return
+  thumbCache.set(url, '')
+  try {
+    const r = await fetch('https://api.microlink.io/?url=' + encodeURIComponent(url))
+    if (!r.ok) return
+    const json = await r.json()
+    const imgUrl = json?.data?.image?.url || json?.data?.logo?.url || ''
+    if (imgUrl && /^https?:\/\//i.test(imgUrl)) {
+      thumbCache.set(url, imgUrl)
+      const box = document.querySelector(`[data-thumb="${siteId}"]`)
+      if (box) box.innerHTML = `<img src="${esc(imgUrl)}" alt="사이트 썸네일" onerror="this.remove()">`
+    }
+  } catch {}
+}
+
+function ensureFeedbackListener(siteId){
+  if (fbUnsubs.has(siteId)) return
+  const fbProject = 'fb-' + siteId.slice(0, 32)
+  const fq = query(collection(db, 'comments'), where('project', '==', fbProject))
+  const unsub = onSnapshot(fq, snap => {
+    const list = snap.docs
+      .map(d => ({ id: d.id, ...d.data() }))
+      .sort((a, b) => (a.createdAt?.toMillis?.() || Date.now()) - (b.createdAt?.toMillis?.() || Date.now()))
+    fbMap.set(siteId, list)
+    renderWall()
+  }, err => console.warn('fb listener err:', err))
+  fbUnsubs.set(siteId, unsub)
+}
+
 function renderWall(){
   const grid = $('wallGrid')
   $('wallCount').textContent = latestDocs.length + '개'
@@ -242,23 +323,70 @@ function renderWall(){
     grid.innerHTML = `<div class="emptyState"><strong>아직 올라온 링크가 없습니다</strong><span>위 입력칸에 첫 번째 완성작 주소를 올려 보세요!</span></div>`
     return
   }
+  const owned = getOwnedIds()
   grid.innerHTML = latestDocs.map(item => {
     const { url, intro, host } = parseEntry(item.text)
     if (!url) return ''
-    return `<article class="siteCard">
-      <div class="scTop"><span class="scAuthor">${esc(item.name)}</span><span class="scTime">${relTime(item.createdAt)}</span></div>
-      <div class="scHost">${esc(host || url)}</div>
-      <p class="scDesc">${esc(intro || '우리 학교 AI 가이드북 검색 웹사이트')}</p>
-      <div class="scActs">
-        <a class="scOpen" href="${esc(url)}" target="_blank" rel="noopener">사이트 열어 보기 ↗</a>
-        <button type="button" class="scCopy" data-copy="${esc(url)}">복사</button>
-        ${isAdmin ? `<button type="button" class="scDel" data-del="${esc(item.id)}">삭제</button>` : ''}
+    ensureFeedbackListener(item.id)
+    resolveThumb(item.id, url)
+    const isOwner = owned.includes(item.id) || (currentUid && item.authorId === currentUid)
+    const canReadFb = isAdmin || isOwner
+    const fbs = fbMap.get(item.id) || []
+    const isOpen = openPanels.has(item.id)
+    const cachedImg = thumbCache.get(url)
+    const savedWho = localStorage.getItem('lecture.share.name') || ''
+
+    const fbContent = canReadFb
+      ? `<div class="fbBadge">✓ ${isAdmin && !isOwner ? '강사 권한으로 열람 중' : '내 작품 · 작성자·강사 전용 열람'}</div>
+         <div class="fbList">${fbs.length ? fbs.map(f => `<div class="fbItem"><div class="fbItemTop"><b>${esc(f.name)}</b><span>${relTime(f.createdAt)}${isAdmin ? ` <button type="button" class="fbDel" data-fb-del="${esc(f.id)}">삭제</button>` : ''}</span></div><p>${esc(f.text)}</p></div>`).join('') : '<div class="fbLock">아직 도착한 피드백이 없습니다.</div>'}</div>`
+      : `<div class="fbLock">🔒 <b>비공개 피드백 (${fbs.length}건)</b><br>댓글 내용은 링크를 올린 선생님과 강사만 볼 수 있습니다. 아래에서 편하게 피드백을 남겨 주세요.</div>`
+
+    return `<article class="siteCard" data-card="${esc(item.id)}">
+      <a class="scThumb" href="${esc(url)}" target="_blank" rel="noopener">
+        <div data-thumb="${esc(item.id)}" style="width:100%;height:100%;display:grid;place-items:center">
+          ${cachedImg ? `<img src="${esc(cachedImg)}" alt="사이트 썸네일">` : `<div class="scThumbFallback"><b>${esc(item.name)}</b><span>${esc(host || url)}</span></div>`}
+        </div>
+        ${isOwner ? '<span class="scMineBadge">내 작품</span>' : ''}
+      </a>
+      <div class="scBody">
+        <div class="scTop"><span class="scAuthor">${esc(item.name)}</span><span class="scTime">${relTime(item.createdAt)}</span></div>
+        <div class="scHost">${esc(host || url)}</div>
+        <p class="scDesc">${esc(intro || '우리 학교 AI 가이드북 검색 웹사이트')}</p>
+        <div class="scActs">
+          <a class="scOpen" href="${esc(url)}" target="_blank" rel="noopener">사이트 열어 보기 ↗</a>
+          <button type="button" class="scCopy" data-copy="${esc(url)}">복사</button>
+          ${isAdmin ? `<button type="button" class="scDel" data-del="${esc(item.id)}">삭제</button>` : ''}
+        </div>
+      </div>
+      <div class="fbWrap">
+        <button type="button" class="fbToggle" data-fb-toggle="${esc(item.id)}" aria-expanded="${isOpen}">
+          <span>💬 비공개 피드백 ${canReadFb ? '보기 · 남기기' : '남기기'} <b>(${fbs.length})</b></span>
+          <span>${isOpen ? '접기 ▲' : '펼치기 ▼'}</span>
+        </button>
+        ${isOpen ? `<div class="fbPanel">
+          ${fbContent}
+          <form class="fbForm" data-fb-form="${esc(item.id)}">
+            <input name="who" maxlength="30" required placeholder="보내는 사람 (예: 대왕중 김선생)" value="${esc(savedWho)}">
+            <div class="fbFormRow">
+              <input name="msg" maxlength="300" required placeholder="좋았던 점이나 개선 의견을 남겨 주세요 (작성자·강사만 열람)">
+              <button type="submit" class="fbSend">남기기</button>
+            </div>
+          </form>
+        </div>` : ''}
       </div>
     </article>`
   }).join('')
 }
 
 $('wallGrid').onclick = async e => {
+  const toggleBtn = e.target.closest('[data-fb-toggle]')
+  if (toggleBtn) {
+    const id = toggleBtn.dataset.fbToggle
+    if (openPanels.has(id)) openPanels.delete(id)
+    else openPanels.add(id)
+    renderWall()
+    return
+  }
   const copyBtn = e.target.closest('[data-copy]')
   if (copyBtn) {
     try { await navigator.clipboard.writeText(copyBtn.dataset.copy); toast('주소를 복사했습니다.') }
@@ -270,8 +398,55 @@ $('wallGrid').onclick = async e => {
     if (!confirm('이 링크를 목록에서 삭제할까요?')) return
     try {
       await deleteDoc(doc(db, 'comments', delBtn.dataset.del))
-      toast('삭제했습니다.')
+      toast('링크를 삭제했습니다.')
     } catch { toast('삭제하지 못했습니다.') }
+    return
+  }
+  const fbDelBtn = e.target.closest('[data-fb-del]')
+  if (fbDelBtn && isAdmin) {
+    if (!confirm('이 피드백 댓글을 삭제할까요?')) return
+    try {
+      await deleteDoc(doc(db, 'comments', fbDelBtn.dataset.fbDel))
+      toast('피드백을 삭제했습니다.')
+    } catch { toast('삭제하지 못했습니다.') }
+  }
+}
+
+$('wallGrid').onsubmit = async e => {
+  const form = e.target.closest('[data-fb-form]')
+  if (!form) return
+  e.preventDefault()
+  const siteId = form.dataset.fbForm
+  const who = form.elements.who.value.trim().slice(0, 30)
+  const msg = form.elements.msg.value.trim().slice(0, 300)
+  if (!who || !msg) return toast('이름과 피드백 내용을 입력해 주세요.')
+  const btn = form.querySelector('.fbSend')
+  btn.disabled = true; btn.textContent = '전송 중…'
+  try {
+    if (!auth.currentUser) await signInAnonymously(auth)
+    const uid = auth.currentUser.uid
+    const newRef = doc(collection(db, 'comments'))
+    const batch = writeBatch(db)
+    batch.set(newRef, {
+      project: 'fb-' + siteId.slice(0, 32),
+      name: who,
+      text: msg,
+      createdAt: serverTimestamp(),
+      authorId: uid
+    })
+    batch.set(doc(db, 'comment-cooldowns', uid), {
+      commentId: newRef.id,
+      lastCreatedAt: serverTimestamp()
+    })
+    await batch.commit()
+    try { localStorage.setItem('lecture.share.name', who) } catch {}
+    form.elements.msg.value = ''
+    toast('비공개 피드백이 작성자와 강사에게 전달되었습니다!')
+  } catch (err) {
+    console.warn('fb submit error:', err)
+    toast(err?.code === 'permission-denied' ? '연속 등록 제한(1분)입니다. 잠시 후 다시 남겨 주세요.' : '전송하지 못했습니다.')
+  } finally {
+    btn.disabled = false; btn.textContent = '남기기'
   }
 }
 
@@ -315,17 +490,14 @@ $('shareForm').onsubmit = async e => {
       lastCreatedAt: serverTimestamp()
     })
     await batch.commit()
+    addOwnedId(newRef.id)
     try { localStorage.setItem('lecture.share.name', name) } catch {}
     $('fUrl').value = ''
     $('fIntro').value = ''
     toast('완성작 링크를 올렸습니다!')
   } catch (err) {
     console.warn('submit error:', err)
-    if (err.code === 'permission-denied') {
-      toast('연속 등록 제한(1분)이거나 권한을 확인해 주세요.')
-    } else {
-      toast('올리지 못했습니다. 네트워크를 확인해 주세요.')
-    }
+    toast(err?.code === 'permission-denied' ? '연속 등록 제한(1분)입니다. 잠시 후 다시 시도해 주세요.' : '올리지 못했습니다. 네트워크를 확인해 주세요.')
   } finally {
     btn.disabled = false
     btn.textContent = '링크 올리기 →'
