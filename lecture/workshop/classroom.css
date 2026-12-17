@@ -1041,3 +1041,12 @@ body.pptMode .pptDock .pptZoomVal{background:transparent;font-variant-numeric:ta
 body.pptMode .pptDock button:hover{background:rgba(255,255,255,.22)}
 body.pptMode .pptDock .pptExit{background:#ffffff;color:#0e131d}
 body.pptMode .pptDock .pptExit:hover{background:#e2e8f0}
+
+#directShareForm{min-width:0;grid-template-columns:minmax(0,1fr)}
+#dsUrl{box-sizing:border-box;width:100%;min-width:0;padding:14px;border:1px solid #679df0;border-radius:10px;background:var(--ds-field);color:var(--ds-ink);font:inherit;font-size:16px}
+.spActions{display:flex;flex-wrap:wrap;gap:10px}
+#talk #job .spActions button{flex:1 1 160px;margin:0;min-height:46px}
+#talk #job #dsSubmit{background:#245dcc;color:white}
+#dsStatus{overflow-wrap:anywhere;color:var(--ds-ink)}
+#dsStatus:empty{display:none}
+@container(max-width:600px){.submitPractice{padding:12px;gap:10px}.spHero{gap:8px;padding-bottom:8px}}

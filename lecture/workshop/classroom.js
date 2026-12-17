@@ -218,8 +218,8 @@ function teach(){
   return
  }
  const pos=teachingOrder.indexOf(n)
- const label=(chapters.find(([a,b])=>a<=pos&&b>pos)||chapters[0])[2]
- const crumb=title&&title!==heading?`${label}<span class="crumbSep">/</span>${esc(title)}`:label
+ const chapterName=(chapters.find(([a,b])=>a<=pos&&b>pos)||chapters[0])[2]
+ const crumb=title&&title!==heading?`${chapterName}<span class="crumbSep">/</span>${esc(title)}`:chapterName
  t.innerHTML=`<div class="talkTop"><b>${crumb}</b>${aiCredit()}</div><div class="talkBody"><h1>${esc(heading)}</h1><p>${esc(lead)}</p><div id="job"></div></div>`
  const j=$('job')
 
@@ -463,22 +463,25 @@ function teach(){
  if(n===36&&!screenMode){
   const roomId=(code&&/^\d{4}$/.test(code))?code:'1216'
   const shareUrl='share.html?room='+encodeURIComponent(roomId)
+  const learner=!practice&&!admin&&!trial
   const defaultName=(!practice&&!admin&&me?.name)?label(me):(recall('shareName')||localStorage.getItem('lecture.share.name')||'')
   j.innerHTML=`<div class="submitPractice">
    <div class="spHero">
-    <div><small>완성작 공유실 바로 제출</small><b>배포한 사이트 주소를 여기서 바로 올리면 공유실에 실시간 등록됩니다</b></div>
-    <a class="osPrimary" href="${shareUrl}" target="_blank" rel="noopener">공유실 둘러보기 ↗</a>
+    <b>배포한 웹사이트 주소</b>
+    <a class="osPrimary" href="${shareUrl}" target="_blank" rel="noopener">공유실 보기 ↗</a>
    </div>
    <form class="spForm" id="directShareForm">
+    <input id="dsUrl" type="text" inputmode="url" autocapitalize="none" spellcheck="false" required aria-label="배포한 웹사이트 주소" placeholder="https://username.github.io/guidebook/" value="${esc(recall(36)||me?.replies?.[36]||'')}">
     <div class="spRow2">
-     <input id="dsName" maxlength="30" required placeholder="학교 · 이름 (예: 대왕중 박승연)" value="${esc(defaultName)}">
-     <input id="dsUrl" type="text" required placeholder="배포한 사이트 주소 (예: https://username.github.io/guidebook/)" value="${esc(recall(36))}">
+     <input id="dsName" maxlength="30" aria-label="공유실 표시 이름" placeholder="공유실 표시 이름" value="${esc(defaultName.slice(0,30))}">
+     <input id="dsIntro" maxlength="140" aria-label="작품 소개" placeholder="작품 소개 한 줄 (선택)" value="${esc(recall(34))}">
     </div>
-    <div class="urlRow">
-     <input id="dsIntro" maxlength="140" placeholder="교무실에 소개할 한 줄 (선택)" value="${esc(recall(34))}">
-     <button type="submit" class="green" id="dsSubmit">공유실에 바로 올리기 →</button>
+    <small>공유실에 올리면 이름과 주소, 소개가 공개됩니다.</small>
+    <div class="spActions">
+     ${learner?'<button type="submit" id="dsPrivate">강사에게만 제출</button>':''}
+     <button type="submit" class="green" id="dsSubmit">공유실에 올리기</button>
     </div>
-    <small id="dsStatus">올린 뒤 공유실에서 내 작품에 달린 비공개 피드백을 확인할 수 있습니다.</small>
+    <small id="dsStatus" role="status">${learner&&me?.replies?.[36]?'강사에게 제출한 주소 · '+esc(me.replies[36]):''}</small>
    </form>
   </div>`
   const form=$('directShareForm'),fName=$('dsName'),fUrl=$('dsUrl'),fIntro=$('dsIntro'),btn=$('dsSubmit'),stat=$('dsStatus')
@@ -491,10 +494,23 @@ function teach(){
    try{const u=new URL(raw);if(['http:','https:'].includes(u.protocol)&&u.hostname.includes('.'))validUrl=u.href}catch{}
    const who=fName.value.trim().slice(0,30)
    const intro=fIntro.value.trim().slice(0,140)
-   if(!who)return toast('학교와 이름을 입력해 주세요.')
+   const privateOnly=e.submitter?.id==='dsPrivate'
+   const privateBtn=form.querySelector('#dsPrivate')
+   if(btn.disabled)return
+   if(!privateOnly&&!who)return toast('공유실 표시 이름을 입력해 주세요.')
    if(!validUrl)return toast('올바른 웹사이트 주소를 입력해 주세요.')
-   btn.disabled=true;btn.textContent='올리는 중…'
+   if(learner&&validUrl.length>180)return stat.textContent='주소가 너무 깁니다. 180자 이내의 배포 주소를 입력해 주세요.'
+   if(!privateOnly&&validUrl.length+(intro?intro.length+1:0)>500)return stat.textContent='주소와 소개를 합쳐 500자 이내로 입력해 주세요.'
+   btn.disabled=true
+   if(privateBtn)privateBtn.disabled=true
+   stat.textContent='제출 중…'
    try{
+    if(privateOnly){
+     const ok=await sync({answer:validUrl,n:36})
+     stat.textContent=ok?'✓ 강사에게 제출했습니다. '+validUrl:'제출하지 못했습니다. 다시 시도해 주세요.'
+     if(ok)remember(36,validUrl)
+     return
+    }
     const [appMod,authMod,fsMod]=await Promise.all(['app','auth','firestore'].map(m=>import(sdk+'firebase-'+m+'.js')))
     const existing=appMod.getApps().find(x=>x.name==='lectureShareDirect')
     const sApp=existing||appMod.initializeApp(CONFIG,'lectureShareDirect')
@@ -512,13 +528,13 @@ function teach(){
      if(!owned.includes(newRef.id)){owned.push(newRef.id);localStorage.setItem('lecture.share.owned',JSON.stringify(owned))}
     }catch{}
     remember('shareName',who);remember(36,validUrl)
-    if(!practice&&!admin&&typeof sync==='function')sync({answer:validUrl,n:36})
+    const sent=!learner||(n===36&&await sync({answer:validUrl,n:36}))
     stat.innerHTML=`✓ <b>공유실에 등록되었습니다!</b> <a href="${shareUrl}" target="_blank" rel="noopener">내 작품과 피드백 보러 가기 ↗</a>`
-    toast('완성작 공유실에 바로 올렸습니다!')
+    if(!sent)stat.append(' 강사에게는 전송되지 않았습니다. 강사에게만 제출을 눌러 주세요.')
    }catch(err){
     console.warn('direct share error:',err)
-    toast(err?.code==='permission-denied'?'연속 등록 제한(1분)입니다. 잠시 후 다시 시도해 주세요.':'올리지 못했습니다. 네트워크를 확인해 주세요.')
-   }finally{btn.disabled=false;btn.textContent='공유실에 바로 올리기 →'}
+    stat.textContent=err?.code==='permission-denied'?'등록이 거부되었습니다. 연속 등록 시 1분 뒤 다시 시도해 주세요.':'올리지 못했습니다. 네트워크를 확인해 주세요.'
+   }finally{btn.disabled=false;if(privateBtn)privateBtn.disabled=false}
   }
  }
  if(n===37){
