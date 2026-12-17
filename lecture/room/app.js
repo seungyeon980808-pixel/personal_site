@@ -12,29 +12,32 @@ function setMode(key){
  if(!Object.hasOwn(modes,key))key='navy'
  root.dataset.theme=key==='white'?'light':'dark'
  root.dataset.palette=key==='graphite'?'graphite':'classic'
- root.dataset.mode=key;skin()
+ root.dataset.mode=key;skin();syncWorkshop()
  try{localStorage.setItem('training.theme',key)}catch{}
 }
 function modeSelect(){
  return '<select class="modeSelect" title="화면 모드" aria-label="화면 모드" onchange="setMode(this.value)">'+Object.entries(modes).map(([key,name])=>'<option value="'+key+'" '+(key===document.documentElement.dataset.mode?'selected':'')+'>'+name+'</option>').join('')+'</select>'
 }
 function title(t){document.title=t? t+' · 연수실':'연수실'}
-function header(end){return `<header><div class=row>${course.design?'<img src=room/logo.png alt="서울특별시교육청">':`<b class=org>${esc(course.org||'연수실')}</b>`}<strong class=wide>${esc(course.title)}</strong></div><div class=row>${modeSelect()}${end}</div></header>`}
-function entry(){
- title('');code='';draft={};course=null;document.body.className='';$('app').className=''
- $('app').innerHTML=`<div class=gate><form class=gateBox onsubmit="enterRoom(event)"><div class=keyIcon>${emblem}${modeSelect()}</div><h1>연수실 입장</h1><label for=code>안내받은 연수 코드 네 자리를 입력하세요.</label><input id=code autocomplete=off inputmode=numeric aria-label="연수 코드" maxlength=4 required autofocus><button class="green full" id=unlock>입장하기 <svg width=17 height=17 viewBox="0 0 18 18" fill=none stroke=currentColor stroke-width="1.5"><path d="M2 9h13m-5-5 5 5-5 5"/></svg></button><p role=status id=status></p><a class="btn gh teacherEntry" href="?teacher">강사 로그인</a></form></div>`
- $('code').focus()
-}
+function header(end){return `<header><div class=row>${aiMark}<strong class=wide>${esc(course.title)}</strong></div><div class=row>${modeSelect()}${end}</div></header>`}
 async function enterRoom(e){
  e?.preventDefault()
  const val=$('code').value.trim()
  if(!/^\d{4}$/.test(val))return $('status').textContent='숫자 네 자리를 입력하세요.'
+ if(val==='0000'){location.assign('?teacher');return}
+ if($('unlock').disabled)return
  $('unlock').disabled=true
  try{
+ if(!db)await liveReady
  await guestSession()
  if(!await loadRoom(val))throw Error()
+ const picked=$('coursePick')?.value
+ if(picked&&catalog[picked]!==course){
+  $('status').textContent='선택한 연수와 코드가 다릅니다. 연수 선택을 확인해 주세요.'
+  return
+ }
  code=val
- $('app').innerHTML=header('<button class=line onclick="location.replace(\'./\')">코드 변경</button>')+`<div class=entry><div class=join>${poster()}<section class=form id=form></section></div></div>`
+ $('app').innerHTML=('<div class="changeRoom"><button onclick="entry()">← 다른 코드 입력</button></div>')+`<div class=entry><div class=join>${poster()}<section class=form id=form></section></div></div>`
  edit()
  }catch(e){issue(e);$('status').textContent='코드가 다르거나 열리지 않은 연수입니다. 강사에게 확인해 주세요.'}
  finally{if($('unlock'))$('unlock').disabled=false}
@@ -46,6 +49,9 @@ async function copyCode(v){try{await navigator.clipboard.writeText(v);toast('복
 const hostView=admin&&pathCode&&window===top&&new URLSearchParams(location.search).has('test')
 const embedded=parent!==window&&window.name.startsWith('room-preview-')&&parent.document.getElementById('reviewDesk')!==null
 const trial=embedded&&!admin
+const localReview=['localhost','127.0.0.1'].includes(location.hostname)&&
+ (hostView?new URLSearchParams(location.search).has('preview'):embedded&&parent.localPreview===true)
+window.localPreview=localReview
 const trialPerson={id:'trial',school:'연수실',name:'테스트',online:true,done:[],help:'',replies:{}}
 let viewIndex=0
 const trialDraft={}
@@ -55,19 +61,21 @@ function reviewDesk(){
  function change(index){
   viewIndex=index
   if(index&&!$('learner').hasAttribute('src'))$('learner').src='?room='+encodeURIComponent(pathCode)
-  const next=['나란히 보기','수강생 화면','강사 화면'][index]
-  flip.innerHTML=iconPair+'테스트 · '+['강사','나란히','수강생'][index]
-  flip.title='누르면 '+next+' · 끌어서 위치 이동'
-  flip.setAttribute('aria-label',flip.textContent+' → '+next)
-  $('reviewDesk').dataset.split=String(index===1)
+  const next=index===2?'강사 화면으로':'수강생 화면으로'
+  flip.innerHTML=iconPair+next
+  flip.title='테스트 · '+next+' 전환 · 끌어서 위치 이동'
+  flip.setAttribute('aria-label',next+' 전환')
   $('instructor').parentNode.hidden=index===2
   $('learner').parentNode.hidden=index===0
+  const active=$(index===2?'learner':'instructor').contentWindow
+  if(active.document.getElementById('layout'))active.reflectPanels()
+  if(localReview&&active.document.getElementById('noteText'))active.showNotes()
   resizeViews()
   $('instructor').contentWindow.drawTrial?.()
  }
- const iconPair='<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="2" y="3" width="16" height="14" rx="3"/><path d="M10 3v14"/></svg>'
+ const iconPair='<svg width="15" height="15" viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.5"><path stroke-linecap="round" stroke-linejoin="round" d="M3 6h14l-4-4M17 14H3l4 4"/></svg>'
  let drag=null, moved=false, position
- const key='training.reviewButton'
+ const key='training.reviewButton.v2'
  try{const saved=JSON.parse(localStorage.getItem(key))
   if(Number.isFinite(saved?.x)&&Number.isFinite(saved?.y))position=saved
  }catch{}
@@ -99,23 +107,22 @@ function reviewDesk(){
   drag=null
   if(moved)try{localStorage.setItem(key,JSON.stringify(position))}catch{}
  }
- flip.onclick=e=>{if(!moved||e.detail===0)change((viewIndex+1)%3)}
+ flip.onclick=e=>{if(!moved||e.detail===0)change(viewIndex===2?0:2)}
  window.addEventListener('resize',place)
  window.addEventListener('keydown',e=>{
-  if(!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey)return
+  if(e.repeat||e.defaultPrevented||!['ArrowLeft','ArrowRight'].includes(e.key)||e.altKey||e.ctrlKey||e.metaKey)return
   const frame=viewIndex===2?$('learner'):$('instructor')
   frame.contentDocument.body.dispatchEvent(new KeyboardEvent('keydown',{key:e.key,bubbles:true}))
  })
  window.addEventListener('resize',resizeViews)
- change(location.hash==='#compare'?1:0)
+ change(0)
  place()
 }
 function resizeViews(){
  for(const frame of document.querySelectorAll('.viewSlot iframe')){
   const slot=frame.parentElement
   if(slot.hidden)continue
-  const z=viewIndex===1?Math.min(1,slot.clientWidth/1080):1
-  frame.style.cssText='width:'+Math.ceil(slot.clientWidth/z)+'px;height:'+Math.ceil(slot.clientHeight/z)+'px;transform:scale('+z+')'
+  frame.style.cssText='width:100%;height:100%'
  }
 }
 function updateTrial(data={}){
@@ -123,6 +130,7 @@ function updateTrial(data={}){
  const person=parent.trialSnapshot.person,stage=parent.trialSnapshot.stage
  if('help' in data)person.help=data.help
  if(stage.free||stage.n===data.n){
+  if('setup' in data)person.setup=data.setup
   if('done' in data)person.done=data.done
   if('answer' in data)person.replies[n]=data.answer
  }
@@ -130,7 +138,7 @@ function updateTrial(data={}){
  st=structuredClone(stage);me=structuredClone(person)
  if(!$('layout'))shell()
  if(change){
-  if(!st.free||!$('stage').innerHTML)n=st.n
+  if(!st.free||!$('stage').dataset.current)n=st.n
   scene()
  }else if(changed)student()
  parent.document.getElementById('instructor').contentWindow.drawTrial?.()
@@ -143,21 +151,30 @@ function publishTrial(){
 function drawTrial(){
  if(!embedded||!admin||!$('trialRow'))return
  const u=parent.simulatedPerson
- $('trialRow').hidden=!parent.document.getElementById('reviewDesk').matches('[data-split=true]')
+ if(localReview){refreshList();return}
+ $('trialRow').hidden=!parent.document.getElementById('learner').hasAttribute('src')
  const msg=u.replies[n]
  const html=`<div class=between><b>테스트 수강생</b><small>${u.done.includes(n)?'✓ 완료':'진행 중'}</small></div>${msg?'<p>응답 · '+esc(msg)+'</p>':''}${u.help?'<p class=warn>도움 · '+esc(u.help)+'</p><button onclick="resolveTrial()">해결 완료</button>':''}`
  if($('trialRow').innerHTML!==html)$('trialRow').innerHTML=html
 }
 function resolveTrial(){parent.simulatedPerson.help='';publishTrial();drawTrial()}
+function startPreview(){
+ setCourse(meta)
+ if(hostView){title('개발 미리보기');return reviewDesk()}
+ if(trial){uid='trial';updateTrial();return}
+ st={n:0,free:false,rev:0}
+ refreshList=()=>roster([parent.simulatedPerson])
+ shell();scene();publishTrial();refreshList()
+}
 function optionsMenu(){
  $('box').innerHTML=`<div class=between><h3>연수실 설정</h3><button onclick="$('box').close()">닫기</button></div><div class="prefs"><label>화면 모드 ${modeSelect()}</label>
- ${course.design?resource('구글 드라이브 자료',drive):''}
- ${admin?`<a href="?teacher" target=_top>내 연수</a><button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink+'?join='+code)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test#compare">비교 테스트</a><button onclick="endRoom()">연수 종료</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
+ ${course.design?resource('구글 드라이브 자료',drive):''}<button onclick="$('box').close();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()">전체 화면 전환</button>
+ ${practice?"":localReview?"":admin?`<a href="?teacher" target=_top>내 연수</a><button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink+'?join='+code)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test">화면 전환 테스트</a><button onclick="endRoom()">연수 종료</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
  $('box').showModal()
 }
 window.simulatedPerson=trialPerson
 
-function poster(){if(!course.design)return customPoster();return `<article class=poster><div><small>서울특별시교육청　교원 디자인 연수</small><h1>예쁜 것보다<br><em>불편하지</em> 않은 것</h1><p>84쪽 가이드라인을 한눈에 읽히는<br>우리 학교 안내 페이지로.</p></div><div class=credit><b>박승연</b><small>대왕중학교 · 3차시</small>${$('layout')?resource('완성작 보기',guide+'examples/ex4.html'):''}</div><svg viewBox="0 0 320 265" fill="none" aria-hidden="true"><g transform="rotate(-12 175 140)"><g stroke="#85b4fa" stroke-width="1.2"><rect x="80" y="32" width="162" height="190" stroke-dasharray="5 5"/><path d="M80 32L242 222M242 32L80 222" opacity=".35"/><g fill="#11181e"><rect x="76" y="28" width="8" height="8"/><rect x="238" y="28" width="8" height="8"/><rect x="76" y="218" width="8" height="8"/><rect x="238" y="218" width="8" height="8"/></g></g><path d="M111 55L219 151L165 152L189 207L163 218L140 164L107 197Z" stroke="#e1efff" stroke-width="4" fill="#73adff" stroke-linejoin="round"/><path d="M94 54L64 40M111 35L105 10M92 76L65 84" stroke="#73adff" stroke-linecap="round" stroke-width="4"/></g></svg></article>`}
+function poster(){return course.design?`<article class="schoolPoster"><p>「하루만에 끝내는 UX/UI 기초」</p><h1>예쁜 것보다<br>불편하지 않은 것</h1><p>대왕중학교 교사 박승연</p></article>`:customPoster()}
 function edit(){
  $('form').innerHTML=`<h2>참여자 등록</h2><p class=sub>학교와 이름을 입력하세요. 교표는 직접 추가할 수 있습니다.</p><form onsubmit="lookup(event)"><label for=school>학교 이름</label><input id=school placeholder="학교의 정식 명칭" required maxlength=40 value="${esc(draft.school||'')}"><label for=who>이름</label><input id=who placeholder="이름 입력" required maxlength=20 value="${esc(draft.name||'')}"><button class="full green" id=find>등록 정보 확인　→</button></form><p class=sub id=status role=status>테스트에는 가명을 사용하세요. 학교·이름·진도·응답·도움 요청은 Firebase에 저장되고 강사가 확인합니다.</p>`
 }
@@ -191,7 +208,7 @@ function panel(cls){
  else if(left)$('app').classList.toggle('side-off')
  else $('work').classList.toggle('panel-off')
  reflectPanels()
- if(cls==='steps')requestAnimationFrame(()=>$('nav').querySelector('.on')?.scrollIntoView({block:'nearest'}))
+ if(cls==='steps')requestAnimationFrame(()=>revealItem($('nav'),$('nav').querySelector('.on')))
 }
 function reflectPanels(){
  if(!$('layout')||screenMode)return
@@ -199,50 +216,58 @@ function reflectPanels(){
  if(innerWidth>980)$('layout').className=''
  const left=innerWidth<=980?$('layout').className==='steps':!$('app').classList.contains('side-off')
  const right=innerWidth<=740?$('layout').className==='right':!$('work').classList.contains('panel-off')
+ if(embedded&&!window.frameElement.parentElement.hidden)parent.document.getElementById('reviewDesk').dataset.folded=String(!left)
  $('bSide').title=left?'단계 접기':'단계 펼치기'
  $('bSide').setAttribute('aria-expanded',left)
  $('bPane').title=right?'오른쪽 패널 접기':'오른쪽 패널 펼치기'
  $('bPane').setAttribute('aria-expanded',right)
+ if(course?.design){
+ $('paneLabel').innerHTML=icon('side')
+ $('bPane').setAttribute('aria-label','오른쪽 패널 열기')
+ $('side').inert=!right;return
+ }
  $('paneLabel').textContent=(!$('board').hidden?'결과':$('pollTab').dataset.live?'설문 진행 중':admin?'참여자 · 설문':'활동 · 설문')+(right?' 접기':' 열기')
  $('side').inert=!right
 }
 window.addEventListener('resize',reflectPanels)
 function shell(){
  document.body.className=screenMode?'screen':''
- $('app').className='app'
+ $('app').className=embedded?'app reviewing':'app'
  $('app').innerHTML=`<aside id=steps class="side rel">
- <div class=srow><span class=mark>연수실</span><span class=sp></span><button class=ib id=bSide onclick="panel('steps')" aria-label="목차 접기">${icon('side')}</button></div>
+ <div class=srow>${aiMark}<span class=sp></span><button class=ib id=bSide onclick="panel('steps')" aria-label="목차 접기">${icon('side')}</button></div>
  <div class=lookup><input type=search id=finder placeholder="장면 찾기" aria-label="장면 찾기" oninput="searchMenu(this.value)"><small hidden id=noResult>일치하는 장면이 없습니다.</small></div><div class=cvs id=nav></div>
- <button class="me me2 rel ibProfile" title="연수실 설정" onclick="optionsMenu()">${!admin&&logo?`<img class=av src="${logo}" alt="학교 마크">`:'<span class=av>'+(admin?'박':esc(me?.name[0]||''))+'</span>'}<span class=who><span>${admin?'박승연 강사':esc(me?.name||'')+' 선생님'}<small>${admin?'연수 운영':esc(me?.school||'')}</small></span></span><span class=sp></span>${icon("gear")}</button></aside>
- <div class=main id=layout><div class=work id=work><div class=chat>
- <div class=head><button class="btn mobileLeft" onclick="panel('steps')" title="연수 단계">목차</button>
- <span class=roleName>${(admin?'강사':'수강생')+' · '+esc(code)}</span><b class=course>${esc(course.title)}</b><span class=sp></span>
- <button class=btn id=bPane onclick="panel('right')" aria-controls="side"><span id=paneLabel>활동</span></button></div>
- <section id=board hidden></section><div class=stage id=stage></div><div id=bar></div></div>
- <aside class=panel id=side>
- <div id=roomTabs><button id=peopleTab onclick="roomTab(false)" aria-pressed="true">${admin?'참여자':'내 활동'}</button><button id=pollTab onclick="roomTab(true)" aria-pressed="false">설문 · 의견</button><button class="ib closePane" onclick="panel('right')" title="패널 닫기">${icon('x')}</button></div>
- <div id=participation></div><section id=polls hidden></section></aside></div></div>
- ${screenMode?modeSelect():""}<footer class="foot foot3"><span class=fl id=stepLabel></span><span class=cr>${embedded?"":esc(course.org||'')}</span><span class=fr id=mode></span></footer>`
 
- if(admin)$('participation').innerHTML=`<div class=stats><div class=between><h2>접속 현황</h2><a href="?teacher" class="btn gh" target=_top>내 연수</a></div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div>${course.design?'<details class=cue open><summary>강사 진행 메모</summary><p id=cue></p></details>':''}<div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
+ <button class="me me2 rel ibProfile" title="연수실 설정" onclick="optionsMenu()">${!admin&&logo?`<img class=av src="${logo}" alt="학교 마크">`:'<span class=av>'+(admin?'박':esc(me?.name[0]||''))+'</span>'}<span class=who><span>${admin?'박승연 선생님':esc(me?.name||'')+' 선생님'}<small>${admin?'연수 운영':esc(me?.school||'')}</small></span></span><span class=sp></span>${icon("gear")}</button></aside>
+ <div class=main id=layout><div class=work id=work><div class=chat>
+ <div class=head>${aiMark}<button class="btn mobileLeft" onclick="panel('steps')" title="연수 단계">목차</button>
+ <span class=roleName>${(admin?'강사':'수강생')+' · '+(localReview?'개발':esc(code))}</span><b class=course>${esc(course.title)}</b><div id=bar></div>
+ <button class=btn id=bPane onclick="panel('right')" aria-controls="side"><span id=paneLabel>활동</span></button></div>
+ <section id=board hidden></section><div class=stage id=stage></div></div>
+ <aside class=panel id=side>
+ <div id=roomTabs><button id=peopleTab onclick="roomTab(false)" aria-pressed="true">${admin?'참여자':'내 활동'}</button><button id=pollTab onclick="roomTab(true)" aria-pressed="false">설문 · 의견</button>${localReview?'<button id=notesTab onclick="roomTab(false,true)" aria-pressed=false>코멘트</button>':''}<button class="ib closePane" onclick="panel('right')" title="패널 닫기">${icon('x')}</button></div>
+ ${admin&&course.design?'<details class="cue presenterNote" open><summary><span>강사 대본</span><small id="cueStep"></small></summary><div id="cue"></div></details>':''}
+ ${localReview?`<section hidden id=notes><h3 id=noteName></h3><textarea id=noteText aria-label="장면 코멘트" rows=7 oninput="saveNote()" placeholder="이 장면에서 바꿀 내용을 적어 주세요."></textarea><small>이 브라우저에 자동 저장됩니다.</small><button onclick="$('noteText').value='';saveNote()">지우기</button><button id=noteCount onclick="copyNotes()"></button></section>`:''}
+ <div id=participation></div><section id=polls hidden></section></aside></div></div>
+ ${screenMode?modeSelect():""}`
+
+ if(admin)$('participation').innerHTML=`<div class=stats><div class=between><h2>접속 현황</h2>${localReview?'':'<a href="?teacher" class="btn gh" target=_top>내 연수</a>'}</div><div id=total></div><input class=space type=search placeholder="학교 또는 이름 검색" aria-label="참여자 검색" oninput="filter=this.value;last='';refreshList()"></div><div id=trialRow hidden></div><div id=roster class=roster></div><div class=answers id=answers></div><button class=smallBtn onclick="panel('right')">강의로 돌아가기</button>`
+ if(course.design)setupSchool()
  reflectPanels()
- startPolls()
+ if(!practice)startPolls()
 }
 const guide='/lecture/design/'
 const resource=(text,url)=>`<a class=line href="${url}" rel=noopener target=_blank>${text} ↗</a>`
-const chapters=[[0,2,'시작하기'],[2,18,'1차시 · 보는 눈'],[18,28,'2차시 · 고치는 손'],[28,38,'3차시 · 남기는 규칙']]
+const chapters=[[0,2,'시작하기'],[2,18,'1차시 · 보는 눈'],[18,28,'2차시 · 고치는 손'],[28,38,'3차시 · 검토와 배포']]
 const chapter=i=>chapters.find(([a,b])=>a<=i&&i<b)
-const setup=`<section class="reading prep"><div class=sp-k>시작하기</div><h2>실습할 준비를 해 볼까요?</h2><p>연수실은 왼쪽 ⅓에 두고 오른쪽에 실습 창을 여세요.</p>
-${['브라우저 창 두 개를 나란히 배치했어요.','AI 도구 하나에 로그인했어요.','GitHub에 가입하거나 로그인했어요.','필요한 프로그램을 설치하고 실행했어요.'].map((v,i)=>`<label><input type=checkbox onchange="(trial?trialDraft:sessionStorage)['setup'+${i}]=this.checked">${v}</label>${i===1?resource('ChatGPT','https://chatgpt.com/')+resource('Claude','https://claude.ai/'):i===2?resource('GitHub','https://github.com/'):''}`).join('')}</section>`
 function lesson(){
  if(!course.design)return n===0?customPoster():`<section class=sheet><b class=mark>${esc(course.title)}</b><h2>${esc(stages[n])}</h2><p>${esc(description(n)||'강사의 안내에 따라 참여하고, 마치면 완료를 눌러 주세요.')}</p></section>`
  if(!n)return poster()
- if(n===1)return setup
+ if(n===1)return preparation()
  return '<article class=reading>'+deck[n].body+'</article>'
 }
 function mountActivity(){
  if(!course.design)return
- document.querySelectorAll('.prep input').forEach((el,i)=>el.checked=(trial?trialDraft:sessionStorage)['setup'+i]==='true')
+ showSetup()
  const frame=document.querySelector('#stage iframe')
  if(!frame)return
  frame.id='activity'
@@ -316,16 +341,38 @@ html,body{font-family:Pretendard,sans-serif;overflow-wrap:anywhere}
 .wrap:has(.phone-box),.wrap:has(.phone-box)>div[style*="grid-template-columns"]{grid-template-columns:minmax(0,1fr)!important}
 }
 @media(max-width:720px){
-.wrap,.wrap div[style*="grid-template-columns"]:not(#pages):not(.card),.app,.d-wrap{grid-template-columns:minmax(0,1fr)!important}
+.wrap,.wrap div[style*="grid-template-columns"]:not(#pages):not(.card),.app:not(:has(.termPicker)),.d-wrap{grid-template-columns:minmax(0,1fr)!important}
 .wrap,.app,.d-wrap,.d-top{padding:12px!important;gap:12px!important}
 .wrap [style*="display:flex"]:not(.tmr){flex-wrap:wrap}
 .wrap .phone-box{max-width:100%}
-.app{height:auto!important;overflow:auto!important}
+.app:not(:has(.termPicker)){height:auto!important;overflow:auto!important}
 html:has(.stage-pane),body:has(.stage-pane){overflow:auto!important;height:auto!important}
-.nav-grid{max-height:185px;overflow:auto}
-.stage-pane{min-height:465px}
+.nav-grid{overflow:auto}
+.stage-pane{min-height:0}
 .d-top{position:static}
 }
+.d-nav,.d-part,.d-dots,.d-url{display:none}
+.d-top{padding:7px 14px;justify-content:space-between;align-items:center}
+.d-top .d-seg{width:auto;display:flex;margin-left:auto}
+.d-top .d-seg button{padding:8px 14px;min-height:36px}
+.d-wrap{padding:10px 14px!important;gap:12px;align-items:stretch}
+.d-stage-box{min-height:230px;position:relative;min-width:0}
+.d-browser-bar{position:absolute;right:4px;top:4px;padding:4px;background:none;border:0;z-index:1;pointer-events:none}
+.d-side{gap:10px;min-width:0}
+.d-card{border:0;border-radius:0;padding:4px;background:none}
+.d-card p{color:var(--ink)!important;font-size:14px}
+.d-card h2{font-size:15px}
+.d-card small{font-size:13px}
+.d-card .d-copy{min-height:40px}
+.d-prompt{font-size:14px;line-height:1.45}
+.d-canvas{padding:36px 12px 12px}
+@media(min-width:680px){
+ .d-wrap{height:calc(100dvh - 60px);grid-template-columns:minmax(0,1fr) minmax(232px,30%)!important}
+ .d-side{overflow:auto}.d-stage-box{min-height:0}
+}
+@media(max-width:679px){.d-wrap{grid-template-columns:1fr!important}.d-top .d-seg{margin:0}}
+@media(max-width:590px){.app:has(.termPicker){grid-template-columns:1fr!important}.stage-pane{min-height:460px}}
+
 `
 }
 document.addEventListener('keydown',e=>{
@@ -337,28 +384,9 @@ document.addEventListener('keydown',e=>{
   $('app').classList.remove('side-off');reflectPanels();$('finder').select()
  }
 })
-function menu(){
- const sections=course.design?chapters:[[0,stages.length,'연수 순서']]
- const nav=$('nav')
- nav.innerHTML=sections.map(([a,b,title])=>`<details ${a<=n&&n<b?'open':''}><summary>${title}<small>${b-a}</small></summary>${stages.slice(a,b).map((t,j)=>{
- const i=a+j
- return `<button class="nav ${i===n?'on':''}" ${!admin&&!st.free&&i!==n?'disabled':''} onclick="go(${i})" aria-current="${i===n?'step':'false'}"><span class=num>${String(i+1).padStart(2,'0')}</span><span class=lab>${esc(t)}</span><span class=tick data-index="${i}"></span></button>`
- }).join('')}</details>`).join('')
- nav.querySelector('.on')?.scrollIntoView({block:'nearest'})
-}
-function searchMenu(v){
- const term=v.trim().toLowerCase().replaceAll(' ','')
- for(const d of document.querySelectorAll('#nav details')){
- const group=d.querySelector('summary').textContent.replaceAll(' ','')
- for(const b of d.querySelectorAll('button'))b.hidden=!(group+b.textContent).toLowerCase().replaceAll(' ','').includes(term)
- d.hidden=!d.querySelector('button:not([hidden])')
- d.open=term?!d.hidden:!!d.querySelector('.on')
- }
- $('noResult').hidden=!!document.querySelector('#nav details:not([hidden])')
-}
 function toolsForScene(){
  const key='memo:'+code+':'+uid+':'+n
- return `<div class=kit><details class=refs><summary>실습 자료</summary><div class=links>${resource('가이드라인 PDF','/lecture/design/assets/oneshot/guideline.pdf')}<button onclick="dictionary()">16가지 사전</button>${resource('UI 용어','/lecture/room/activities/glossary.html')}${resource('완성작','/lecture/design/examples/ex4.html')}</div>
+ return `<div class=kit><details class=refs><summary>실습 자료</summary><div class=links>${resource('가이드라인 PDF','/lecture/design/assets/oneshot/guideline.pdf')}<button onclick="library(0)">UX 설계 원칙</button><button onclick="library(16)">UI 요소</button>${resource('완성작','/lecture/design/examples/ex4.html')}</div>
  </details><details><summary>내 메모 · 이 장면</summary><textarea aria-label="개인 메모" placeholder="이 탭에만 보관됩니다." oninput="sessionStorage['${key}']=this.value">${esc(sessionStorage[key]||'')}</textarea><button onclick="copyMemo()">메모 복사</button></details></div>`
 }
 async function copyMemo(){try{await navigator.clipboard.writeText(document.querySelector('.kit textarea').value);toast('메모를 복사했습니다.')}catch{toast('메모를 직접 선택해 복사해 주세요.')}}
@@ -367,36 +395,53 @@ function scene(){
  $('finder').value='';$('noResult').hidden=true;menu()
  if(innerWidth<=980)$('layout').className=''
  reflectPanels()
- const current=code+'-'+n
+ const mode=course.design&&practiceSets[n]?(st.free?'free':'follow'):''
+ const current=code+'-'+n+(mode?'-'+mode:'')
  if($('stage').dataset.current!==current){
   $('stage').dataset.current=current
-  $('stage').innerHTML=lesson()
-  mountActivity()
+  if(course.design)teach();else $('stage').innerHTML=lesson()
   $('stage').scrollTop=0
  }
- if(admin&&course.design)$('cue').textContent=deck[n].note
- $('stepLabel').textContent=stages[n]
- $('mode').textContent=st.free?'수강생이 각자 앞뒤로 이동할 수 있습니다':'모두 강사와 같은 장면을 봅니다'
+ if(admin&&course.design&&!$('cue')?.dataset.slideCue)$('cue').textContent=deck[n].customNote||(typeof deck[n].action==='number'&&labRef()?.currentTip?.())||deck[n].note
  $('bar').innerHTML=`<div id=foot></div>${admin?`<div class=pace role=group aria-label="수강생 이동 방식"><button aria-pressed="${!st.free}" title="모든 수강생을 현재 장면으로 모읍니다" onclick="if(st.free)sendStage(n,false)">강사 따라가기</button><button aria-pressed="${st.free}" title="수강생이 각자 장면을 선택합니다" onclick="if(!st.free)sendStage(n,true)">자유 이동</button></div>`:`<b>${st.free?'자유 이동 중':'강사 따라가는 중'}</b>`}`
- $('foot').innerHTML=admin||st.free?`<button class=line onclick="go(n-1)" ${n?'':'disabled'}>← 이전</button><b>${n+1} / ${stages.length}</b><button class=green onclick="go(n+1)" ${n<stages.length-1?'':'disabled'}>다음 →</button>`:`진도 ${me?.done.length||0} / ${stages.length}`
+ const pos=course.design?teachingOrder.indexOf(n):n
+ $('foot').innerHTML=admin||st.free?`<button class=line onclick="advanceStage(-1)" ${pos>0?'':'disabled'}>← 이전</button><b>${pos+1} / ${stages.length}</b><button class=green onclick="advanceStage(1)" ${pos<stages.length-1?'':'disabled'}>다음 →</button>`:`진도 ${me?.done.length||0} / ${stages.length}`
  if(!admin&&!screenMode)student()
 }
 function go(i){if(!$('board').hidden)return toast('결과 공유를 종료한 뒤 이동할 수 있습니다.');if(!admin&&!st.free&&i===n){$('layout').className='';reflectPanels();return}if(i<0||i>=stages.length)return;$('layout').className='';reflectPanels();if(admin)sendStage(i,st.free);else if(st.free){n=i;scene()}}
 async function sendStage(i,free){await sync({n:i,free})}
 function student(){
+ showSetup()
  document.querySelectorAll('.tick').forEach(el=>el.textContent=me.done.includes(+el.dataset.index)?'✓':'')
  const opened=document.querySelector('.kit details:last-child')?.open
  if(!st.free)$('foot').textContent='진도 '+me.done.length+' / '+stages.length
  const done=me.done.includes(n)
- $('participation').innerHTML=`<div class=pad><div class=between><h3>내 진도</h3><b class=mark>${me.done.length} / ${stages.length}</b></div><section class=task><progress class=full style="accent-color:#73adff" max=${stages.length} value=${me.done.length}></progress><p class=space>${esc(stages[n])}</p><button class="full space ${done?'pill on':'green'}" aria-pressed="${done}"  onclick="complete()">${done?'✓ 완료 취소':'완료했어요'}</button></section><section class=reply><h3>${course.design&&n===36?'링크 제출':'한 줄 응답'}</h3><p>${course.design?deck[n].question:'이번 단계에서 무엇을 배웠나요?'}</p><textarea rows=3 id=answer placeholder="강사에게만 보여요." maxlength=180 oninput="(trial?trialDraft:sessionStorage)['reply'+uid+activeRoom?.run+code+'-'+n]=this.value">${esc((trial?trialDraft:sessionStorage)['reply'+uid+activeRoom?.run+code+'-'+n]??me.replies[n]??'')}</textarea><button class=send onclick="answer()" title="${me.replies[n]?'응답 수정':'응답 보내기'}">${icon('up')}</button></section>${course.design?toolsForScene():''}</div><div class=bottom><div class=support><button class="full line" onclick="ask()">${me.help?'도움 요청 확인':'도움 요청 · 문제 신고'}</button></div><button class="smallBtn full" onclick="panel('right')">강의로 돌아가기</button></div>`
- if(opened&&course.design)document.querySelector('.kit details:last-child').open=true
+ const qText=course.design&&n===36?'배포한 사이트 전체 주소를 입력해 주세요.':(course.design&&deck[n].question?.endsWith('?')?deck[n].question:'이 장면에서 떠오른 생각이나 적용할 점을 남겨 보세요.')
+ $('participation').innerHTML=`<div class="pad stuClean">
+  <section class="stuProgCard">
+   <div class="stuProgRow"><div><small>내 진도</small><b>${me.done.length} / ${stages.length}</b></div><button class="stuDoneBtn ${done?'on':''}" aria-pressed="${done}" onclick="complete()">${done?'✓ 완료됨':'단계 완료'}</button></div>
+   <progress class="full stuBar" max=${stages.length} value=${me.done.length}></progress>
+  </section>
+  <section class="stuReplyCard">
+   <div class="stuReplyHead"><h3>${practice?'이 장면 메모':(course.design&&n===36?'최종 링크 제출':'강사에게 보내기')}</h3><small id="memoState">${practice?(recall('answer'+n)?'✓ 저장됨':'입력하면 자동 저장'):(me.replies[n]?'✓ 전송됨':'')}</small></div>
+   <p>${esc(qText)}</p>
+   <textarea rows=4 id=answer placeholder="${practice?'메모를 적으면 이 장면에 자동 보관됩니다.':'강사에게만 보입니다.'}" maxlength=180 oninput="${practice?'remember(\'answer\'+n,this.value);if($(\'memoState\'))$(\'memoState\').textContent=this.value.trim()?\'✓ 자동 저장됨\':\'입력하면 자동 저장\'':'(trial?trialDraft:sessionStorage)[\'reply\'+uid+activeRoom?.run+code+\'-\'+n]=this.value'}">${esc((trial?trialDraft:sessionStorage)['reply'+uid+activeRoom?.run+code+'-'+n]??me.replies[n]??'')}</textarea>
+   <div class="stuReplyFoot">${practice?'<button class="stuSendBtn" onclick="copyCode($(\'answer\').value)">메모 복사</button>':'<button class="stuSendBtn" onclick="answer()">'+(me.replies[n]?'응답 수정':'보내기')+'</button>'}</div>
+  </section>
+  ${course.design?`<section class="stuQuick"><a class="stuLink" href="${guidePDF}" target="_blank" rel="noopener"><span>가이드라인 원문 PDF</span><i>↗</i></a><a class="stuLink" href="${drive}" target="_blank" rel="noopener"><span>연수 자료 폴더 (Drive)</span><i>↗</i></a></section>`:''}
+ </div><div class=bottom><div class=support><button class="full line" onclick="ask()">${me.help?'도움 요청 확인':'도움 요청 · 문제 신고'}</button></div><button class="smallBtn full" onclick="panel('right')">강의로 돌아가기</button></div>`
+ if(practice){
+  $('answer').value=recall('answer'+n)
+  $('participation').querySelectorAll('button').forEach(b=>{if(b.getAttribute('onclick')?.includes('ask('))b.hidden=true})
+ }
 }
-async function complete(){await sync({done:me.done.includes(n)?me.done.filter(x=>x!==n):[...me.done,n],n})}
+async function complete(){if(practice){me.done=me.done.includes(n)?me.done.filter(x=>x!==n):me.done.concat(n);remember("done",JSON.stringify(me.done));student();return}await sync({done:me.done.includes(n)?me.done.filter(x=>x!==n):[...me.done,n],n})}
 async function answer(){let answer=$('answer').value.trim();if(!answer)return toast('내용을 입력해 주세요.')
+ if(practice){remember('answer'+n,answer);toast('이 브라우저에 저장했습니다.');return}
  if(course.design&&n===36){try{const link=new URL(answer);if(!['https:','http:'].includes(link.protocol))throw Error()}catch{return toast('공유 링크 전체를 입력해 주세요.')}}
  if(answer&&await sync({answer,n})){toast('응답을 보냈습니다.')}}
-function ask(){$('box').innerHTML=`<div class=between><h3>도움 요청</h3><button onclick="$('box').close()">닫기 ×</button></div><textarea id=msg rows=3 placeholder="어디에서 막히셨나요?" maxlength=140>${esc(me.help)}</textarea><button class=green onclick="requestHelp(false)">${me.help?'수정':'보내기'}</button>${me.help?'<button onclick="requestHelp(true)">요청 취소</button>':''}`;$('box').showModal()}
-async function requestHelp(cancel){$('box').close();await sync({help:cancel?'':$('msg').value.trim()||'직접 봐 주세요.'})}
+function ask(){if(practice)return;$('box').innerHTML=`<div class=between><h3>도움 요청</h3><button onclick="$('box').close()">닫기 ×</button></div><textarea id=msg rows=3 placeholder="어디에서 막히셨나요?" maxlength=140>${esc(me.help)}</textarea><button class=green onclick="requestHelp(false)">${me.help?'수정':'보내기'}</button>${me.help?'<button onclick="requestHelp(true)">요청 취소</button>':''}`;$('box').showModal()}
+async function requestHelp(cancel){if(practice)return;$('box').close();await sync({help:cancel?'':$('msg').value.trim()||'직접 봐 주세요.'})}
 function roster(users){
  const roomHint=$('otherRooms')?.innerHTML
  let sig=n+filter+JSON.stringify(users.map(({seen,...u})=>u));if(sig===last)return;last=sig
@@ -405,7 +450,7 @@ function roster(users){
  let seen={};const ord=new Map();for(const u of [...users].reverse()){const key=u.key||label(u);seen[key]=(seen[key]||0)+1;ord.set(u,seen[key])}
  $('roster').innerHTML=users.filter(u=>(u.key||label(u)).includes(filter.trim())).map(u=>{
  let name=u.key||label(u)
- return `<div class=person><i class="dot ${u.online?'on':''}" aria-label="${u.online?'접속':'자리 비움'}"></i><strong>${esc(name)}${ord.get(u)>1?' ('+ord.get(u)+')':''}</strong><small class="${u.help?'warn':''}">${u.example?'예시':!u.online?'자리 비움':u.help?'도움 요청':u.done.includes(n)?'✓ 완료':u.done.length+' / '+stages.length}</small></div>`
+ return `<div class=person><i class="dot ${u.online?'on':''}" aria-label="${u.online?'접속':'자리 비움'}"></i><strong>${esc(name)}${ord.get(u)>1?' ('+ord.get(u)+')':''}</strong><small class="${u.help?'warn':''}">${u.example?'예시':!u.online?'자리 비움':u.help?'도움 요청':n===1&&course.design?'준비 '+(u.setup?.length||0)+' / 4'+(u.done.includes(n)?' · <span>✓ 완료</span>':''):u.done.includes(n)?'✓ 완료':u.done.length+' / '+stages.length}</small></div>`
  }).join('')||(users.length?'<p class="sub space">일치하는 참여자가 없습니다.</p>':`<div id=emptyRoom><p>${esc(code)}번 방에 등록된 수강생이 없습니다. 수강생 화면의 코드와 비교해 주세요.</p><div id=otherRooms></div></div>`)
  if(!users.length){
   if(roomHint) $('otherRooms').innerHTML=roomHint
@@ -413,16 +458,20 @@ function roster(users){
  }
  $('answers').innerHTML=`<div class=between><b>도움 요청 ${helped.length}</b><b>응답 ${answers.length}</b></div>`+[...helped.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${esc(u.help)}</p><button class=line onclick="sync({resolve:'${u.id}'})">해결 완료</button></div>`),...answers.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${course.design&&n===36&&/^https?:\/\//i.test(u.answer)?resource('제출작 보기',esc(u.answer)):esc(u.answer)}</p></div>`)].join('')
 }
-document.addEventListener('keydown',e=>{if(!$('board')?.hidden)return;if((admin||st?.free&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key))go(n+(e.key==='ArrowRight'?1:-1))})
+document.addEventListener('keydown',e=>{if(e.repeat||e.defaultPrevented||e.isComposing||e.target.closest?.('[contenteditable=true],[role=slider],[role=tab],[role=radio]')||!$('board')?.hidden)return;if((admin||st?.free&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advanceStage(e.key==='ArrowRight'?1:-1)}})
 function dress(){
- document.querySelectorAll('button:not(.btn,.nav,.ib,.send,.pill,.ibProfile,#viewSwitch),a:not(.btn,.nav,.ib)').forEach(el=>{
+ document.querySelectorAll('button:not(.btn,.nav,.subStep,.ib,.send,.pill,.ibProfile,#viewSwitch,#talk button),a:not(.btn,.nav,.ib,#talk a)').forEach(el=>{
  el.classList.add('btn')
  if(el.matches('.green,.soft'))el.classList.add('pri')
  })
 
 }
-new MutationObserver(dress).observe(document.body,{childList:true,subtree:true})
-startLive().catch(e=>{issue(e);card('<h1>연결을 확인해 주세요</h1><button class=btn onclick="location.reload()">다시 연결</button>')})
+new MutationObserver(dress).observe(document.body,{childList:true,subtree:true});
+if(!practice&&!localReview&&!trial){
+ if(!admin&&!screenMode&&!location.search.includes('join='))entry()
+ else waitingRoom('연수실에 연결하고 있습니다')
+}
+const liveReady=(practice?Promise.resolve().then(runPractice):localReview?Promise.resolve().then(startPreview):startLive()).catch(e=>{issue(e);card('<h1>연결을 확인해 주세요</h1><button class=btn onclick="location.reload()">다시 연결</button>')})
 
 function dictionary(){
  const groups=['열자마자 · 오시선명','찾을 때 · 묶펼익통','누를 때 · 즉대신안','막힐 때 · 출유취엄']

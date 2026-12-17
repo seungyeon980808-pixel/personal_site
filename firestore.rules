@@ -224,7 +224,7 @@ service cloud.firestore {
       return request.auth != null && request.auth.token.firebase.sign_in_provider == 'anonymous';
     }
     function activeTraining(r) {
-      return r.open == true && request.time < r.started + duration.value(4,'h');
+      return r.open == true;
     }
     // 담당 연수 번호는 강사 로그인 후에만 읽는다. 배정은 운영 설정으로 관리한다.
     match /trainingCourses/{course} {
@@ -234,7 +234,8 @@ service cloud.firestore {
       allow get: if trainingTeacher() || (trainingGuest() && activeTraining(resource.data));
       allow list: if trainingTeacher();
       allow create, update: if trainingTeacher() && code.matches('[0-9]{4}')
-        && request.resource.data.keys().hasOnly(['open','started','n','free','rev','run'])
+        && request.resource.data.keys().hasOnly(['open','started','n','free','rev','run','course'])
+        && request.resource.data.get('course','design') is string
         && request.resource.data.n is int && request.resource.data.n >= 0 && request.resource.data.n < 38
         && request.resource.data.free is bool && request.resource.data.open is bool
         && request.resource.data.rev is int && request.resource.data.started is timestamp
@@ -271,7 +272,10 @@ service cloud.firestore {
           return trainingGuest() && request.auth.uid == id && activeTraining(roomData()) && roomData().run == run;
         }
         function valid(p) {
-          return p.keys().hasOnly(['name','school','done','help','replies','seen','present','step'])
+          return p.keys().hasOnly(['name','school','done','help','replies','seen','present','step','setup'])
+            && p.get('setup',[]) is list && p.get('setup',[]).size() <= 4
+            && p.get('setup',[]).hasOnly([0,1,2,3])
+            && p.get('setup',[]).toSet().size() == p.get('setup',[]).size()
             && p.name is string && p.name.size() > 0 && p.name.size() <= 20
             && p.school is string && p.school.size() > 0 && p.school.size() <= 40
             && p.seen == request.time && p.present is bool
@@ -282,18 +286,19 @@ service cloud.firestore {
         }
         function activity(p,old) {
           let k = string(p.step);
-          return (p.done == old.done && p.replies == old.replies)
+          return (p.get('setup',[]) == old.get('setup',[]) || (p.step == 1 && (roomData().free || roomData().n == 1)))
+            && ((p.done == old.done && p.replies == old.replies)
             || ((roomData().free || roomData().n == p.step)
             && p.done.toSet().difference(old.done.toSet()).hasOnly([p.step])
             && old.done.toSet().difference(p.done.toSet()).hasOnly([p.step])
             && p.done.size() == p.done.toSet().size()
             && p.replies.diff(old.replies).affectedKeys().hasOnly([k])
-            && p.replies.get(k,'') is string && p.replies.get(k,'').size() <= 180);
+            && p.replies.get(k,'') is string && p.replies.get(k,'').size() <= 180));
         }
         allow get: if trainingTeacher() || own();
         allow list: if trainingTeacher();
         allow create: if own() && valid(request.resource.data)
-          && request.resource.data.replies == {} && request.resource.data.done == [];
+          && request.resource.data.get('setup',[]) == [] && request.resource.data.replies == {} && request.resource.data.done == [];
         allow update: if (trainingTeacher() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['help'])
           && request.resource.data.help == '')
           || (own() && valid(request.resource.data) && activity(request.resource.data,resource.data));

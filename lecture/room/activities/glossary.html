@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>AI에게 바로 쓰는 UI 디자인 용어 16선</title>
+<title>AI에게 바로 쓰는 UI 디자인 용어 32선</title>
 <style>
   :root{
     --font:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Malgun Gothic",sans-serif;
@@ -171,11 +171,20 @@
     .app{grid-template-columns:1fr;height:auto}
     .nav-grid{grid-template-columns:repeat(4,1fr)}
   }
+.termPicker select,.mini button,.mini input:not([type=checkbox],[type=radio]){color:#eff5ff;background:#1c2739;border:1px solid #52617b;border-radius:8px;padding:9px;font:inherit;max-width:100%}
+.termPicker select{width:100%;margin-bottom:10px;background:var(--panel);color:var(--ink)}
+.mini{display:grid;gap:14px;justify-items:center;text-align:center}.mini button{margin:3px}.mini button:hover,.mini button[aria-pressed=true]{background:#416590}.mini label{cursor:pointer;padding:8px}.mini output{color:#a5cdfa}
+.mini i{display:inline-block;width:16px;height:16px;border:2px solid white;border-top-color:transparent;border-radius:50%;animation:turn .7s linear infinite}@keyframes turn{to{transform:rotate(360deg)}}
+.nav-grid button[hidden]{display:none}
+.app{min-height:0;grid-template-columns:minmax(170px,28%) minmax(0,1fr);gap:12px;padding:12px;height:100%}
+.nav-grid{grid-template-columns:1fr;gap:6px}.t-btn{min-height:41px}.stage-pane{padding:14px;gap:10px}.playground{min-height:205px;overflow:auto}.st-hint{display:none}
+@media(max-width:800px){.t-btn small{display:none}.st-prompt{flex-wrap:wrap}.stage-pane{overflow:auto}}
+@media(max-width:590px){.app{grid-template-columns:1fr;height:auto}.nav-grid{grid-template-columns:1fr 1fr}.stage-pane{overflow:visible}.playground{min-height:280px}.t-btn{padding:6px}.t-btn b{white-space:normal}}
 </style>
 </head>
-<body>
+<body><script src="extra-terms.js"></script>
 <div class="app">
-  <div class="nav-grid" id="navGrid"></div>
+  <div class=termPicker><select id=termGroup aria-label="용어 범위"><option>01–08　표시와 반응</option><option>09–16　조작과 상태</option><option>17–24　입력과 탐색</option><option>25–32　구성과 피드백</option></select><div class="nav-grid" id="navGrid"></div></div>
   <section class="stage-pane">
     <div class="st-head">
       <div>
@@ -548,11 +557,12 @@ const TERMS = [
       el.innerHTML = `
         <input class="f-inp" id="fInp" placeholder="여기를 눌러 테두리 빛남을 확인해 보세요 (예: 학운위)">
         <div style="margin-top:14px;font-size:13px;color:#9ca3af">입력칸을 클릭하면 바깥쪽으로 부드러운 빛 테두리가 생깁니다.</div>`;
-      setTimeout(() => el.querySelector('#fInp').focus(), 80);
+      setTimeout(() => el.querySelector('#fInp')?.focus(), 80);
     }
   }
 ];
 
+TERMS.push(...extraTerms());
 const navGrid = document.getElementById('navGrid');
 const play = document.getElementById('play');
 const stEn = document.getElementById('stEn');
@@ -572,9 +582,11 @@ navGrid.innerHTML = TERMS.map((t, i) => `
 
 function selectTerm(i){
   current = i;
+  document.getElementById('termGroup').selectedIndex=Math.floor(i/8);
+  navGrid.querySelectorAll('button').forEach((b,j)=>{b.hidden=Math.floor(i/8)!==Math.floor(j/8);b.setAttribute('aria-pressed',i===j)});
   const t = TERMS[i];
   navGrid.querySelectorAll('.t-btn').forEach((b, idx) => b.classList.toggle('on', idx === i));
-  stEn.textContent = `UI 용어 ${t.n} / 16 · ${t.en}`;
+  stEn.textContent = `UI 용어 ${t.n} / 32 · ${t.en}`;
   stTitle.textContent = t.ko;
   stDesc.textContent = t.desc;
   stPrompt.textContent = t.prompt;
@@ -584,13 +596,14 @@ function selectTerm(i){
 }
 
 navGrid.querySelectorAll('.t-btn').forEach(b => b.onclick = () => selectTerm(Number(b.dataset.i)));
-copyBtn.onclick = () => {
-  navigator.clipboard.writeText(TERMS[current].prompt).catch(()=>{});
+copyBtn.onclick = async () => {
+  try{await navigator.clipboard.writeText(TERMS[current].prompt)}catch{copyBtn.textContent='직접 선택해 주세요';return}
   copyBtn.textContent = '복사됨 ✓';
   setTimeout(() => copyBtn.textContent = '문장 복사', 1400);
 };
 
-selectTerm(4); // 기본 선택: 배경 블러 (열자마자 시각 효과가 확 드러남!)
+document.getElementById('termGroup').onchange=e=>selectTerm(e.target.selectedIndex*8);
+selectTerm(5); // 기본 선택: 배경 블러 (열자마자 시각 효과가 확 드러남!)
 </script>
 </body>
 </html>

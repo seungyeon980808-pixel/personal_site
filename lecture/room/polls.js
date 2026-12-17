@@ -1,7 +1,13 @@
-function roomTab(poll){
- $('participation').hidden=poll
+function roomTab(poll,notes=false){
+ if($('basket')){$('basket').hidden=true;$('basketTab').setAttribute('aria-pressed',false)}
+ if($('notes')){
+  $('notes').hidden=!notes
+  $('notesTab').setAttribute('aria-pressed',notes)
+  if(notes)showNotes()
+ }
+ $('participation').hidden=poll||notes
  $('polls').hidden=!poll
- $('peopleTab').setAttribute('aria-pressed',!poll)
+ $('peopleTab').setAttribute('aria-pressed',!poll&&!notes)
  $('pollTab').setAttribute('aria-pressed',poll)
 }
 function pollResults(p,result){
@@ -16,8 +22,8 @@ function pollResults(p,result){
 }
 function startPolls(){
  const pane=$('polls'), board=$('board')
- if(trial){pane.textContent='설문은 실제 연수실에서 진행할 수 있습니다.';return}
- const ref=F.doc(roomRef,'runs',activeRoom.run,'interaction','live')
+ if(trial&&!localReview){pane.textContent='설문은 실제 연수실에서 진행할 수 있습니다.';return}
+ const ref=localReview?null:F.doc(roomRef,'runs',activeRoom.run,'interaction','live')
  let poll,stopVotes,summary,submitted,ready=false
  const votes=()=>F.collection(ref,'rounds',poll.id,'votes')
  const failed=()=>toast('설문을 동기화하지 못했습니다. 연결을 확인하고 새로고침해 주세요.')
@@ -35,7 +41,17 @@ function startPolls(){
   }
   form.kind.onchange=()=>$('choices').hidden=form.kind.value==='text'
   $('sample').onclick=()=>fill({question:'평소 어떤 AI 서비스를 사용하시나요?',kind:'multiple',options:['ChatGPT','Gemini','Claude','Copilot','기타','사용하지 않음']})
-  if(previous)fill(previous)
+  if(course.design){
+ $('sample').remove()
+ pane.querySelector('h3').textContent='미션 만들기'
+ form.insertAdjacentHTML('beforebegin','<div class="missionTypes">'+missionTemplates.map(([title],i)=>'<button data-template="'+i+'">'+title+'</button>').join('')+'</div>')
+ pane.querySelectorAll('[data-template]').forEach(b=>b.onclick=()=>{
+ const [,question,options]=missionFor(+b.dataset.template)
+ fill({question,kind:options.length?'single':'text',options})
+ })
+ form.querySelector('button').textContent='미션 시작'
+ }
+ if(previous)fill(previous)
   if(poll)$('cancelPoll').onclick=render
   form.onsubmit=e=>{
    e.preventDefault()
@@ -47,12 +63,18 @@ function startPolls(){
   }
  }
  async function change(next){
+  if(localReview){
+   if(next.id!==poll?.id)parent.previewVote=null
+   parent.previewPoll=next
+   parent.dispatchEvent(new parent.Event('preview-poll'))
+   return
+  }
   const current=poll
   try{
    await F.runTransaction(db,async tx=>{
     const prior=(await tx.get(ref)).data()
     if(prior?.id!==current?.id||prior?.phase!==current?.phase)throw Error('stale')
-    tx.set(ref,next)
+    tx.set(ref,next,{merge:true})
    })
   }catch{failed()}
  }
@@ -83,6 +105,11 @@ function startPolls(){
     const form=e.target
     const value=kind==='text'?form.querySelector('textarea').value.trim():[...form.querySelectorAll(':checked')].map(x=>options[x.value])
     if(!value.length)return toast('응답을 입력하거나 보기를 선택해 주세요.')
+    if(localReview){
+     parent.previewVote=value
+     parent.dispatchEvent(new parent.Event('preview-vote'))
+     submitted=value;render();return
+    }
     try{await F.setDoc(F.doc(votes(),uid),{value})}catch{toast('제출하지 못했습니다. 설문 마감 여부를 확인해 주세요.')}
    }
    return
@@ -103,18 +130,22 @@ function startPolls(){
    $('repeatPoll').onclick=()=>editor(poll)
   }
  }
- off.push(F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
-  if(snap.metadata.hasPendingWrites)return
-  if(poll?.id===snap.data()?.id&&poll?.phase===snap.data()?.phase&&pane.dataset.loaded)return
+ function showPoll(next){
+  if(poll?.id===next?.id&&poll?.phase===next?.phase&&pane.dataset.loaded)return
   pane.dataset.loaded='yes'
   stopVotes?.()
   const wasShared=poll?.phase==='shared'
-  poll=snap.data()
+  poll=next
   const shared=poll?.phase==='shared'
   board.hidden=!shared
   board.innerHTML=shared?pollResults(poll,poll.results):''
   if(screenMode)return
   $('pollTab').dataset.live=poll?.phase==='open'?'yes':''
+  if(!admin&&poll?.phase==='open'){
+    roomTab(true)
+    if(innerWidth<=740)$('layout').className='right'
+    else $('work').classList.remove('panel-off')
+  }
   if(shared){
    $('layout').className='';roomTab(true)
    board.scrollTop=0
@@ -135,19 +166,52 @@ function startPolls(){
   const round=poll
   render()
   if(admin){
-   const collect=s=>{
+   const summarize=values=>{
     if(round!==poll)return
-    const values=s.docs.map(d=>d.data().value)
     summary={total:values.length,texts:poll.kind==='text'?values:[],counts:poll.options.map(o=>values.filter(v=>v.includes(o)).length)}
     ready=true;render()
    }
+   if(localReview){
+    const refresh=()=>summarize(parent.previewVote?[parent.previewVote]:[])
+    parent.addEventListener('preview-vote',refresh)
+    stopVotes=()=>parent.removeEventListener('preview-vote',refresh)
+    refresh();return
+   }
+   const collect=s=>summarize(s.docs.map(d=>d.data().value))
    if(poll.phase==='closed')F.getDocsFromServer(votes()).then(collect).catch(failed)
    else stopVotes=F.onSnapshot(votes(),collect,failed)
   }else if(poll.phase==='open'){
+   if(localReview){ready=true;submitted=parent.previewVote;render();return}
    stopVotes=F.onSnapshot(F.doc(votes(),uid),{includeMetadataChanges:true},s=>{
     if(s.metadata.hasPendingWrites||round!==poll||(ready&&s.data()?.value===undefined))return
     ready=true;submitted=s.data()?.value;render()
    },failed)
   }
+ }
+ if(course.design){
+  if(admin)window.broadcastExercise=cursor=>{
+   if(localReview){parent.exerciseCursor=cursor;parent.dispatchEvent(new parent.Event('preview-step'));return}
+   F.setDoc(ref,{cursor},{merge:true}).catch(failed)
+  }
+  if(localReview&&!admin){
+   const follow=()=>followExercise(parent.exerciseCursor)
+   parent.addEventListener('preview-step',follow)
+   follow()
+   off.push(()=>parent.removeEventListener('preview-step',follow))
+  }
+ }
+ if(localReview){
+  parent.addEventListener('preview-poll',()=>showPoll(parent.previewPoll))
+  showPoll(parent.previewPoll)
+ }else off.push(F.onSnapshot(ref,{includeMetadataChanges:true},snap=>{
+  if(snap.metadata.hasPendingWrites)return
+  const {cursor,material,version,...payload}=snap.data()||{}
+  if(course.design&&version&&version!==materialVersion){
+   materialVersion=version
+   applyMaterial(material||{})
+   if($('layout')){menu();teach()}
+  }
+  if(course.design&&cursor&&(cursor.rev!==sharedPart?.rev||cursor.scene!==sharedPart?.scene||cursor.index!==sharedPart?.index))followExercise(cursor)
+  showPoll(payload.id?payload:undefined)
  },failed))
 }

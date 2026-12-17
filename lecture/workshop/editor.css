@@ -1,0 +1,17 @@
+.modeCards{display:grid;gap:12px;margin:24px 0}
+.modeCards button{display:grid;gap:6px;text-align:left;height:auto;padding:18px;border:1px solid var(--ds-line-strong);background:var(--ds-field);border-radius:14px;white-space:normal}
+.modeCards button:hover{border-color:var(--ds-ink-2)}
+.modeCards b{font-size:18px}.modeCards small{font-weight:400;font-size:13px}
+#editDesk{display:grid;height:100dvh;grid-template: auto minmax(0,1fr) / clamp(330px,29vw,460px) minmax(0,1fr)}
+.editBar{grid-column:1/-1;display:flex;align-items:center;gap:14px;padding:12px 18px;flex-wrap:wrap;border-bottom:1px solid var(--ds-line)}
+#saved{margin-left:auto}
+#fields{overflow:auto;padding:20px;background:var(--ds-raise)}
+#fields label{display:block;font-size:14px;margin-bottom:16px;font-weight:600}
+#fields :is(select,textarea){display:block;width:100%;margin:6px 0 0;font-weight:400;font-family:inherit;font-size:15px;line-height:1.55;resize:vertical;min-height:42px;padding:9px 12px;background:var(--ds-field);color:inherit;border:1px solid var(--ds-line-strong);border-radius:9px}
+#fields p{font-size:13px;color:var(--ds-ink-2);margin-top:16px;line-height:1.65}
+#editFrame{width:100%;height:100%;border:0}
+#talk .talkBody>:is(h1,p),#req{white-space:pre-line;overflow-wrap:anywhere}
+@media(max-width:760px){#editDesk{grid-template:auto minmax(240px,1fr) 50dvh / 100%;overflow:auto}.editBar{gap:6px;padding:8px}#saved{order:4;width:100%}}
+#app .gateBox .modeCards>button{display:flex;flex-direction:column;justify-content:center;align-items:flex-start;gap:6px;width:100%;height:auto!important;min-height:84px;padding:15px 18px;line-height:1.45;white-space:normal}
+#app .gateBox:has(.modeCards) .keyIcon{display:none}
+#app .gateBox .modeCards>button:hover{background:var(--ds-selected)}

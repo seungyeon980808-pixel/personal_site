@@ -55,3 +55,6 @@
 #app:has(#board:not([hidden])) #mode{display:none}
 #app:has(#board:not([hidden])) #stepLabel{font-size:0}
 #app:has(#board:not([hidden])) #stepLabel:after{content:'설문 결과 공유 중';font-size:12px}
+#reviewDesk .viewSlot[hidden]{display:none!important}
+#viewSwitch{bottom:106px;width:174px}
+@media(max-width:740px){#viewSwitch{bottom:138px}}

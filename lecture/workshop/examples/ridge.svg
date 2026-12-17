@@ -1,0 +1,21 @@
+<!-- Lucian UX/UI Prompt #464 · MIT License (c) 2026 Seokwoooo · https://lucianlabs.dev/uxui-prompt/#464 -->
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 236 142" aria-hidden="true">
+      <defs>
+        <linearGradient id="u464-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#7DB6F2"/><stop offset=".62" stop-color="#C9D6F0"/><stop offset="1" stop-color="#FFD3A8"/></linearGradient>
+        <radialGradient id="u464-sun" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#FFF6DD"/><stop offset=".35" stop-color="#FFE7B0" stop-opacity=".9"/><stop offset="1" stop-color="#FFD39A" stop-opacity="0"/></radialGradient>
+        <linearGradient id="u464-lk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#E9B993"/><stop offset=".25" stop-color="#8FA6D8"/><stop offset="1" stop-color="#4F68A8"/></linearGradient>
+      </defs>
+      <g class="u464-sc">
+        <rect width="236" height="98" fill="url(#u464-sky)"/>
+        <circle cx="152" cy="74" r="34" fill="url(#u464-sun)"/>
+        <circle cx="152" cy="74" r="10" fill="#FFF8E6"/>
+        <g fill="#FFFFFF" opacity=".75"><ellipse cx="52" cy="30" rx="22" ry="5"/><ellipse cx="66" cy="26" rx="14" ry="5"/><ellipse cx="190" cy="40" rx="18" ry="4"/></g>
+        <path d="M0 80 32 60l20 12 26-24 30 26 18-10 28 18 22-14 30 18 30-16v28H0z" fill="#A9B1DA"/>
+        <path d="M0 90 22 78l24 9 30-17 26 16 22-8 30 12 28-12 26 10 28-6v16H0z" fill="#7783BD"/>
+        <rect y="97" width="236" height="45" fill="url(#u464-lk)"/>
+        <g stroke="#FFF1D6" stroke-linecap="round" opacity=".85"><path d="M140 103h24" stroke-width="2"/><path d="M144 109h16" stroke-width="1.6"/><path d="M147 115h10" stroke-width="1.4"/><path d="M149 121h6" stroke-width="1.2"/></g>
+        <path d="M0 112c22-6 40-8 62-4 14 3 24 10 34 30H0z" fill="#33426E"/>
+        <g fill="#26335A"><path d="M14 112 21 88l7 24z"/><path d="M26 110 35 80l9 30z"/><path d="M42 111 48 92l6 19z"/></g>
+        <path d="M236 120c-20-4-38-3-54 4-8 4-14 10-18 18h72z" fill="#3A4A78"/>
+      </g>
+    </svg>

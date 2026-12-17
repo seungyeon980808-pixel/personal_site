@@ -79,8 +79,8 @@ const deck=[
  },
  {
   "note": "「이렇게 해 줘」 대신 정확한 UI 부품 이름을 부르면 AI가 한 번에 알아듣습니다.",
-  "body": "\n        <div class=\"emb-head\">\n          <div><div class=\"emb-k\">부록 · AI에게 바로 쓰는 단어</div><h2>알아두면 말이 짧아지는 UI 용어 16선</h2><p>배지·드롭다운·스켈레톤·모달·블러·호버링·토스트까지. 각 카드를 눌러 실제 효과를 바로 확인해 보세요.</p></div>\n          <a class=\"emb-link\" href=\"/lecture/room/activities/glossary.html\" target=\"_blank\" rel=\"noopener\">새 탭으로 열기 ↗</a>\n        </div>\n        <div class=\"emb-frame-wrap\"><iframe data-src=\"/lecture/room/activities/glossary.html\" title=\"UI 디자인 용어 16선 (효과 체험)\"></iframe></div>",
-  "title": "UI 용어 16선",
+  "body": "\n        <div class=\"emb-head\">\n          <div><div class=\"emb-k\">부록 · AI에게 바로 쓰는 단어</div><h2>알아두면 말이 짧아지는 UI 용어 32선</h2><p>배지·드롭다운·스켈레톤·모달·블러·호버링·토스트까지. 각 카드를 눌러 실제 효과를 바로 확인해 보세요.</p></div>\n          <a class=\"emb-link\" href=\"/lecture/room/activities/glossary.html\" target=\"_blank\" rel=\"noopener\">새 탭으로 열기 ↗</a>\n        </div>\n        <div class=\"emb-frame-wrap\"><iframe data-src=\"/lecture/room/activities/glossary.html\" title=\"UI 디자인 용어 32선 (효과 체험)\"></iframe></div>",
+  "title": "UI 용어 32선",
   "question": "실습에 쓸 용어 하나를 적어 보세요."
  },
  {

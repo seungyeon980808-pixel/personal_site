@@ -1,18 +1,18 @@
 // Separate Auth sessions keep the teacher and the learner independent on one computer.
 const sdk='https://www.gstatic.com/firebasejs/12.14.0/'
-const meta={title:'예쁜 것보다 불편하지 않은 것',org:'서울특별시교육청',design:true,topics:deck.map(x=>x.title)}
+const meta=catalog.design
 const publicLink=new URL('./',location.href).href
-let refreshList=()=>{},auth,db,A,F,roomRef,peopleRef,myRef,activeRoom,off=[],heartbeat,expiry,onlineTick
+let refreshList=()=>{},auth,db,A,F,roomRef,peopleRef,myRef,activeRoom,off=[],heartbeat,onlineTick
 const issue=e=>console.warn('연수실',e.code||e.message)
 function card(body){
  if($('box').open)$('box').close()
  document.body.className=''
  $('app').className=''
- $('app').innerHTML='<div class=gate><section class=gateBox><div class=keyIcon>'+emblem+modeSelect()+'</div>'+body+'<p role=status id=status></p></section></div>'
+ $('app').innerHTML='<div class=gate><section class=gateBox>'+body+'<p role=status id=status></p></section></div>'
 }
 function authGate(msg=''){
  card(`<h1>강사 로그인</h1><p>등록된 강사 계정으로 로그인해 주세요.</p>
- <button class="green full space" id=google>Google로 로그인</button><a class="full space" href="./">수강생 입장</a>`)
+ <button class="green full space" id=google>Google로 로그인</button>`)
  $('status').textContent=msg
  $('google').onclick=async()=>{
   $('google').disabled=true
@@ -24,8 +24,16 @@ function authGate(msg=''){
   }catch(e){issue(e);authGate(e.code==='auth/popup-closed-by-user'?'로그인을 취소했습니다.':'로그인할 수 없습니다. 팝업 허용과 네트워크를 확인해 주세요.')}
  }
 }
+function waitingRoom(title){
+ card('<h1>'+esc(title)+'</h1><progress aria-label="연결 중"></progress>')
+ const here=$('status')
+ setTimeout(()=>{
+  if(here.isConnected)here.innerHTML='연결이 지연되고 있습니다. <button onclick="location.reload()">다시 연결</button>'
+ },8500)
+}
 async function teacherStart(){
  if(!auth.currentUser)return authGate()
+ waitingRoom('강사 계정 확인 중')
  try{await F.getDocFromServer(F.doc(db,'trainingRooms','access'))}
  catch(e){
   issue(e)
@@ -40,26 +48,30 @@ async function teacherStart(){
    return connect()
   }
  }
- card('<h1>담당 연수 확인 중</h1>')
- const assignment=(await F.getDocFromServer(F.doc(db,'trainingCourses','design'))).data()
+ if(!new URLSearchParams(location.search).has('course'))return chooseMode()
+ return manageCourseRoom()
+}
+async function manageCourseRoom(key=new URLSearchParams(location.search).get('course')||'design'){
+ if(!Object.hasOwn(catalog,key))return chooseMode()
+ waitingRoom(catalog[key].title)
+ const selected=catalog[key]
+ const get=async(collection,id)=>(await F.getDocFromServer(F.doc(db,collection,id))).data()
+ const assigned=get('trainingCourses',key)
+ const [assignment,room]=await Promise.all([assigned,key==='design'?get('trainingRooms',designNumber):assigned.then(x=>x?.code?get('trainingRooms',x.code):null)])
  if(!/^\d{4}$/.test(assignment?.code||'')){
-  card('<h1>연결된 연수가 없습니다</h1><button class="full space" onclick="logout()">로그아웃</button>')
+  card('<h1>연결된 연수가 없습니다</h1><button onclick="chooseMode()">모드 선택</button>')
   return
  }
- const number=assignment.code
- const rooms=await currentRooms()
- const active=rooms.find(r=>r.code===number)
- const others=rooms.filter(r=>r.code!==number)
- card(`<div class="assigned">
+ const number=key==='design'?designNumber:assignment.code
+ const active=isLive(room)&&(room.course||'design')===key?room:null
+ card(`<div class="assigned"><button class="gh" onclick="courseList(false)">← 내 연수</button>
  <div class="courseOwner">내 연수 · 박승연 강사</div>
  <div class="courseNumber"><span>연수 번호</span><strong>${number}</strong></div>
- <h1>${esc(meta.title)}</h1>
- <p class="courseMeta">${esc(meta.org)} · 3차시</p>
- <div class="courseState">${active?'진행 중 · 등록 '+active.count+'명<br>'+ (active.n+1)+'장 · '+esc(meta.topics[active.n]):'시작 전 · 새 회차는 빈 명단으로 시작합니다.'}</div>
+ <h1>${esc(selected.title)}</h1>
+ <p class="courseMeta">${esc(selected.org)} · ${selected.sessions}차시</p>
+ <div class="courseState">${active?'진행 중 · '+ (selected.design?displayNumber(active.n):active.n+1)+'장 · '+esc(selected.topics[active.n]):'시작 전 · 새 회차는 빈 명단으로 시작합니다.'}</div>
  <button id="openCourse" class="green full">${active?'강의 이어가기':'연수 시작'}</button>
  <button id="shareCourse" class="full space">수강생 초대 링크 복사</button>
- <small class="courseExpiry">${active?'서울 시간 '+new Date(active.started+14400000).toLocaleTimeString('ko-KR',{timeZone:'Asia/Seoul',hour:'numeric',minute:'2-digit'})+'까지 참여 가능':'시작 후 4시간 동안 참여할 수 있습니다.'}</small>
- ${others.length?'<details class="newRoom"><summary>다른 진행 중인 방 ('+others.length+')</summary><div class="roomPicker">'+others.map(roomLink).join('')+'</div></details>':''}
  <button class="btn gh full space" onclick="logout()">로그아웃</button></div>`)
  $('shareCourse').onclick=()=>copyCode(publicLink+'?join='+number)
  $('openCourse').onclick=async e=>{
@@ -67,11 +79,14 @@ async function teacherStart(){
   button.disabled=true
   try{
    const ref=F.doc(db,'trainingRooms',number)
+   const run=crypto.randomUUID()
+   const edits=key==='design'?readDraft():{}
    await F.runTransaction(db,async tx=>{
     const existing=(await tx.get(ref)).data()
-    if(isLive(existing))return
+    if(isLive(existing)){if((existing.course||'design')!==key)throw Error('conflict');return}
     if(active)throw Error('expired')
-    tx.set(ref,{open:true,n:0,free:false,rev:1,started:F.serverTimestamp(),run:crypto.randomUUID()})
+    tx.set(ref,{...(key==='design'?{}:{course:key}),open:true,n:0,free:false,rev:1,started:F.serverTimestamp(),run})
+    if(Object.keys(edits).length)tx.set(F.doc(ref,'runs',run,'interaction','live'),{material:publicEdits(edits),version:crypto.randomUUID()})
    })
    location.replace('?teacher&room='+number)
   }catch(err){
@@ -81,18 +96,18 @@ async function teacherStart(){
  }
 }
 async function currentRooms(exclude=''){
- const recent=F.query(F.collection(db,'trainingRooms'),F.where('started','>',F.Timestamp.fromMillis(Date.now()-14400000)))
+ const recent=F.query(F.collection(db,'trainingRooms'),F.where('open','==',true))
  const rooms=(await F.getDocsFromServer(recent)).docs.filter(d=>d.id!==exclude&&isLive(d.data())&&/^\d{4}$/.test(d.id))
  const result=await Promise.all(rooms.map(async d=>{
   const value=d.data()
   const members=F.collection(d.ref,'runs',value.run,'participants')
   const count=(await F.getCountFromServer(members)).data().count
-  return {code:d.id,count,n:value.n,started:value.started.toMillis()}
+  return {course:value.course||'design',code:d.id,count,n:value.n,started:value.started.toMillis()}
  }))
  return result.sort((a,b)=>b.count-a.count||b.started-a.started)
 }
 function roomLink(r){
- return `<a class="roomChoice" target="_top" href="?teacher&room=${r.code}"><span><b>${r.code}</b> · 등록 ${r.count}명<small>${r.n+1}장 · ${esc(meta.topics[r.n])}</small></span><span>입장 →</span></a>`
+ return `<a class="roomChoice" target="_top" href="?teacher&room=${r.code}"><span><b>${r.code}</b> · 등록 ${r.count}명<small>${catalog[r.course]?.design?displayNumber(r.n):r.n+1}장 · ${esc(catalog[r.course]?.topics[r.n]||'')}</small></span><span>입장 →</span></a>`
 }
 async function otherRooms(target){
  try{
@@ -104,7 +119,7 @@ async function otherRooms(target){
   target.innerHTML=matches.length?'<p>다른 방에 등록된 수강생이 있습니다.</p>'+matches.map(roomLink).join(''):''
  }catch(e){issue(e)}
 }
-function isLive(data){return data?.open&&data.started?.toMillis()+14400000>Date.now()}
+function isLive(data){return data?.open===true}
 async function loadRoom(val){
  roomRef=F.doc(db,'trainingRooms',val)
  const value=(await F.getDocFromServer(roomRef)).data()
@@ -112,7 +127,10 @@ async function loadRoom(val){
  activeRoom=value
  peopleRef=F.collection(roomRef,'runs',value.run,'participants')
  myRef=F.doc(peopleRef,auth.currentUser.uid)
- setCourse(meta)
+ const key=value.course||'design'
+ if(!Object.hasOwn(catalog,key))return false
+ setCourse(catalog[key])
+ if(admin&&key==="design")applyNotes(readDraft())
  return true
 }
 async function guestSession(){
@@ -135,7 +153,7 @@ async function register(withLogo){
 }
 function stopLive(){
  for(const fn of off)fn()
- off=[];clearTimeout(expiry);clearInterval(heartbeat);clearInterval(onlineTick)
+ off=[];clearInterval(heartbeat);clearInterval(onlineTick)
 }
 function ended(){
  stopLive()
@@ -159,7 +177,6 @@ function connect(){
   }else if(!admin&&!screenMode)student()
  }
  const failure=e=>{issue(e);ended()}
- expiry=setTimeout(ended,Math.max(0,activeRoom.started.toMillis()+14400000-Date.now()))
  off.push(F.onSnapshot(roomRef,snap=>{
   const next=snap.data()
   if(!next?.open||next.run!==activeRoom.run)return ended()
@@ -186,7 +203,12 @@ function connect(){
  }
 }
 async function sync(data={}){
- if(trial)return updateTrial(data)
+ if(trial){updateTrial(data);return true}
+ if(localReview){
+  if(data.resolve)parent.simulatedPerson.help=''
+  if('n' in data){st={...st,...data,rev:st.rev+1};n=st.n;scene()}
+  publishTrial();refreshList();return true
+ }
  if(!st)return
  try{
   if(admin){
@@ -196,6 +218,7 @@ async function sync(data={}){
   }else{
    const patch={seen:F.serverTimestamp(),step:n}
    if('answer'in data)patch['replies.'+n]=data.answer
+   if('setup'in data)patch.setup=data.setup
    if('done'in data)patch.done=data.done
    if('help'in data)patch.help=data.help
    await F.updateDoc(myRef,patch)
@@ -232,7 +255,7 @@ async function startLive(){
   code=sessionStorage.trainingRoom;uid=auth.currentUser.uid;logo=sessionStorage.trainingLogo||''
   try{if(await loadRoom(code)&&(await F.getDocFromServer(myRef)).exists())return connect()}catch(e){issue(e)}
  }
- entry()
+ if(!$('code'))entry()
  if(invite&&/^\d{4}$/.test(invite)){
   $('code').value=invite
   await enterRoom()

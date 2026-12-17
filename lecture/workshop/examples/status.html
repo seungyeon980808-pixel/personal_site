@@ -1,0 +1,21 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>기간별 상태</title>
+<!-- Adapted from ObsidianUI status-bars. See ObsidianUI-LICENSE.txt -->
+<style>
+:root{color-scheme:dark;color:white}:root[data-theme=light]{color-scheme:light;color:#111}
+body{margin:auto;max-width:460px;height:100dvh;display:grid;align-content:center;padding:0 6%;font:15px/1.7 sans-serif}
+div{display:flex;margin:24px 0;gap:3px}button{flex:1;border:0;background:#38c698;min-width:0;cursor:pointer;transform-origin:bottom;border-radius:3px;padding:0;height:62px;transition:opacity .15s,transform .15s}
+button.warn{background:#ff925e}div:has(:is(:hover,:focus-visible)) button{opacity:.4}div button:is(:hover,:focus-visible,[aria-pressed=true]){opacity:1;transform:scaleY(1.08)}
+@media(prefers-reduced-motion:reduce){button{transition:none}}
+</style><b>서비스 가동 기록</b><div></div><output>날짜를 선택하세요</output>
+<script>
+document.documentElement.dataset.theme=location.hash.slice(1)
+for(let d=1;d<=30;d++){
+ const btn=document.createElement('button'),warn=[4,18,21].includes(d)
+ btn.className=warn?'warn':''
+ const label='6월 '+d+'일 · '+(warn?'응답 지연 '+d+'분':'정상 운영')
+ btn.setAttribute('aria-label',label)
+ btn.onpointerenter=btn.onfocus=btn.onclick=()=>{document.querySelector('output').textContent=label;document.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b===btn))}
+ btn.onkeydown=e=>{if(e.key==='ArrowRight'||e.key==='ArrowLeft'){e.preventDefault();(e.key==='ArrowRight'?btn.nextElementSibling:btn.previousElementSibling)?.focus()}}
+ document.querySelector('div').append(btn)
+}
+</script></html>

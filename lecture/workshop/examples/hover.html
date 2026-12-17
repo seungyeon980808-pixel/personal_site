@@ -1,0 +1,31 @@
+<!doctype html><html lang="ko"><meta charset="utf-8"><title>호버와 클릭</title>
+<!-- Adapted from ObsidianUI interactive-hover-button and click-spark. See ObsidianUI-LICENSE.txt -->
+<style>
+:root{color-scheme:dark;--ink:white;--back:#131416}html[data-theme=light]{color-scheme:light;--ink:#16171b;--back:white}
+body{height:100dvh;margin:0;display:grid;place-content:center}
+button{position:relative;isolation:isolate;display:flex;align-items:center;gap:12px;padding:15px 24px;color:var(--ink);background:none;border-radius:40px;cursor:pointer;overflow:hidden;border:1px solid #8887;font:bold 16px sans-serif}
+button::before{content:'';width:8px;height:8px;border-radius:50%;background:var(--ink);transition:transform .3s;z-index:-1}
+button span{transition:transform .3s,opacity .3s}
+button span+span{position:absolute;inset:0;display:grid;place-items:center;transform:translateX(48px);opacity:0;color:var(--back)}
+button:is(:hover,:focus-visible,[aria-pressed=true])::before{transform:scale(100.8)}
+button:is(:hover,:focus-visible,[aria-pressed=true]) span:first-child{opacity:0;transform:translateX(48px)}
+button:is(:hover,:focus-visible,[aria-pressed=true]) span+span{opacity:1;transform:none}
+i{position:fixed;height:2px;width:13px;background:#31c49d;pointer-events:none;transform-origin:left}
+@media(prefers-reduced-motion:reduce){button *,button::before{transition:none!important}}
+</style><button aria-pressed="false"><span>관심 목록에 담기</span><span>담기 →</span></button>
+<script>
+document.documentElement.dataset.theme=location.hash.slice(1)
+const btn=document.querySelector('button')
+btn.onclick=e=>{
+ const saved=btn.getAttribute('aria-pressed')!=='true'
+ btn.setAttribute('aria-pressed',saved);btn.lastChild.textContent=saved?'✓ 담았습니다':'담기 →'
+ if(matchMedia('(prefers-reduced-motion:reduce)').matches)return
+ for(let i=0;i<8;i++){
+ const line=document.createElement('i')
+ line.style.left=(e.detail?e.clientX:innerWidth/2)+'px';line.style.top=(e.detail?e.clientY:innerHeight/2)+'px'
+ document.body.append(line)
+ const base='rotate('+i*45+'deg)'
+ line.animate([{transform:base},{transform:base+' translateX(38px) scaleX(0)'}],{duration:400,easing:'ease-out'}).onfinish=()=>line.remove()
+ }
+}
+</script></html>

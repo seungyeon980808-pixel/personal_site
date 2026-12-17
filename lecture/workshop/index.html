@@ -1,0 +1,138 @@
+<!doctype html><html lang="ko" data-theme="dark" data-palette="classic"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>디자인 실습실 · 서울특별시교육청 교사 박승연</title><style>
+:root[data-theme="dark"]:not([data-palette="classic"]){
+  --ds-app:#1e1e1e;--ds-panel:#252525;--ds-bar:#2c2c2c;--ds-raise:#333333;--ds-field:#1f1f1f;
+  --ds-line:#333333;--ds-line-strong:#3d3d3d;--ds-ink:#f0f0f0;--ds-ink-2:#d4d4d4;--ds-ink-3:#a0a0a0;
+  --ds-hover:rgba(255,255,255,.06);--ds-selected:rgba(255,255,255,.09);--ds-selected-ink:#fff;--ds-selected-strong:rgba(255,255,255,.16);
+  --ds-selected-icon:#ffffff;--ds-accent:#dcdcdc;--ds-accent-ink:#151515;--ds-bench:#35373b;--ds-wm:rgba(255,255,255,.05);
+  --ds-shadow-float:0 0 0 1px rgba(0,0,0,.55),0 12px 32px rgba(0,0,0,.45);--ds-shadow-board:0 0 0 1px rgba(0,0,0,.28),0 2px 8px rgba(0,0,0,.32);
+  --ds-success:#4f9a6c;--ds-danger:#d06a5f;--ds-soft-bg:rgba(255,255,255,.08);--ds-soft-line:rgba(255,255,255,.5);--ds-check:#dcdcdc;
+  --wm-url:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='412' height='233'%3E%3Cg fill='%23ffffff' fill-opacity='0.05' font-family='Georgia,serif' font-size='17.25' font-style='italic' font-weight='600' transform='rotate(-18 206 116)'%3E%3Ctext x='40' y='100'%3EsciEnce Educational%3C/text%3E%3Ctext x='60' y='124'%3EEvaluation Exam Editor%3C/text%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:dark;
+}
+
+:root[data-theme="dark"][data-palette="classic"]{
+  --ds-app:#0d1117;--ds-panel:#0d1117;--ds-bar:#0d1117;--ds-raise:#161b22;--ds-field:#010409;
+  --ds-line:#21262d;--ds-line-strong:#30363d;--ds-ink:#e6edf3;--ds-ink-2:#b1bac4;--ds-ink-3:#7d8590;
+  --ds-hover:rgba(177,186,196,.08);--ds-selected:rgba(77,108,150,.26);--ds-selected-ink:#e6edf3;--ds-selected-strong:rgba(77,108,150,.34);
+  --ds-selected-icon:#9db3d3;--ds-accent:#6f8cb5;--ds-accent-ink:#0d1117;--ds-bench:#0a0e14;--ds-wm:rgba(255,255,255,.045);
+  --ds-shadow-float:0 0 0 1px #30363d,0 12px 32px rgba(0,0,0,.55);--ds-shadow-board:0 0 0 1px #30363d,0 2px 8px rgba(0,0,0,.5);
+  --ds-success:#4f9a6c;--ds-danger:#d06a5f;--ds-soft-bg:rgba(77,108,150,.20);--ds-soft-line:#6f8cb5;--ds-check:#6f8cb5;
+  --wm-url:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='412' height='233'%3E%3Cg fill='%23e6edf3' fill-opacity='0.06' font-family='Georgia,serif' font-size='17.25' font-style='italic' font-weight='600' transform='rotate(-18 206 116)'%3E%3Ctext x='40' y='100'%3EsciEnce Educational%3C/text%3E%3Ctext x='60' y='124'%3EEvaluation Exam Editor%3C/text%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:dark;
+}
+
+:root[data-theme="light"]{
+  --ds-app:#f4f4f5;--ds-panel:#f0f0f2;--ds-bar:#f8f8f9;--ds-raise:#ffffff;--ds-field:#ffffff;
+  --ds-line:#e2e3e6;--ds-line-strong:#d5d8dd;--ds-ink:#1b1e23;--ds-ink-2:#2f343a;--ds-ink-3:#666b73;
+  --ds-hover:rgba(0,0,0,.04);--ds-selected:rgba(0,0,0,.07);--ds-selected-ink:#111316;--ds-selected-strong:rgba(0,0,0,.11);
+  --ds-selected-icon:#111316;--ds-accent:#2b2f35;--ds-accent-ink:#fff;--ds-bench:#dcdee2;--ds-wm:rgba(0,0,0,.05);
+  --ds-shadow-float:0 0 0 1px rgba(0,0,0,.12),0 12px 32px rgba(0,0,0,.14);--ds-shadow-board:0 0 0 1px rgba(0,0,0,.14),0 2px 8px rgba(0,0,0,.12);
+  --ds-success:#2f7d55;--ds-danger:#c2463c;--ds-soft-bg:rgba(43,47,53,.07);--ds-soft-line:rgba(43,47,53,.5);--ds-check:#2b2f35;
+  --wm-url:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='412' height='233'%3E%3Cg fill='%23000000' fill-opacity='0.05' font-family='Georgia,serif' font-size='17.25' font-style='italic' font-weight='600' transform='rotate(-18 206 116)'%3E%3Ctext x='40' y='100'%3EsciEnce Educational%3C/text%3E%3Ctext x='60' y='124'%3EEvaluation Exam Editor%3C/text%3E%3C/g%3E%3C/svg%3E");
+  color-scheme:light;
+}
+*{box-sizing:border-box;scrollbar-width:thin;scrollbar-color:var(--ds-line-strong) transparent}
+:root{--ink:var(--ds-ink);--sub:var(--ds-ink-2);--edge:var(--ds-line-strong);--soft:var(--ds-selected);--paper:var(--ds-raise);--blue:var(--ds-selected-icon);--bg:var(--ds-app)}
+body{margin:0;color:var(--ink);background:var(--bg);font:14px/1.55 -apple-system,BlinkMacSystemFont,'Apple SD Gothic Neo','Malgun Gothic',sans-serif;display:grid;grid-template-columns:clamp(218px,17vw,262px) minmax(0,1fr) clamp(262px,21vw,346px);height:100dvh;word-break:keep-all;overflow-wrap:anywhere}
+main,aside{display:flex;flex-direction:column;min-height:0;min-width:0}aside{background:var(--ds-field)}#left{border-right:1px solid var(--edge)}#right{border-left:1px solid var(--edge)}
+header,.row,.meta,#actions{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+header,.meta{justify-content:space-between}header{padding:0 15px;height:54px;flex:none;background:var(--paper);border-bottom:1px solid var(--edge);flex-wrap:nowrap}
+header b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}header button{font-size:15px}small,#pos{font-size:12px;color:var(--sub)}.sp{flex:1}
+button,input,textarea,select,a{color:inherit;font:inherit;accent-color:var(--ds-accent)}
+button,a{border:0;background:transparent;cursor:pointer;padding:8px 12px;border-radius:8px;font-weight:550;text-decoration:none}
+button:hover,a:hover,summary:hover{background:var(--ds-hover)}button:disabled{opacity:.38;cursor:default}
+:focus-visible{outline:2px solid var(--blue);outline-offset:2px}
+.primary,.choice,.active,button[aria-pressed=true]{background:var(--soft);color:var(--ds-selected-ink);font-weight:650}
+.primary{padding:11px 19px;background:var(--ds-selected-strong)}.primary:hover,.active:hover,button[aria-pressed=true]:hover{background:color-mix(in srgb,var(--ds-accent) 34%,transparent)}
+input:not([type=range]),textarea,select{background:var(--bg);border:1px solid var(--edge);border-radius:8px;padding:10px;width:100%;margin-top:7px}textarea{resize:vertical}select{font-size:12px;width:auto;margin:0;padding:5px}
+nav,#records,#lesson,#work{overflow:auto;min-height:0;flex:1}nav{padding:14px 10px}nav button,#items button{display:flex;text-align:left;align-items:center;width:100%;gap:10px}
+nav button{padding:10px 13px}nav button small{width:18px;text-align:center}nav details{margin:6px 0}nav details button{padding-left:23px;font-size:13px}
+summary{cursor:pointer;font-weight:600;padding:10px 5px}summary small{float:right}nav>small{display:block;padding:8px 12px;color:var(--blue);font-weight:600}
+hr{border:0;border-top:1px solid var(--edge);margin:18px 4px}
+#records,#export{padding:18px}#issues{margin:14px 0 22px}#issues summary{font-size:13px;color:var(--sub)}
+#items{border-top:1px solid var(--edge);padding-top:18px}#items .row+div{margin-top:12px}#items button{padding:9px 6px;min-width:0;font-size:13px}#items .row button:first-child{flex:1}#items .row button:last-child{width:auto;color:var(--sub)}#export{border-top:1px solid var(--edge);display:grid;gap:5px}
+#stage{flex:1;display:grid;place-items:center;padding:clamp(14px,2vw,36px);min-height:0;grid-template:100% / 100%;background:var(--ds-bench)}
+article,dialog{background:var(--paper);color:var(--ink);border:1px solid var(--edge);border-radius:16px;box-shadow:0 16px 46px #0002,0 3px 10px #0001,inset 0 1px #ffffff09}
+article{display:flex;flex-direction:column;width:min(100%,1150px);height:min(100%,850px);padding:clamp(18px,2.3vw,40px);min-height:0}
+.meta{color:var(--blue);font-size:13px}.meta img{height:auto}.meta{padding-bottom:14px}
+#lesson{display:flex;flex-direction:column;gap:14px;padding:4px 3px}
+h1,h2,h3,p{margin:0}h1,h2{letter-spacing:-.045em;line-height:1.28}h1{font-size:clamp(24px,2.1vw,39px)}h2{font-size:23px}p{color:var(--sub);line-height:1.7}h1+p,h2+p{margin-top:9px}
+.lead{margin:auto 3%;max-width:690px}.lead h1{font-size:clamp(30px,3.15vw,56px)}.lead p{margin:20px 0 28px;font-size:17px}
+#actions{border-top:1px solid var(--edge);padding-top:13px;margin-top:15px}#actions button{font-size:13px}
+dialog{padding:0;max-width:96vw;max-height:96dvh;width:min(1160px,94vw);height:90dvh;overflow:hidden}
+dialog[open]{display:flex;flex-direction:column}dialog::backdrop{background:#04081299;backdrop-filter:blur(14px)}
+#doc{width:min(740px,94vw)}#doc textarea{flex:1;min-height:0;border:0;border-radius:0;padding:24px;line-height:1.8;resize:none;margin:0}#doc .row{padding:12px}
+#notice{position:fixed;bottom:25px;left:50%;transform:translateX(-50%);background:var(--ink);color:var(--bg);border-radius:10px;box-shadow:0 5px 18px #0003;padding:10px 18px;pointer-events:none}#notice:empty{display:none}
+.center{margin:auto;text-align:center;width:min(680px,100%)}.center .row{justify-content:center;margin-top:24px}
+.sheet{background:#f8f9fc;color:#1f293b;border-radius:12px;padding:clamp(16px,3vw,48px);width:min(820px,100%);margin:auto;line-height:1.7}
+.sheet h2{margin:24px 0 12px}.sheet strong{color:#254a80}.sheet.prominent strong{font-size:1.35em;display:block;padding:14px 0}
+.sheet .row{border-bottom:1px solid #ccd4de;padding-bottom:14px;color:#53647a}.timeline{height:3px;width:100%;background:var(--blue);transform-origin:left}
+iframe,.demo{border:0;width:100%;border-radius:12px;min-height:254px;flex:1;background:var(--ds-bench)}
+.demo{position:relative;display:grid;place-items:center;overflow:hidden;padding:14px;isolation:isolate}
+.back{width:88%;color:var(--sub);line-height:2.35}.back div{border-top:1px solid var(--edge);padding:6px}.veil{position:absolute;inset:0;display:grid;place-items:center;background:#080e1a55}
+.pop{background:var(--paper);border:1px solid var(--edge);box-shadow:0 16px 44px #0004;border-radius:14px;text-align:center;padding:26px 15px;width:min(82%,345px)}
+.pop h2{font-size:20px}.pop p{font-size:13px}.pop button{margin-top:16px}
+.controls{display:grid;gap:8px}.slider{display:grid;grid-template-columns:94px 1fr 65px;align-items:center;gap:8px;font-size:13px}.slider output{text-align:right;font-variant-numeric:tabular-nums;color:var(--blue)}input[type=range]{width:100%;margin:0}
+.track{width:88%;display:grid;gap:26px}.track div{display:flex;align-items:center;gap:20px}.track span{width:94px}.track b{flex:1;height:2px;background:var(--edge)}.track i{display:block;height:14px;width:14px;border-radius:50%;background:var(--blue);margin-top:-6px}
+.compare{display:flex;gap:12px;flex:1;flex-wrap:wrap}.compare section{display:flex;flex-direction:column;gap:10px;flex:1 1 220px}.compare .pop{width:88%}.compare .plain{border-radius:1px;box-shadow:none}.compare .plain button{border:1px solid;border-radius:0}
+.mobile{display:none}.note{padding:12px 0;color:var(--sub)}.link{color:var(--blue);padding-left:0}
+@media(max-width:1100px){body{grid-template-columns:100%}aside{display:none;position:fixed;inset:0 auto 0 0;width:min(92vw,340px);z-index:4;box-shadow:0 0 0 100vw #0006}aside.show{display:flex}#right{left:auto;right:0}.mobile{display:block;font-size:13px}}
+@media(max-width:650px){main header b{display:none}header{padding:0 8px;gap:3px}article{padding:15px;border-radius:12px}#stage{padding:8px}.meta img{width:72px}#actions{margin-top:6px;gap:2px;padding-top:8px}button,.primary{padding:8px}#actions button{font-size:12px}.lead p{font-size:15px}.slider{grid-template-columns:76px 1fr 60px}#lesson{gap:10px}.sheet{font-size:13px}.sheet h2{font-size:19px}.compare .demo{min-height:220px}}
+.demo{min-height:224px}
+#notice{z-index:7}
+#inlineTask:not([hidden]),#work{display:flex;flex-direction:column;min-height:0;flex:1;gap:14px}
+#inlineTask{padding-top:10px}
+#inlineTask>button{align-self:flex-start;color:var(--sub)}
+#actions[hidden],#lesson[hidden]{display:none}
+@media(max-width:600px){#work .sheet{padding:13px;font-size:13px}}
+[hidden]{display:none!important}
+.account{border-top:1px solid var(--edge);padding:10px 14px}
+.tools{gap:6px;justify-content:space-between}
+.tools svg{width:18px;height:18px;stroke:currentColor;stroke-width:1.65;stroke-linejoin:round;stroke-linecap:round;fill:none}
+.tools>*{color:var(--sub);display:grid;place-items:center;padding:9px;flex:1}
+#who:not([hidden]),#profile:not([hidden]){display:flex;gap:10px;width:100%;align-items:center;margin-top:6px}
+#teacher{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}#who small{margin-left:auto;font-weight:400}
+#avatar{border-radius:50%;width:29px;line-height:29px;flex:none;background:var(--soft);color:var(--blue)}
+#items details{border-bottom:1px solid var(--edge);font-size:13px;padding:4px 0}
+#items details p{white-space:pre-line;overflow-wrap:anywhere}
+#items details .row button{flex:1;width:auto;justify-content:center;font-size:12px}
+#actions{border:none;margin-top:8px;padding-top:4px}#add:disabled{opacity:1;color:var(--blue);background:none}
+.curveGrid{display:grid;grid-template-columns:1fr 1fr;gap:10px;padding:12px;place-items:stretch}
+.curve{padding:10px 14px;text-align:left;display:flex;flex-direction:column;justify-content:center;min-width:0;border:1px solid transparent;gap:1px}
+.curve[aria-pressed=true]{border-color:var(--ds-accent)}
+.curve small{font-weight:400}
+.slot{overflow:hidden;padding-top:7px}
+.sample{display:flex;flex-direction:column;gap:2px;border-radius:9px;background:var(--paper);padding:10px 14px;box-shadow:inset 0 0 0 1px var(--edge)}
+.sample small{color:var(--blue)}.sample strong{font-size:16px}
+.excerpt{background:var(--paper);padding:26px;border:1px solid var(--edge);border-radius:14px;width:min(96%,360px)}
+.excerpt h2{margin:10px 0 22px}
+.mix.smooth .excerpt,.mix.smooth button{transition:transform .32s ease-in-out,box-shadow .32s ease-in-out,background-color .32s ease-in-out}
+.lift .excerpt:is(:hover,:focus-within){transform:translateY(-6px);box-shadow:0 14px 30px #0003}
+.mix.glow button:active,.mix.glow button:focus-visible{box-shadow:0 0 16px var(--ds-accent);background:var(--ds-accent);color:var(--bg)}
+.mix.glow button:active{transform:scale(.95)}
+.opts button{font-size:13px;padding:8px 10px}.opts{gap:4px}
+@media(max-height:790px),(max-width:680px){.curveGrid{gap:5px;padding:7px;min-height:244px}.curve{padding:5px 9px}.sample{padding:6px 9px}.sample strong{font-size:14px}}
+@media(max-width:560px){.curveGrid{min-height:302px}.curve small{font-size:11px}.sample{padding:6px}.sample strong{font-size:13px}.opts button{font-size:12px;padding:6px}}
+
+
+</style>
+<body>
+<aside id="left"><header><b>디자인 실습실</b><button class="mobile" onclick="drawer('')">닫기</button></header><nav></nav><div class="account"><div class="row tools">
+<button id="fs" title="전체 화면" aria-label="전체 화면"><svg viewBox="0 0 24 24"><path d="M9 4H4v5m11-5h5v5M4 15v5h5m11-5v5h-5"/></svg></button>
+<a title="연수 자료 · Google Drive" aria-label="구글 드라이브" href="https://drive.google.com/drive/folders/1T8B1Eshlepq4bcJ2uPAl0n9eY1ONV9HZ" target="_blank" rel="noopener"><svg viewBox="0 0 24 24"><path d="M9 3h6l7 12-3 5H5l-3-5zM9 3l10 17M5 20l7-12m-10 7h20"/></svg></a>
+<button id="theme"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path fill="currentColor" d="M12 3a9 9 0 0 0 0 18Z"/></svg></button>
+</div><button id="who"><span id="avatar"></span><span id="teacher"></span><small>수정</small></button><form id="profile" hidden><input id="nick" maxlength="24" aria-label="이름" placeholder="이름"><button>저장</button></form></div></aside>
+<main><header><button class="mobile" onclick="drawer('left')">목차</button><b>예쁜 것보다 불편하지 않은 것</b><span class="sp"></span><button id="prev" aria-label="이전 체험">←</button><small id="pos"></small><button id="next" aria-label="다음 체험">→</button><button class="mobile" onclick="drawer('right')">장바구니</button></header>
+<div id="stage"><article><div class="meta"><strong id="tag"></strong><span class="sp"></span><img width="88" src="../room/smoe-ai.svg" alt="서울특별시교육청 AI 생성"></div>
+<div id="lesson"></div><section id="inlineTask" hidden><div id="work"></div><button onclick="finishTask()">체험으로 돌아가기</button></section><div id="actions"></div></article></div></main>
+<aside id="right"><header><b>디자인 장바구니</b><small id="status">이 기기에 저장</small><button class="mobile" onclick="drawer('')">닫기</button></header>
+<div id="records"><label>프로젝트<input id="project" placeholder="사이트 이름"></label>
+<details id="issues"><summary>첫 화면에서 불편했던 점</summary><textarea rows="4" id="problems" placeholder="예) 신청 마감일을 찾기가 어렵다."></textarea><input id="reference" aria-label="참고 사이트" placeholder="참고 사이트 주소"></details>
+<div id="items"></div></div>
+<div id="export"><button class="primary" onclick="preview()">DESIGN.md 미리보기</button></div></aside>
+<dialog id="doc"><header><b>DESIGN.md</b><button onclick="by('doc').close()">닫기　×</button></header><textarea id="md" aria-label="내보낼 내용 편집"></textarea><div class="row"><small>여기서 고친 문장은 이번 파일에만 반영됩니다.</small><span class="sp"></span><button id="copy">복사</button><button class="primary" onclick="saveFile()">내려받기</button></div></dialog>
+<div role="status" id="notice"></div>
+<link rel="stylesheet" href="school.css?v=12171435"><link rel="stylesheet" href="experience.css?v=12171435">
+<script src="lessons.js?v=12171435"></script><script src="experience.js?v=12171435"></script>
+<script src="activities.js?v=12171435"></script><script src="effects.js?v=12171435"></script>
+<script src="concepts.js?v=12171435"></script><script src="lab.js?v=12171435"></script></body></html>
