@@ -87,12 +87,14 @@ function rememberRule(text){
 function mount(code,where,ready,caption){
  const f=el('iframe','liveDemo')
  f.title=caption||names[id]+' 체험'
+ f.style.colorScheme=document.documentElement.dataset.theme||'dark'
  f.onload=()=>{
   if(!f.isConnected)return
   const doc=f.contentDocument
   doc.addEventListener("keydown",lessonArrows)
   doc.documentElement.dataset.theme=document.documentElement.dataset.theme
   ready?.(doc,f)
+  requestAnimationFrame(()=>requestAnimationFrame(()=>f.classList.add('ready')))
  }
  f.src='examples/'+code+'.html#'+document.documentElement.dataset.theme
  where.append(f)

@@ -309,3 +309,10 @@ button.cap{justify-self:center;padding:5px 14px;border-radius:30px}
 .auTiny{display:inline-block;justify-self:start;padding:2px 7px;font-size:10px;background:#e2e8f0;color:#64748b;border-radius:4px}
 .skApp.auGood p{margin:0;font-size:13px;line-height:1.55;color:#334155}
 .auGoodBtn{justify-self:start;padding:11px 18px;border-radius:10px;background:#0f172a;color:#ffffff;font-size:13.5px;font-weight:700}
+
+/* Eliminate Safari iframe white flash (FOUC) & smooth transitions */
+.liveDemo{opacity:0;background:transparent!important;transition:opacity .22s cubic-bezier(.16,1,.3,1)}
+.liveDemo.ready{opacity:1}
+@keyframes labEnter{from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+#lesson>.canvas,#lesson>.unitCue,#lesson>h1,#lesson>p{animation:labEnter .22s cubic-bezier(.16,1,.3,1) both}
+@media(prefers-reduced-motion:reduce){.liveDemo{transition:none;opacity:1}#lesson>*{animation:none!important}}
