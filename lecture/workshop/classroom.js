@@ -24,8 +24,9 @@ function setupSchool(){
  h.querySelector('.aiMark').outerHTML='<img class="symbolOnly" src="/guide/assets/sen_symbol_mark.png" alt="서울특별시교육청">'
  h.querySelector('.mobileLeft').innerHTML=icon('side')
  h.querySelector('.course').insertAdjacentHTML('beforeend','<small>　「하루만에 끝내는 UX/UI 기초」</small>')
- $('bPane').insertAdjacentHTML('beforebegin','<button type="button" class="btn pptBtn" id="pptBtn" onclick="togglePPT()" title="화면을 꽉 채우는 발표 모드 (Esc로 종료)">PPT 모드</button>')
- $('stage').innerHTML=`<div id="schoolCard"><div id="talk"></div><iframe hidden title="디자인 실습" id="labFrame"></iframe></div><div class="pptDock" id="pptDock" hidden><button type="button" onclick="advanceStage(-1)" aria-label="이전">←</button><button type="button" onclick="advanceStage(1)" aria-label="다음">→</button><button type="button" class="pptExit" onclick="togglePPT(false)">PPT 종료 (Esc)</button></div>`
+ $('bPane').insertAdjacentHTML('beforebegin','<div class="zoomGroup" role="group" aria-label="글자 크기"><button type="button" class="btn" onclick="stepScale(-1)" title="글자 작게">A−</button><button type="button" class="btn zoomVal" id="zoomVal" onclick="resetScale()" title="기본 크기로">100%</button><button type="button" class="btn" onclick="stepScale(1)" title="글자 크게">A+</button></div><button type="button" class="btn pptBtn" id="pptBtn" onclick="togglePPT()" title="화면을 꽉 채우는 발표 모드 (Esc로 종료)">PPT 모드</button>')
+ $('stage').innerHTML=`<div id="schoolCard"><div id="talk"></div><iframe hidden title="디자인 실습" id="labFrame"></iframe></div><div class="pptDock" id="pptDock" hidden><button type="button" onclick="stepScale(-1)" title="작게">A−</button><button type="button" class="pptZoomVal" id="pptZoomVal" onclick="resetScale()">130%</button><button type="button" onclick="stepScale(1)" title="크게">A+</button><button type="button" onclick="advanceStage(-1)" aria-label="이전">←</button><button type="button" onclick="advanceStage(1)" aria-label="다음">→</button><button type="button" class="pptExit" onclick="togglePPT(false)">PPT 종료 (Esc)</button></div>`
+ applyScale()
  const frame=$('labFrame')
  frame.onload=()=>{
  const lab=labRef()
@@ -54,6 +55,7 @@ function syncWorkshop(){
  if(!lab?.cartData)return
  lab.syncNotes(recall(3),recall(19),recall('oneshotFeel'),recall(18))
  Object.assign(lab.document.documentElement.dataset,{theme:document.documentElement.dataset.theme,palette:document.documentElement.dataset.palette})
+ applyScale()
 }
 function showBasket(){
  roomTab(false)
@@ -664,11 +666,40 @@ input.oninput=search;search()
  box.showModal()
 }
 
+const scaleSteps=[0.9,1,1.12,1.25,1.4,1.55]
+let userScale=Number(localStorage.getItem('training.scale'))||1
+let pptScale=Number(localStorage.getItem('training.pptScale'))||1.3
+function activeScale(){return document.body.classList.contains('pptMode')?pptScale:userScale}
+function applyScale(){
+ const z=activeScale()
+ const pct=Math.round(z*100)+'%'
+ if($('schoolCard'))$('schoolCard').style.setProperty('--slide-zoom',String(z))
+ if($('zoomVal'))$('zoomVal').textContent=Math.round(userScale*100)+'%'
+ if($('pptZoomVal'))$('pptZoomVal').textContent=Math.round(pptScale*100)+'%'
+ const labDoc=labRef()?.document?.documentElement
+ if(labDoc)labDoc.style.zoom=String(z)
+}
+function stepScale(delta){
+ const isPpt=document.body.classList.contains('pptMode')
+ const cur=isPpt?pptScale:userScale
+ let idx=scaleSteps.findIndex(v=>Math.abs(v-cur)<0.03)
+ if(idx<0)idx=scaleSteps.reduce((best,v,i)=>Math.abs(v-cur)<Math.abs(scaleSteps[best]-cur)?i:best,1)
+ const next=scaleSteps[Math.max(0,Math.min(scaleSteps.length-1,idx+delta))]
+ if(isPpt){pptScale=next;try{localStorage.setItem('training.pptScale',String(next))}catch{}}
+ else{userScale=next;try{localStorage.setItem('training.scale',String(next))}catch{}}
+ applyScale()
+}
+function resetScale(){
+ if(document.body.classList.contains('pptMode')){pptScale=1.3;try{localStorage.setItem('training.pptScale','1.3')}catch{}}
+ else{userScale=1;try{localStorage.setItem('training.scale','1')}catch{}}
+ applyScale()
+}
 function togglePPT(force){
  const on=force===undefined?!document.body.classList.contains('pptMode'):!!force
  document.body.classList.toggle('pptMode',on)
  if($('pptDock'))$('pptDock').hidden=!on
  if($('pptBtn'))$('pptBtn').setAttribute('aria-pressed',on)
+ applyScale()
  try{
   if(on&&!document.fullscreenElement&&!document.webkitFullscreenElement){
    (document.documentElement.requestFullscreen||document.documentElement.webkitRequestFullscreen)?.call(document.documentElement)?.catch?.(()=>{})

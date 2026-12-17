@@ -1014,9 +1014,14 @@
  .ckWho{border-left:0;padding-left:0}
 }
 
-/* Full-Screen Projector PPT Mode */
+/* Text Size Controls (Normal & PPT Mode) + Full-Screen Projector PPT Mode */
+#schoolCard>#talk{zoom:var(--slide-zoom,1)}
+#app.schoolRoom .head .zoomGroup{display:inline-flex;align-items:center;gap:1px;padding:2px;border-radius:8px;background:color-mix(in srgb,var(--ds-ink) 6%,transparent);border:1px solid var(--ds-line)}
+#app.schoolRoom .head .zoomGroup button{padding:4px 7px!important;font-size:12px!important;font-weight:650;min-width:0;line-height:1.2}
+#app.schoolRoom .head .zoomGroup .zoomVal{font-variant-numeric:tabular-nums;min-width:40px;text-align:center;opacity:.85}
 #app.schoolRoom .head .pptBtn{padding:6px 11px;border-radius:8px;font-size:12.5px;font-weight:650;background:color-mix(in srgb,var(--ds-ink) 9%,transparent)!important;color:var(--ds-ink)!important;white-space:nowrap}
 #app.schoolRoom .head .pptBtn:hover{background:color-mix(in srgb,var(--ds-ink) 16%,transparent)!important}
+@media(max-width:620px){#app.schoolRoom .head .zoomGroup .zoomVal{display:none}}
 body.pptMode #app.schoolRoom #steps,
 body.pptMode #app.schoolRoom #side,
 body.pptMode #app.schoolRoom .head{display:none!important}
@@ -1026,15 +1031,13 @@ body.pptMode #app.schoolRoom #work,
 body.pptMode #app.schoolRoom .chat{display:block!important;width:100vw!important;height:100dvh!important;max-width:none!important}
 body.pptMode #app.schoolRoom #stage{padding:0!important;width:100vw!important;height:100dvh!important;display:flex!important;align-items:stretch;justify-content:stretch}
 body.pptMode #app.schoolRoom #schoolCard{width:100%!important;max-width:none!important;height:100%!important;max-height:none!important;border-radius:0!important;border:0!important;box-shadow:none!important}
-body.pptMode #schoolCard>#talk{height:100%!important;padding:clamp(28px,4.5vw,64px) clamp(36px,6vw,96px)!important;font-size:clamp(19px,2.1vw,25px)!important}
-body.pptMode #talk .talkBody{margin:auto 0!important;max-width:1360px;width:100%;align-self:center}
-body.pptMode #schoolCard #talk h1{font-size:clamp(36px,4.6vw,60px)!important}
-body.pptMode .ckTitle{font-size:clamp(54px,7vw,94px)!important}
-body.pptMode .ckSub{font-size:clamp(20px,2.3vw,28px)!important}
-body.pptMode .appleKeynote strong{font-size:clamp(68px,9.5vw,124px)!important}
-body.pptMode .pptDock{position:fixed!important;left:auto!important;right:18px!important;bottom:16px!important;width:fit-content!important;z-index:50;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:rgba(15,23,42,.72);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);opacity:.38;transition:opacity .2s ease}
+body.pptMode #schoolCard>#talk{min-height:100%!important;height:100%!important;padding:clamp(22px,3.2vw,44px) clamp(28px,4.5vw,64px)!important;display:flex!important;flex-direction:column!important}
+body.pptMode #talk .talkBody{margin:auto 0!important;max-width:none!important;width:100%!important;align-self:stretch}
+body.pptMode .w5Wrap,body.pptMode .rawSimple{max-width:none!important}
+body.pptMode .pptDock{position:fixed!important;left:auto!important;right:18px!important;bottom:16px!important;width:fit-content!important;z-index:50;display:flex;align-items:center;gap:6px;padding:6px 8px;border-radius:12px;background:rgba(15,23,42,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border:1px solid rgba(255,255,255,.16);opacity:.42;transition:opacity .2s ease}
 body.pptMode .pptDock:hover{opacity:1}
-body.pptMode .pptDock button{padding:6px 11px;border-radius:8px;border:0;background:rgba(255,255,255,.1);color:#f8fafc;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+body.pptMode .pptDock button{padding:6px 10px;border-radius:8px;border:0;background:rgba(255,255,255,.1);color:#f8fafc;font:inherit;font-size:12.5px;font-weight:650;cursor:pointer}
+body.pptMode .pptDock .pptZoomVal{background:transparent;font-variant-numeric:tabular-nums;min-width:44px}
 body.pptMode .pptDock button:hover{background:rgba(255,255,255,.22)}
 body.pptMode .pptDock .pptExit{background:#ffffff;color:#0e131d}
 body.pptMode .pptDock .pptExit:hover{background:#e2e8f0}

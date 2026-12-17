@@ -3,6 +3,7 @@ let trail=[],renderRoute,focusBefore=null,position={x:0,y:0},drag=null;
 export function configureWindow(renderer){renderRoute=renderer;}
 export function currentRoute(){return trail.at(-1);}
 export function open(route,replace=false){
+ if(route?.view==='training'){location.assign('/lecture/');return;}
  if(!$('#workspace-window').open)focusBefore=document.activeElement;
  if(replace&&trail.length)trail[trail.length-1]=route;else trail.push(route);
  $('#workspace-window').classList.remove('minimized');$('#restore').hidden=true;
