@@ -1,0 +1,62 @@
+/* Readability overrides for the December 19 edition. */
+[data-winter] #app.schoolRoom{
+ --read-title:clamp(36px,5.2cqw,56px);
+ --read-copy:clamp(20px,2.45cqw,24px);
+ --read-label:clamp(16px,2cqw,18px)
+}
+[data-winter] #app.schoolRoom #talk{font-size:var(--read-copy);line-height:1.58}
+[data-winter] #app #schoolCard #talk .talkBody h1:not(:empty){font-size:var(--read-title)!important;line-height:1.22}
+[data-winter] #app #schoolCard #talk .talkBody>p{font-size:var(--read-copy);line-height:1.58}
+[data-winter] #app #talk :is(.talkTop,.aiCredit,.talkTop button,.ovEn,.ovNum,.prepText small,.prepProgress,.caseSlide p,.caseSlide b),[data-winter] #app #talk #job :is(button,a,label,textarea,input:not([type=range]),select,small,li,blockquote){font-size:var(--read-label);line-height:1.48}
+[data-winter] #app #talk #job :is(.ovMain p,.prepText b,.ovMain strong,.missionCard strong,.caseSlide p,.caseSlide b,blockquote){font-size:clamp(18px,2.25cqw,22px)}
+[data-winter] #app #nav :is(.nav,.lab,.subStep),[data-winter] #app #refs button,[data-winter] #app #side :is(button,textarea,input,p),[data-winter] #app #foot :is(button,b),[data-winter] #app #dBar button,[data-winter] #app .pptDock button,[data-winter] #app #roomTabs button{font-size:16px}
+[data-winter] #app #nav .nav{min-height:42px}
+[data-winter] #app #talk #job button{white-space:normal;max-width:100%;height:auto;min-height:40px}
+[data-winter] #app #talk #job .u004-btn{height:56px}
+[data-winter] #app #talk #job button.caseDot{min-height:0}
+[data-winter] #app #talk #job :is(.caseSlide,.prepCards,.ovList){min-width:0}
+[data-winter] #app #talk #job .ovList{grid-template-columns:minmax(0,1fr)}
+[data-winter] #app #talk .talkBody{min-width:0;max-width:100%;flex:none}
+[data-winter] #app #talk.overviewScene{background:var(--ds-raise);color:var(--ds-ink);overflow:auto}
+[data-winter] #app #talk.overviewScene :is(.ovAurora,.ovWatermark){display:none}
+[data-winter] #app #talk.overviewScene :is(.ovRow,.ovPill,.ovMain strong,h1,.ovStart){background:transparent;color:var(--ds-ink);border-color:var(--ds-line-strong)}
+[data-winter] #app #talk.overviewScene :is(.ovMain p,.ovNum,.ovEn,.ovGo,.talkTop,.talkBody>p){color:var(--ds-ink-2)}
+[data-winter] #app #talk.overviewScene #job .ovStart{background:var(--ds-ink);color:var(--ds-app)}
+[data-winter] #app #talk.overviewScene #job .ovRow:hover{background:var(--ds-hover)}
+[data-winter] body.pptMode #app #schoolCard #talk{min-height:0!important;overflow:auto!important;padding-bottom:84px!important}
+[data-winter] .pptDock{background:var(--ds-raise)!important;opacity:1!important;border:1px solid var(--ds-line-strong)!important}
+[data-winter] #app .pptDock button{background:var(--ds-selected);color:var(--ds-ink)}
+[data-winter] #app .pptDock .pptExit{background:var(--ds-ink);color:var(--ds-app)}
+[data-winter] body.focus19 #app.schoolRoom :is(#steps,#side,.head,#dBar,.pptDock,#backLesson){display:none!important}
+[data-winter] body.focus19 #app.schoolRoom,[data-winter] body.focus19 #app.schoolRoom :is(#work,#layout,.chat,#stage,#schoolCard){
+ display:flex!important;flex-direction:column!important;align-items:stretch!important;justify-content:flex-start!important;
+ width:100%!important;max-width:none!important;min-width:0!important;min-height:0!important;height:100%!important;max-height:none!important;
+ padding:0!important;margin:0!important;border:0!important;box-shadow:none!important;transform:none!important;border-radius:0!important
+}
+[data-winter] body.focus19 #app.schoolRoom{height:100dvh!important}
+[data-winter] body.focus19 #app #stage #labFrame{flex:1 1 0!important;min-height:0!important;height:0!important;width:100%!important}
+#focusBar,#focusFoot,#focusNotice{display:flex;align-items:center;gap:14px;flex:none;padding:10px clamp(14px,3vw,50px);font-size:17px;background:var(--ds-raise);color:var(--ds-ink);border-bottom:1px solid var(--ds-line)}
+#focusFoot{border-top:1px solid var(--ds-line);padding-bottom:max(10px,env(safe-area-inset-bottom))}
+#focusTools{display:flex;align-items:center;gap:14px;margin-left:auto}
+#focusPlace{font-weight:650}
+#focusStatus,.focusStats{color:var(--ds-ink-2);font-size:16px}
+#focusNotice{background:var(--ds-field);justify-content:center}
+#focusNotice[hidden]{display:none}
+#app :is(#focusBar,#focusFoot,#focusNotice) button{height:auto;font:inherit;font-weight:600;white-space:normal;border-radius:10px;min-height:44px;padding:8px 14px;color:var(--ds-ink);background:var(--ds-selected);border:1px solid var(--ds-line-strong)}
+#app #focusFoot #finishFocus,#app #focusNotice button:last-child{color:var(--ds-app);background:var(--ds-ink)}
+#finishFocus{margin-left:auto}
+@media(max-width:760px){
+ [data-winter] #app.schoolRoom{--read-title:clamp(27px,7vw,35px);--read-copy:18px;--read-label:16px}
+ [data-winter] #app #talk .aiCredit{font-size:0}
+ [data-winter] #app #talk #job .ovRow{gap:7px;padding:10px 2px}
+ [data-winter] #app .pptDock{max-width:96vw;gap:2px}
+ [data-winter] #app .pptDock button{padding:6px}
+ #focusBar,#focusFoot,#focusNotice{gap:6px;padding:6px 10px;font-size:15px;flex-wrap:wrap}
+ #focusPlace{order:4;width:100%;font-size:15px}
+ #focusTools .focusStats{display:none}
+ #focusNotice span{width:100%}
+ #app :is(#focusBar,#focusFoot,#focusNotice) button{padding:6px 9px}
+ #focusStatus{font-size:14px}
+}
+[data-winter] #desk19 :is(button,a,textarea,input),[data-winter] #dLocation{font-size:16px}
+[data-winter] body:not(.pptMode) #leavePpt19{display:none}

@@ -209,7 +209,7 @@ function startPolls(){
   if(course.design&&version&&version!==materialVersion){
    materialVersion=version
    applyMaterial(material||{})
-   if($('layout')){menu();teach()}
+   if($('layout')&&!focus19.locked()){menu();teach()}
   }
   if(course.design&&cursor&&(cursor.rev!==sharedPart?.rev||cursor.scene!==sharedPart?.scene||cursor.index!==sharedPart?.index||cursor.tab!==sharedPart?.tab))followExercise(cursor)
   showPoll(payload.id?payload:undefined)

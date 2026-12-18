@@ -259,7 +259,7 @@ function shell(){
  if(course.design)setupSchool()
  reflectPanels()
  if(!practice)startPolls()
- if(code==='1219')studio19.mount()
+ if(code==='1219'){studio19.mount();focus19.listen()}
 }
 const guide='/lecture/design/'
 const resource=(text,url)=>`<a class=line href="${url}" rel="${url===kitHub?"opener":"noopener"}" target=_blank>${text} ↗</a>`
@@ -382,7 +382,7 @@ html:has(.stage-pane),body:has(.stage-pane){overflow:auto!important;height:auto!
 `
 }
 document.addEventListener('keydown',e=>{
- if(!$('finder')||$('box').open||screenMode)return
+ if(!$('finder')||$('box').open||screenMode||focus19.locked())return
  if(e.key==='Escape'&&$('layout').className){$('layout').className='';reflectPanels()}
  if((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k'){
   e.preventDefault()
@@ -451,7 +451,7 @@ async function answer(){let answer=$('answer').value.trim();if(!answer)return to
 function ask(){if(practice)return;$('box').innerHTML=`<div class=between><h3>도움 요청</h3><button onclick="$('box').close()">닫기 ×</button></div><textarea id=msg rows=3 placeholder="어디에서 막히셨나요?" maxlength=140>${esc(me.help)}</textarea><button class=green onclick="requestHelp(false)">${me.help?'수정':'보내기'}</button>${me.help?'<button onclick="requestHelp(true)">요청 취소</button>':''}`;$('box').showModal()}
 async function requestHelp(cancel){if(practice)return;$('box').close();await sync({help:cancel?'':$('msg').value.trim()||'직접 봐 주세요.'})}
 function roster(users){
- if(code==="1219")studio19.roster(users)
+ if(code==="1219"){studio19.roster(users);focus19.totals(users)}
  const roomHint=$('otherRooms')?.innerHTML
  let sig=n+filter+JSON.stringify(users.map(({seen,...u})=>u));if(sig===last)return;last=sig
  users=users.map(u=>({...u,answer:u.replies?.[n]}));let helped=users.filter(u=>u.help),answers=users.filter(u=>u.answer)
@@ -467,7 +467,7 @@ function roster(users){
  }
  $('answers').innerHTML=`<div class=between><b>도움 요청 ${helped.length}</b><b>응답 ${answers.length}</b></div>`+[...helped.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${esc(u.help)}</p><button class=line onclick="sync({resolve:'${u.id}'})">해결 완료</button></div>`),...answers.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${course.design&&n===36&&/^https?:\/\//i.test(u.answer)?resource('제출작 보기',esc(u.answer)):esc(u.answer)}</p></div>`)].join('')
 }
-document.addEventListener('keydown',e=>{if(e.repeat||e.defaultPrevented||e.isComposing||e.target.closest?.('[contenteditable=true],[role=slider],[role=tab],[role=radio]')||!$('board')?.hidden)return;if((admin||st?.free&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advanceStage(e.key==='ArrowRight'?1:-1)}})
+document.addEventListener('keydown',e=>{if(focus19.blockKey(e)||e.repeat||e.defaultPrevented||e.isComposing||e.target.closest?.('[contenteditable=true],[role=slider],[role=tab],[role=radio]')||!$('board')?.hidden)return;if((admin||st?.free&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advanceStage(e.key==='ArrowRight'?1:-1)}})
 function dress(){
  document.querySelectorAll('button:not(.btn,.nav,.subStep,.ib,.send,.pill,.ibProfile,#viewSwitch,#talk button),a:not(.btn,.nav,.ib,#talk a)').forEach(el=>{
  el.classList.add('btn')

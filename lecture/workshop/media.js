@@ -455,6 +455,7 @@ function renderSceneSlide(i,idx,tabIdx=0){
  if(admin)window.broadcastExercise?.({...part,rev:st.rev})
 }
 function renderPartOverview(sceneId){
+ focus19.exit()
  const info=partOverviews[sceneId]
  if(!info)return false
  part={scene:sceneId,index:-1}

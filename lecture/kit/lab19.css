@@ -1,0 +1,25 @@
+html[data-winter-lab] body.embeddedLab article{padding:clamp(10px,2vw,28px) clamp(14px,4vw,68px);gap:12px;display:flex;flex-direction:column;min-height:0;overflow:auto}
+[data-winter-lab] #sequence button{display:none}
+[data-winter-lab] :is(.meta,#tag,.seqPos,.enTerm){font-size:16px}
+[data-winter-lab] #lesson{flex:1;min-height:160px;overflow:auto;gap:16px}
+[data-winter-lab] #lesson .intro h1{font-size:clamp(36px,calc(3vw * var(--focus-scale,1)),52px);line-height:1.22}
+[data-winter-lab] #lesson .intro .exPrompt{font-size:clamp(18px,calc(1.5vw * var(--focus-scale,1)),24px);line-height:1.52}
+[data-winter-lab] #lesson :is(.controlHint,.toolsRow,.checks,.checks label),[data-winter-lab] :is(#tools,#actions,#inlineTask) :is(button,textarea,input,select,label){font-size:16px;line-height:1.45}
+[data-winter-lab] #actions{flex:none;flex-wrap:wrap;gap:6px}
+[data-winter-lab] #actions button{height:auto;min-height:42px;white-space:normal;padding:8px 12px}
+[data-winter-lab] #lesson .canvas{flex:1 0 340px;min-height:0;--wash:transparent}
+[data-winter-lab] #inlineTask{overflow:auto}
+@media(max-width:660px){
+ [data-winter-lab] #lesson .intro h1{font-size:27px}
+ [data-winter-lab] #lesson .intro .exPrompt{font-size:17px}
+ [data-winter-lab] #lesson .canvas{flex-basis:320px}
+ [data-winter-lab] #actions button{padding:6px;font-size:15px}
+ [data-winter-lab] #actions .sp{display:none}
+ [data-winter-lab] :is(#tag,.seqPos,.enTerm){font-size:14px}
+}
+[data-winter-lab] #debrief,[data-winter-lab] #debrief small{font-size:16px;line-height:1.45}
+[data-winter-lab] #inlineTask :is(h2,textarea,button){font-size:18px}
+@media(max-width:660px){
+ [data-winter-lab] #debrief,[data-winter-lab] #debrief small{font-size:15px}
+}
+[data-winter-lab] #lesson .toolsRow:not([hidden]){position:sticky;bottom:0;z-index:2;background:var(--bg);padding-block:6px}

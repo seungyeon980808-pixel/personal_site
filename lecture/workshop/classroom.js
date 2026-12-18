@@ -13,6 +13,10 @@ function runPractice(){
  st={n:0,free:true};n=Math.max(0,Math.min(37,(Number(new URLSearchParams(location.search).get('scene'))||1)-1|0));shell();scene()
 }
 function setupSchool(){
+ if(winter()){
+  userScale=Number(localStorage.getItem('training.1219.scale'))||1
+  pptScale=Number(localStorage.getItem('training.1219.pptScale'))||1.3
+ }
  $('app').classList.add('schoolRoom')
  $('steps').querySelector('.srow').innerHTML=orgMark+'<small>주관</small><span class="sp"></span>'+$('bSide').outerHTML
  $('steps').querySelector('.lookup').hidden=true
@@ -38,7 +42,7 @@ function setupSchool(){
  if(typeof deck[n].action==='number'&&!(typeof partOverviews!=='undefined'&&partOverviews[n]&&part.scene===n&&part.index===-1))openLab(currentExercise(),true)
  refreshBasket()
  }
- frame.src='workshop/index.html?owner='+encodeURIComponent(schoolKey('cart'))
+ frame.src='workshop/index.html?owner='+encodeURIComponent(schoolKey('cart'))+(winter()?'&v=121904':'')
  $('pollTab').textContent='미션'
  $('roomTabs').querySelector('.closePane').innerHTML=icon('side')
  $('roomTabs').querySelector('.closePane').setAttribute('aria-label','오른쪽 패널 닫기')
@@ -127,6 +131,7 @@ function currentExercise(){
 }
 function followExercise(next){
  sharedPart=next
+ if(focus19.holdCursor(next))return
  if(typeof multiSlides!=='undefined'&&multiSlides[n]&&next?.scene===n&&!admin&&st&&(!st.free||screenMode)&&next.rev===st.rev){
   renderSceneSlide(n,next.index,next.tab||0)
   return
@@ -143,6 +148,7 @@ function selectExercise(i){
  if(admin&&window.broadcastExercise)window.broadcastExercise({...part,rev:st.rev})
 }
 function advanceStage(direction){
+ if(focus19.locked())return
  if(course.design&&$('backLesson')&&$('board').hidden){
   const target=labRef().activeId()+direction
   if(target>=0&&target<60){
@@ -191,10 +197,12 @@ function openLab(i,basic=false){
  if(admin&&basic)$('cue').textContent=deck[n].customNote||labRef().currentTip()||deck[n].note
  if(basic&&typeof syncSubNav==='function')syncSubNav()
  $('backLesson')?.remove()
- if(!basic)$('schoolCard').insertAdjacentHTML('afterbegin','<button id="backLesson" onclick="teach()">← 강의로 돌아가기</button>')
+ if(!basic&&!winter())$('schoolCard').insertAdjacentHTML('afterbegin','<button id="backLesson" onclick="teach()">← 강의로 돌아가기</button>')
+ focus19.enter(i,basic)
  reflectPanels()
 }
 function teach(){
+ focus19.exit()
  const {title,heading,lead,action}=deck[n]
  if(part.scene!==n)part.scene=-1
  $('backLesson')?.remove()
@@ -728,7 +736,11 @@ function applyScale(){
   const card=$('schoolCard')
   if(card)card.style.setProperty('--lecture-size',String(z))
   const root=labRef()?.document?.documentElement
-  if(root){root.style.zoom=String(z);root.ownerDocument.body.style.height=(100/z)+"dvh"}
+  if(root){
+   root.style.setProperty('--focus-scale',String(z))
+   root.style.zoom='1'
+   root.ownerDocument.body.style.height='100dvh'
+  }
   if($('zoomVal'))$('zoomVal').textContent=Math.round(userScale*100)+'%'
   if($('pptZoomVal'))$('pptZoomVal').textContent=Math.round(pptScale*100)+'%'
   return
@@ -745,13 +757,13 @@ function stepScale(delta){
  let idx=scaleSteps.findIndex(v=>Math.abs(v-cur)<0.03)
  if(idx<0)idx=scaleSteps.reduce((best,v,i)=>Math.abs(v-cur)<Math.abs(scaleSteps[best]-cur)?i:best,1)
  const next=scaleSteps[Math.max(0,Math.min(scaleSteps.length-1,idx+delta))]
- if(isPpt){pptScale=next;try{localStorage.setItem('training.pptScale',String(next))}catch{}}
- else{userScale=next;try{localStorage.setItem('training.scale',String(next))}catch{}}
+ if(isPpt){pptScale=next;try{localStorage.setItem(winter()?'training.1219.pptScale':'training.pptScale',String(next))}catch{}}
+ else{userScale=next;try{localStorage.setItem(winter()?'training.1219.scale':'training.scale',String(next))}catch{}}
  applyScale()
 }
 function resetScale(){
- if(document.body.classList.contains('pptMode')){pptScale=1.3;try{localStorage.setItem('training.pptScale','1.3')}catch{}}
- else{userScale=1;try{localStorage.setItem('training.scale','1')}catch{}}
+ if(document.body.classList.contains('pptMode')){pptScale=1.3;try{localStorage.setItem(winter()?'training.1219.pptScale':'training.pptScale','1.3')}catch{}}
+ else{userScale=1;try{localStorage.setItem(winter()?'training.1219.scale':'training.scale','1')}catch{}}
  applyScale()
 }
 function togglePPT(force){
@@ -769,7 +781,7 @@ function togglePPT(force){
  }catch{}
 }
 window.addEventListener('keydown',e=>{
- if(e.key==='Escape'&&document.body.classList.contains('pptMode')&&!$('box')?.open){e.preventDefault();togglePPT(false)}
+ if(!focus19.blockKey(e)&&e.key==='Escape'&&document.body.classList.contains('pptMode')&&!$('box')?.open){e.preventDefault();togglePPT(false)}
 },true)
 const syncFsExit=()=>{if(!document.fullscreenElement&&!document.webkitFullscreenElement&&document.body.classList.contains('pptMode'))togglePPT(false)}
 document.addEventListener('fullscreenchange',syncFsExit)

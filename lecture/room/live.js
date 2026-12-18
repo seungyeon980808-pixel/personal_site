@@ -196,7 +196,7 @@ function connect(){
   const next=snap.data()
   if(!next?.open||next.run!==activeRoom.run)return ended()
   if(st?.rev===next.rev)return
-  st=next;render(true)
+  st=next;if(!focus19.holdRoom(next))render(true)
  },failure))
  if(admin){
   off.push(F.onSnapshot(peopleRef,snap=>{

@@ -53,7 +53,10 @@ function saveFile(){
 by('copy').onclick=async()=>{try{await navigator.clipboard.writeText(by('md').value);by('copy').textContent='복사됨';setTimeout(()=>by('copy').textContent='복사',1500)}catch{by('md').select();by('copy').textContent='직접 복사'}}
 function startTask(){
  by('inlineTask').hidden=false
- if(by('debrief')&&!by('debrief').hidden)by('actions').querySelector('[aria-controls=debrief]').click()
+ if(by('debrief')&&!by('debrief').hidden){
+  if(document.documentElement.hasAttribute('data-winter-lab'))by('debrief').hidden=true
+  else by('actions').querySelector('[aria-controls=debrief]').click()
+ }
  lesson.hidden=by('actions').hidden=true
  work.scrollTop=0
 }
@@ -61,7 +64,8 @@ function finishTask(){
  if(by('inlineTask').hidden)return
  clearTimeout(timer)
  by('inlineTask').hidden=true
- if(by('debrief')&&!by('debrief').hidden)by('actions').querySelector('[aria-controls=debrief]').click()
+ if(document.documentElement.hasAttribute('data-winter-lab')&&by('debrief'))by('debrief').hidden=false
+ else if(by('debrief')&&!by('debrief').hidden)by('actions').querySelector('[aria-controls=debrief]').click()
  lesson.hidden=by('actions').hidden=false
  work.replaceChildren()
 }
@@ -69,7 +73,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!by('doc').open)fin
 function writeRequest(){
  startTask()
  work.innerHTML=`<div class="center" style="text-align:left"><h2>${names[id]} · 내 사이트에 쓴다면?</h2><textarea id="answer" rows="4" aria-label="내 요청문" placeholder="어디에, 어떻게 적용할지 적어 보세요."></textarea><details><summary>예시 요청문</summary><p id="sample"></p></details><div class="row"><button class="primary" id="submit">장바구니에 담기</button></div></div>`
- by('sample').textContent=rule;by('answer').value=state.notes[id]||'';by('answer').focus()
+ by('sample').textContent=rule;by('answer').value=(document.documentElement.hasAttribute('data-winter-lab')?parent.exerciseDraft19(id):'')||state.notes[id]||'';by('answer').focus()
  by('submit').onclick=()=>{state.notes[id]=by('answer').value.trim();add();finishTask()}
 }
 function go(n,all=false,set=null){
@@ -176,6 +180,7 @@ if(self!==top){
 }
 
 function lessonArrows(e){
+ if(document.documentElement.hasAttribute('data-winter-lab'))return
  if(parent===window||e.repeat||e.defaultPrevented||e.isComposing||e.ctrlKey||e.metaKey||e.altKey||!['ArrowLeft','ArrowRight'].includes(e.key))return
  if(e.target.closest?.('input,select,textarea,[contenteditable=true],[role=slider],[role=tab],[role=radio]')||document.querySelector('dialog[open]')||!by('inlineTask').hidden)return
  if(!parent.document.getElementById('labFrame'))return

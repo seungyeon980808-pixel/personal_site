@@ -328,6 +328,14 @@ service cloud.firestore {
       function image(s) { return s is string && s.size() <= 165000 && (s == '' || s.matches('data:image/jpeg;base64,[a-zA-Z0-9+/=]+')); }
       function url(s) { return s is string && s.size() <= 500 && s.matches('https?://[^/ ].*'); }
       function author(s) { return s == get(/databases/$(database)/documents/trainingRooms/1219/runs/$(run)/participants/$(request.auth.uid)).data.name; }
+      match /exerciseStatus/{id} {
+        allow read: if current() && trainingTeacher();
+        allow create, update: if current() && attendee() && id == request.auth.uid
+          && request.resource.data.keys().hasOnly(['exercise','scene','status'])
+          && request.resource.data.exercise is int && request.resource.data.exercise >= 0 && request.resource.data.exercise < 62
+          && request.resource.data.scene is int && request.resource.data.scene >= 0 && request.resource.data.scene < 38
+          && request.resource.data.status in ['active','done','away'];
+      }
       match /desk/session {
         allow get: if readable();
         allow create, update: if trainingTeacher() && current();

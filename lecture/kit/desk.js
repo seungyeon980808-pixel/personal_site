@@ -33,7 +33,7 @@ const studio19=(()=>{
    '<div class="dRow"><strong>접속 '+online.length+'명</strong><b>완료 '+done.length+'명</b><span>진행 중 '+(online.length-done.length)+'명</span></div>'+meter(done.length,online.length)+
    '<form id="time19" class="dActions"><label>실습 시간 <input name="minutes" type="number" min="1" max="120" value="5" required> 분</label><button class="solid">타이머 시작</button>'+button('stop','종료')+'</form>'+
    '<div class="dActions">'+button('follow','강사 따라가기')+button('free','자유 이동')+button('gallery','작품 전시 · '+works.length)+'</div>'+
-   '<h3>도움 요청 '+help.length+'</h3>'+rows(help,x=>'<div class="dRow"><b>'+esc(x.name)+'</b><span>'+esc(x.help)+'</span>'+button('solve:'+x.id,'해결 완료')+'</div>')+
+   '<p class="focusStats"></p><h3>도움 요청 '+help.length+'</h3>'+rows(help,x=>'<div class="dRow"><b>'+esc(x.name)+'</b><span>'+esc(x.help)+'</span>'+button('solve:'+x.id,'해결 완료')+'</div>')+
    '<h3>참여자 '+people.length+'명</h3>'+rows(people,x=>'<div class="dRow"><b>'+esc(label(x))+'</b><span>'+(!x.online?'자리 비움':x.done.includes(n)?'완료':'진행 중')+' · 준비 '+(x.setup||[]).length+'/4</span>'+link(x.replies[36]||'','개별 제출')+'</div>')
  }
  const photo=(src,alt)=>src?'<img src="'+esc(src)+'" alt="'+alt+'">':''
@@ -67,7 +67,7 @@ const studio19=(()=>{
  function draw(){
   if(!panel?.open)return
   panel.querySelector('.dBody').innerHTML=({home:admin?dashboard:home,gallery,publish,work:detail,vault})[view]()
-  tick()
+  tick();focus19.totals()
  }
  function tick(){
   const secs=Math.max(0,Math.ceil(((session.until||0)-Date.now())/1000))

@@ -119,7 +119,7 @@ function extendLesson(panel){
   action('← 첫 예시로',renderAgain)
   panel.hidden=true
   const toggle=by('actions').querySelector('[aria-controls=debrief]')
-  toggle.setAttribute('aria-expanded','false');toggle.textContent='개념 보기'
+  if(toggle||!document.documentElement.hasAttribute('data-winter-lab')){toggle.setAttribute('aria-expanded','false');toggle.textContent='개념 보기'}
   btn.remove()
   const prompts={
    25:'화살표로 사이드바를 펼치거나 아이콘만 남길 수 있게 하고 현재 메뉴는 강조해 줘.',
