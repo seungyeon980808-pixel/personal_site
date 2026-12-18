@@ -134,7 +134,7 @@ function records(){
  row.querySelector('p').textContent=v.rule;area.value=v.note||''
  area.oninput=()=>{state.notes[i]=v.note=area.value;persist()}
  row.querySelector('.clip').onclick=async e=>{const b=e.currentTarget;const text=v.rule+(v.note?'\n'+v.note:'')
- try{await navigator.clipboard.writeText(text);b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1300)}
+ try{await navigator.clipboard.writeText(text);parent.studio19?.record(text);b.textContent='복사됨';setTimeout(()=>b.textContent='복사',1300)}
  catch{const field=document.createElement('textarea');field.readOnly=true;field.value=text;row.append(field);field.select();field.onblur=()=>field.remove()}}
  list.append(row)
  }

@@ -468,7 +468,7 @@ function skillDemo(k){
  paint()
  rememberRule(`${prompt}\n참고 스킬: ${url}`)
  const copyBtn=action('스킬 주소 + AI 요청문 복사',async()=>{
-  try{await navigator.clipboard.writeText(rule);toast('요청문과 스킬 주소를 복사했습니다.')}
+  try{await navigator.clipboard.writeText(rule);parent.studio19?.record(rule);toast('요청문과 스킬 주소를 복사했습니다.')}
   catch{toast('복사에 실패했습니다.')}
  })
  copyBtn.className='demoPrimary'

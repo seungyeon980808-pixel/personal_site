@@ -79,3 +79,7 @@
 [data-winter] #talk.scene1 .talkBody{flex-shrink:0}
 [data-winter] #app:has(#talk.scene21:not([hidden])) #basket>button{display:none}
 [data-winter] #talk.overviewScene .ovAurora{inset:0;animation:none}
+
+[data-winter] .kitPanel{background:var(--ds-field)}
+[data-winter] .kitPanel .u004{--ux-ink:var(--ds-ink);--ux-page:var(--ds-app);--ux-accent:var(--ds-ink);--ux-accent-ink:var(--ds-app);--ux-mint:var(--ds-ink);--bar:var(--ds-ink-2)}
+[data-winter] #talk #job .kitPanel .u004-btn,[data-winter] .kitPanel .u004-run{color:var(--ds-app)}

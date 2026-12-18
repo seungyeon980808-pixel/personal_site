@@ -204,7 +204,7 @@ function renderSceneSlide(i,idx,tabIdx=0){
    inp.oninput=build;build()
    $('rawSample').onclick=()=>{inp.value='https://drive.google.com/drive/folders/1217_디자인연수';build();inp.focus()}
    $('copyRaw').onclick=async()=>{
-    try{await navigator.clipboard.writeText(plainPrompt);toast('프롬프트를 복사했습니다.')}
+    try{await navigator.clipboard.writeText(plainPrompt);studio19.record(plainPrompt);toast('프롬프트를 복사했습니다.')}
     catch{copy('req')}
    }
   }else{

@@ -1,0 +1,74 @@
+#desk19,#dBar,[data-winter] #box:has(.visual19){--ink:var(--ds-ink);--rule:var(--ds-line-strong);--sub:var(--ds-ink-2);color:var(--ink);font-size:16px;line-height:1.55;word-break:keep-all;overflow-wrap:anywhere}
+#desk19,[data-winter] #box:has(.visual19){margin:auto;width:min(820px,96vw);max-width:96vw;padding:0;border:1px solid var(--rule);background:var(--ds-raise);max-height:92dvh;border-radius:22px;overflow:auto;box-shadow:var(--ds-shadow-float)}
+#desk19::backdrop{background:rgb(0 0 0 / .55);backdrop-filter:blur(9px)}
+#desk19 header,#dBar,.dRow,.dActions,.dHero,.split19{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#desk19 header{position:sticky;top:0;z-index:1;background:inherit;padding:12px 5%;border-bottom:1px solid var(--rule);font-size:15px}
+#dBar{padding:6px 16px;flex:none;border-bottom:1px solid var(--rule);font-size:14px;gap:6px}
+#desk19 header button,#dLocation,.dRow span{margin-left:auto}
+#dLocation{color:var(--sub)}
+.clock19:not(:empty){color:var(--ds-ink);background:var(--ds-selected);border-radius:9px;padding:4px 10px;font-variant-numeric:tabular-nums}
+.dBody{padding:clamp(18px,4vw,44px) 5%}
+#desk19 h2{font-size:clamp(25px,3.1vw,40px);line-height:1.23;letter-spacing:-.055em;margin:8px 0 26px}
+#desk19 h3,.dHero h3{font-size:22px;margin:20px 0 8px;letter-spacing:-.035em}
+#desk19 small,.dHint{color:var(--sub);font-size:15px}
+#desk19 p{white-space:pre-line;margin:6px 0 16px}
+#desk19 :is(button,a),#dBar button{padding:9px 14px;border:1px solid var(--rule);border-radius:10px;background:transparent;color:inherit;font-size:15px;font-weight:620;line-height:1.35;cursor:pointer;text-decoration:none}
+#dBar button{padding:6px 10px;font-size:14px}
+#desk19 :is(button,a):hover,#dBar button:hover{background:var(--ds-hover)}
+#desk19 button.solid,#desk19 .dHero button{background:var(--ds-ink);color:var(--ds-app)}
+#desk19 button.solid:hover{background:var(--ds-ink-2)}
+.dHero{justify-content:space-between;padding:20px 0;border-block:1px solid var(--ds-line-strong);margin-bottom:20px}
+#desk19 .dHero small{color:var(--ds-ink-2)}
+#desk19 .dHero h3{margin:5px 0;font-size:25px}
+.dActions{margin:18px 0 6px}
+.dRow,#desk19 article,#desk19 details{border-bottom:1px solid var(--rule);padding:13px 0}
+#desk19 progress{display:block;width:100%;height:7px;accent-color:var(--ds-ink-2)}
+#desk19 label,#private19 label{display:block;margin:10px 0;font-size:15px}
+#desk19 :is(input,textarea),#private19 input{display:block;border:1px solid var(--rule);background:transparent;color:inherit;padding:12px;width:100%;border-radius:9px;margin:5px 0;box-sizing:border-box;font-size:16px}
+#desk19 input[type=number]{display:inline-block;width:85px}
+.dGallery,.visual19{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,270px),1fr));gap:20px;margin:18px 0}
+#desk19 .dGallery button{text-align:left;padding:10px}
+#desk19 img,.dGallery strong{display:block;width:100%;aspect-ratio:16/10;border-radius:9px;object-fit:contain;background:var(--ds-field);margin:0 0 12px}
+.dGallery strong{display:grid;place-items:center;font-size:24px;letter-spacing:-.05em;color:var(--ds-ink);background:var(--ds-field);padding:20px;box-sizing:border-box}
+.dGallery small{display:block;margin:6px 0}
+#desk19 article img{max-width:430px;aspect-ratio:auto}
+[data-winter] #box:has(.visual19){padding:24px;width:min(960px,96vw)}
+.visual19 .controls19 label{display:flex;align-items:center;justify-content:space-between;margin:4px}
+.visual19 select{width:55%;padding:6px;border-radius:8px}
+.demo19,.sample19{color:#222;background:#eee;padding:22px;display:grid;align-content:center;gap:16px;border-radius:14px;font:17px var(--font,sans-serif)}
+.demo19 strong,.sample19 b{font-size:25px;letter-spacing:-.055em}
+.demo19 form{display:flex;gap:6px}
+.demo19 :is(button,input,.result19),.sample19 span{font:inherit;border-radius:var(--corner);padding:11px;min-width:0;color:#222;background:white;border:1px solid #ccc}
+.demo19 input{flex:1;width:0}
+.demo19 button,.sample19 span{background:var(--color,#252525);color:white;border:none}
+.result19{box-shadow:0 4px var(--depth) #0002}
+#box:has(.visual19) #resultMD{height:23vh;font:15px/1.6 monospace;width:100%}
+.compare19{position:relative;height:clamp(190px,32vh,370px);overflow:hidden;border-radius:15px;margin-top:16px}
+.compare19>div{position:absolute;inset:0;background:#eee}
+.compare19>div:first-child{background:#ddd}
+.compare19>div+div{clip-path:inset(0 0 0 var(--split,50%))}
+.compare19 img,.sample19{height:100%;width:100%;object-fit:contain;box-sizing:border-box}
+.sample19:not(.after19){background:#ddd;font-family:serif}
+.compare19:after{content:"";position:absolute;inset:0 auto 0 var(--split,50%);width:3px;background:var(--ds-ink-3)}
+.split19{padding:12px 0}
+.split19 input{flex:1;min-width:0}
+[data-winter] #talk .talkBody>p{line-height:1.52;text-wrap:pretty}
+[data-winter] #talk .talkBody h1{text-wrap:balance}
+[data-winter] #talk #job :is(blockquote,.missionCard){font-size:clamp(17px,1.4vw,24px);line-height:1.65}
+[data-winter] #talk .caseSlide img{object-fit:contain}
+[data-winter] body.pptMode #dBar{display:none}
+@media(max-width:600px){#dLocation:not(:has(button)){display:none}#desk19 .dRow{gap:6px;font-size:14px}#desk19 .dRow button{padding:7px}#desk19 header{gap:5px}#dBar{padding:5px}#desk19 .dHero{padding:16px 0}.dActions{gap:6px}}
+#desk19 .dGallery button{display:grid;height:auto;max-height:none;white-space:normal;align-content:start;justify-items:stretch;min-width:0;overflow:hidden}#desk19 .dGallery img{height:auto;min-width:0}
+
+#desk19 button,#dBar button{height:auto;min-height:36px;white-space:normal}
+#desk19 .dGallery{grid-template-columns:repeat(auto-fill,minmax(min(100%,270px),1fr))}
+#desk19 progress::-webkit-progress-bar{background:var(--ds-field)}
+#desk19 progress::-webkit-progress-value{background:var(--ds-ink-2)}
+#desk19 progress::-moz-progress-bar{background:var(--ds-ink-2)}
+#box .demo19 form button{background:var(--color);color:white;height:auto}
+#box .demo19 form input{background:white;color:#222}
+[data-winter] #talk .split19{display:grid;grid-template-columns:auto minmax(0,1fr) auto}
+[data-winter] #talk #job .split19 input{width:100%;margin:0;accent-color:var(--ds-ink-2)}
+[data-winter] #private19{padding-top:18px}
+[data-winter] #private19 small{margin-left:10px}
+[data-winter] #talk.scene36 .dHero{margin-bottom:0}

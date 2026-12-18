@@ -477,7 +477,7 @@ function teach(){
   }
   boxes.forEach(b=>b.onchange=syncChk);syncChk()
  }
- if(n===36&&!screenMode){
+ if(n===36&&!screenMode&&!$('dBar')){
   const roomId=winter()?"1219":(code&&/^\d{4}$/.test(code))?code:'1216'
   const shareUrl='share.html'
   const learner=!practice&&!admin&&!trial
@@ -566,6 +566,23 @@ function teach(){
  }
  if(winter()&&n===37)j.querySelector('[onclick="exportDesign()"]')?.remove()
  enrichScene(n,j)
+ if($('dBar'))studio19.lockForm()
+ if($('dBar')&&!screenMode){
+  if(n===36){
+   j.innerHTML=`<div class="dHero"><div><small>이 회차 참가자에게 공개</small><h3>작품과 피드백을 한곳에</h3></div><button class="green" onclick="studio19.open('gallery')">작품 전시 열기</button></div>`
+   if(!admin)j.insertAdjacentHTML('beforeend','<form id="private19"><label>강사에게만 제출<input type="url" maxlength="180" required placeholder="https://" value="'+esc(me.replies[36]||'')+'"></label><button class="green">링크 제출</button><small></small></form>')
+   if($('private19'))$('private19').onsubmit=async e=>{
+    e.preventDefault();if(studio19.locked())return toast('제출이 마감되었습니다.');const f=e.target,url=f.querySelector('input').value.trim()
+    if(!/^https?:\/\//i.test(url))return toast('http 또는 https 주소를 입력해 주세요.')
+    if(await sync({answer:url,n:36}))f.querySelector('small').textContent='제출 완료'
+   }
+  }
+  if(n===28||n===37){
+   j.querySelector('a[href="share.html"]')?.remove()
+   const b=document.createElement('button');b.className='green';b.textContent='작품 전시와 피드백 →';b.onclick=()=>studio19.open('gallery');j.append(b)
+  }
+  if(n===31)studio19.compare(j)
+ }
 }
 function attendance(j){
  if(n===5){

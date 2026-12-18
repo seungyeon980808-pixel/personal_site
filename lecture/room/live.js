@@ -141,6 +141,16 @@ async function guestSession(){
 async function register(withLogo){
  $('join').disabled=true
  try{
+  if(code==='1219'&&$('keep19')?.checked){
+   const key='personal19-'+Array.from(new Uint8Array(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(JSON.stringify([school.name,draft.name]))))).join('-')
+   const {initializeApp,getApps}=await import(sdk+'firebase-app.js')
+   const inst=getApps().find(a=>a.name===key)||initializeApp(CONFIG,key)
+   auth=A.getAuth(inst);db=F.getFirestore(inst)
+   await A.setPersistence(auth,A.browserLocalPersistence);await auth.authStateReady()
+   await guestSession()
+   if(!await loadRoom(code))throw Error('closed')
+   sessionStorage.setItem('personal19',key)
+  }
   const old=await F.getDocFromServer(myRef)
   const data={name:draft.name,school:school.name,present:true,seen:F.serverTimestamp()}
   if(old.exists())await F.updateDoc(myRef,data)
@@ -254,9 +264,11 @@ async function startLive(){
  const [app,authSDK,store]=await Promise.all(['app','auth','firestore'].map(m=>import(sdk+'firebase-'+m+'.js')))
  A=authSDK;F=store
  const teacher=admin||screenMode
- const instance=app.initializeApp(CONFIG,teacher?'trainingTeacher':'trainingGuest')
+ const personal=!teacher&&new URLSearchParams(location.search).has('resume')&&sessionStorage.trainingRoom==='1219'&&sessionStorage.personal19
+ if(!teacher&&!personal)sessionStorage.removeItem('personal19')
+ const instance=app.initializeApp(CONFIG,teacher?'trainingTeacher':personal||'trainingGuest')
  auth=A.getAuth(instance)
- await A.setPersistence(auth,A.browserSessionPersistence)
+ await A.setPersistence(auth,personal?A.browserLocalPersistence:A.browserSessionPersistence)
  await auth.authStateReady()
  db=F.getFirestore(instance)
  if(teacher)return teacherStart()

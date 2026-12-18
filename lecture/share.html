@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="ko" data-theme="dark">
-<head><script src="/lecture/room/access.js?v=121902"></script><script>const accessReady=requireLecture(new URLSearchParams(location.search).get('room'))</script>
+<head><script src="/lecture/room/access.js?v=121903"></script><script>if(JSON.parse(sessionStorage.lectureAccess||'{}').room==='1219'&&!location.search.includes('1216'))location.replace('./?resume&gallery')
+const accessReady=requireLecture(new URLSearchParams(location.search).get('room'))</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>완성작 공유실 · 하루만에 끝내는 UX/UI 기초</title>

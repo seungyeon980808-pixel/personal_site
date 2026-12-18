@@ -46,7 +46,7 @@ async function enterRoom(e){
 function setCourse(r){course=r;stages=r.topics.map(x=>x.split("|")[0].trim());title(r.title)}
 function description(i){return course.topics[i].split('|').slice(1).join('|').trim()}
 function customPoster(){return `<article class="poster plain"><div><small>${esc(course.org||'연수실')}</small><h1>${esc(course.title)}</h1><p>${esc(description(0)||stages[0])}</p></div><div class=credit><small>전체 ${stages.length}단계</small></div></article>`}
-async function copyCode(v){try{await navigator.clipboard.writeText(v);toast('복사했습니다.')}catch{prompt('직접 복사해 주세요.',v)}}
+async function copyCode(v){studio19.record(v);try{await navigator.clipboard.writeText(v);toast('복사했습니다.')}catch{prompt('직접 복사해 주세요.',v)}}
 const hostView=admin&&pathCode&&window===top&&new URLSearchParams(location.search).has('test')
 const embedded=parent!==window&&window.name.startsWith('room-preview-')&&parent.document.getElementById('reviewDesk')!==null
 const trial=embedded&&!admin
@@ -200,6 +200,7 @@ function confirmSchool(){
  $('form').innerHTML=`<h2>우리 학교가 맞나요?</h2><p class=sub>${esc(draft.name)} 선생님 · 연수 코드 ${code}</p><div class=confirm>${marks[idx]?`<img class=badge src="${marks[idx]}" alt="교표 후보">`:'<p>학교 이름만 표시합니다.</p>'}<h3>${esc(school.name)}</h3><small>${esc(school.address||'교표 미확인')}</small><br>${marks.length>1?`<button class=mark onclick="idx=(idx+1)%marks.length;confirmSchool()">다른 후보 보기　${idx+1}/${marks.length}</button>`:''}</div>
  <button class="line full correct" onclick="replaceMark()">교표 직접 넣기</button>
  <p class=sub>확인하면 강사 명단에 <b>${esc(label({...draft,school:school.name}))}</b>으로 표시됩니다.</p>
+ ${winter()?'<label><input type="checkbox" id="keep19"> 개인 기기에서 내 진도 기억하기</label>':""}
  <button class="full green" id=join onclick="join(true)">맞아요, 등록할게요</button><div class=between><button onclick="edit()">다시 입력</button>${marks.length?'<button onclick="join(false)">교표 없이 등록</button>':''}</div>`
 }
 function label(u){return u.school.replace(/초등학교$/,'초').replace(/중학교$/,'중').replace(/고등학교$/,'고')+'_'+u.name}
@@ -258,6 +259,7 @@ function shell(){
  if(course.design)setupSchool()
  reflectPanels()
  if(!practice)startPolls()
+ if(code==='1219')studio19.mount()
 }
 const guide='/lecture/design/'
 const resource=(text,url)=>`<a class=line href="${url}" rel="${url===kitHub?"opener":"noopener"}" target=_blank>${text} ↗</a>`
@@ -394,7 +396,7 @@ function toolsForScene(){
  </details><details><summary>내 메모 · 이 장면</summary><textarea aria-label="개인 메모" placeholder="이 탭에만 보관됩니다." oninput="sessionStorage['${key}']=this.value">${esc(sessionStorage[key]||'')}</textarea><button onclick="copyMemo()">메모 복사</button></details></div>`
 }
 async function copyMemo(){try{await navigator.clipboard.writeText(document.querySelector('.kit textarea').value);toast('메모를 복사했습니다.')}catch{toast('메모를 직접 선택해 복사해 주세요.')}}
-async function copy(k){try{await navigator.clipboard.writeText($(k).innerText);toast('복사했습니다.')}catch{toast('문장을 선택해 직접 복사해 주세요.')}}
+async function copy(k){studio19.record($(k).innerText);try{await navigator.clipboard.writeText($(k).innerText);toast('복사했습니다.')}catch{toast('문장을 선택해 직접 복사해 주세요.')}}
 function scene(){
  $('finder').value='';$('noResult').hidden=true;menu()
  if(innerWidth<=980)$('layout').className=''
@@ -411,6 +413,7 @@ function scene(){
  const pos=course.design?teachingOrder.indexOf(n):n
  $('foot').innerHTML=admin||st.free?`<button class=line onclick="advanceStage(-1)" ${pos>0?'':'disabled'}>← 이전</button><b>${pos+1} / ${stages.length}</b><button class=green onclick="advanceStage(1)" ${pos<stages.length-1?'':'disabled'}>다음 →</button>`:`진도 ${me?.done.length||0} / ${stages.length}`
  if(!admin&&!screenMode)student()
+ studio19.sceneChanged()
 }
 function go(i){if(!$('board').hidden)return toast('결과 공유를 종료한 뒤 이동할 수 있습니다.');if(!admin&&!st.free&&i===n){$('layout').className='';reflectPanels();return}if(i<0||i>=stages.length)return;$('layout').className='';reflectPanels();if(admin)sendStage(i,st.free);else if(st.free){n=i;scene()}}
 async function sendStage(i,free){await sync({n:i,free})}
@@ -441,12 +444,14 @@ function student(){
 }
 async function complete(){if(practice){me.done=me.done.includes(n)?me.done.filter(x=>x!==n):me.done.concat(n);remember("done",JSON.stringify(me.done));student();return}await sync({done:me.done.includes(n)?me.done.filter(x=>x!==n):[...me.done,n],n})}
 async function answer(){let answer=$('answer').value.trim();if(!answer)return toast('내용을 입력해 주세요.')
+ if(studio19.locked()&&n===36)return toast('제출이 마감되었습니다.')
  if(practice){remember('answer'+n,answer);toast('이 브라우저에 저장했습니다.');return}
  if(course.design&&n===36){try{const link=new URL(answer);if(!['https:','http:'].includes(link.protocol))throw Error()}catch{return toast('공유 링크 전체를 입력해 주세요.')}}
  if(answer&&await sync({answer,n})){toast('응답을 보냈습니다.')}}
 function ask(){if(practice)return;$('box').innerHTML=`<div class=between><h3>도움 요청</h3><button onclick="$('box').close()">닫기 ×</button></div><textarea id=msg rows=3 placeholder="어디에서 막히셨나요?" maxlength=140>${esc(me.help)}</textarea><button class=green onclick="requestHelp(false)">${me.help?'수정':'보내기'}</button>${me.help?'<button onclick="requestHelp(true)">요청 취소</button>':''}`;$('box').showModal()}
 async function requestHelp(cancel){if(practice)return;$('box').close();await sync({help:cancel?'':$('msg').value.trim()||'직접 봐 주세요.'})}
 function roster(users){
+ if(code==="1219")studio19.roster(users)
  const roomHint=$('otherRooms')?.innerHTML
  let sig=n+filter+JSON.stringify(users.map(({seen,...u})=>u));if(sig===last)return;last=sig
  users=users.map(u=>({...u,answer:u.replies?.[n]}));let helped=users.filter(u=>u.help),answers=users.filter(u=>u.answer)

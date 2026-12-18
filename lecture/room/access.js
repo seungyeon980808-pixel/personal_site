@@ -14,9 +14,10 @@ async function verifyLecture(expected){
   const {room,teacher}=JSON.parse(sessionStorage.getItem('lectureAccess')||'{}')
   if(!/^\d{4}$/.test(room)||expected&&room!==expected)return false
   const [app,A,F]=await Promise.all(['app','auth','firestore'].map(m=>import('https://www.gstatic.com/firebasejs/12.14.0/firebase-'+m+'.js')))
-  const instance=app.initializeApp(CONFIG,teacher?'trainingTeacher':'trainingGuest')
+  const personal=!teacher&&room==='1219'&&sessionStorage.personal19
+  const instance=app.initializeApp(CONFIG,teacher?'trainingTeacher':personal||'trainingGuest')
   const auth=A.getAuth(instance)
-  await A.setPersistence(auth,A.browserSessionPersistence)
+  await A.setPersistence(auth,personal?A.browserLocalPersistence:A.browserSessionPersistence)
   await auth.authStateReady()
   if(!auth.currentUser)return false
   const db=F.getFirestore(instance)

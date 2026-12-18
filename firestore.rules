@@ -284,6 +284,10 @@ service cloud.firestore {
             && p.step is int && p.step >= 0 && p.step < 38
             && p.replies is map && p.replies.size() <= 38;
         }
+        function canChangeSubmission() {
+          let state = /databases/$(database)/documents/trainingRooms/1219/runs/$(run)/desk/session;
+          return code != '1219' || !exists(state) || !get(state).data.get('frozen', false);
+        }
         function activity(p,old) {
           let k = string(p.step);
           return (p.get('setup',[]) == old.get('setup',[]) || (p.step == 1 && (roomData().free || roomData().n == 1)))
@@ -292,6 +296,7 @@ service cloud.firestore {
             && p.done.toSet().difference(old.done.toSet()).hasOnly([p.step])
             && old.done.toSet().difference(p.done.toSet()).hasOnly([p.step])
             && p.done.size() == p.done.toSet().size()
+            && (k != '36' || p.replies == old.replies || canChangeSubmission())
             && p.replies.diff(old.replies).affectedKeys().hasOnly([k])
             && p.replies.get(k,'') is string && p.replies.get(k,'').size() <= 180));
         }
@@ -303,6 +308,47 @@ service cloud.firestore {
           && request.resource.data.help == '')
           || (own() && valid(request.resource.data) && activity(request.resource.data,resource.data));
         allow delete: if trainingTeacher() || own();
+      }
+    }
+
+    // 1219 작품집 · 현재 회차 참가자와 강사에게만 공개
+    match /trainingRooms/1219/runs/{run} {
+      function current() {
+        let r = get(/databases/$(database)/documents/trainingRooms/1219).data;
+        return r.open && r.run == run;
+      }
+      function attendee() {
+        return trainingGuest() && exists(/databases/$(database)/documents/trainingRooms/1219/runs/$(run)/participants/$(request.auth.uid));
+      }
+      function readable() { return current() && (trainingTeacher() || attendee()); }
+      function writable() {
+        let state = /databases/$(database)/documents/trainingRooms/1219/runs/$(run)/desk/session;
+        return current() && attendee() && (!exists(state) || get(state).data.get('frozen',false) == false);
+      }
+      function image(s) { return s is string && s.size() <= 165000 && (s == '' || s.matches('data:image/jpeg;base64,[a-zA-Z0-9+/=]+')); }
+      function url(s) { return s is string && s.size() <= 500 && s.matches('https?://[^/ ].*'); }
+      function author(s) { return s == get(/databases/$(database)/documents/trainingRooms/1219/runs/$(run)/participants/$(request.auth.uid)).data.name; }
+      match /desk/session {
+        allow get: if readable();
+        allow create, update: if trainingTeacher() && current();
+      }
+      match /works/{owner} {
+        allow read: if readable();
+        allow create, update: if writable() && owner == request.auth.uid
+          && request.resource.data.keys().hasOnly(['name','title','url','before','cover','original','note','time'])
+          && author(request.resource.data.name) && request.resource.data.time == request.time
+          && request.resource.data.title is string && request.resource.data.title.size() > 0 && request.resource.data.title.size() <= 70
+          && url(request.resource.data.url) && (request.resource.data.before == '' || url(request.resource.data.before))
+          && request.resource.data.note is string && request.resource.data.note.size() <= 350
+          && image(request.resource.data.cover) && image(request.resource.data.original);
+      }
+      match /feedback/{item} {
+        allow read: if readable();
+        allow create: if writable() && request.resource.data.keys().hasOnly(['uid','name','owner','text','image','time'])
+          && author(request.resource.data.name) && request.resource.data.uid == request.auth.uid && request.resource.data.time == request.time
+          && request.resource.data.owner is string && exists(/databases/$(database)/documents/trainingRooms/1219/runs/$(run)/works/$(request.resource.data.owner))
+          && request.resource.data.text is string && request.resource.data.text.size() > 0 && request.resource.data.text.size() <= 500
+          && image(request.resource.data.image);
       }
     }
 
