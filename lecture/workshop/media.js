@@ -184,7 +184,7 @@ function renderSceneSlide(i,idx,tabIdx=0){
     <div class="rawPrompt" id="req"></div>
     <div class="rawFoot">
      <button type="button" class="green" id="copyRaw">프롬프트 복사</button>
-     <div class="rawLinks"><a href="${drive}" target="_blank" rel="noopener">연수 자료 폴더 ↗</a><a href="${guidePDF}" target="_blank" rel="noopener">가이드북 PDF ↗</a><button type="button" class="rawGhost" onclick="starter()">오프라인 시안 열기</button></div>
+     <div class="rawLinks"><a href="${winter()?kitHub:drive}" target="_blank" rel="noopener">연수 자료 폴더 ↗</a><a href="${guidePDF}" target="_blank" rel="noopener">가이드북 PDF ↗</a><button type="button" class="rawGhost" onclick="starter()">오프라인 시안 열기</button></div>
     </div>
    </div>`
    const inp=$('folderUrl'),req=$('req')
@@ -192,9 +192,14 @@ function renderSceneSlide(i,idx,tabIdx=0){
    const build=()=>{
     const link=inp.value.trim()
     remember('folderLink',link)
-    const body='이 폴더 안의 가이드북 PDF, DESIGN.md 양식, 학교 마크, 서울특별시교육청 AI 생성 마크를 활용해 우리 학교 선생님들이 원문을 쉽게 찾을 수 있는 웹사이트를 만들어 줘. 링크를 공유했을 때 대표 이미지가 보이도록 썸네일 이미지(og.png 또는 SVG)와 og:image·og:title 메타 태그도 함께 만들어 넣고, 브라우저에서 바로 열 수 있는 index.html 파일로 구성해 줘.'
+    const body=winter()?'이 폴더 안의 가이드라인 PDF 원문을 검색하고 실제 쪽으로 이동하는 웹사이트를 index.html로 만들어 줘. 교육청 로고와 AI 생성 마크, 학교 교표가 있으면 함께 사용해 줘. 원본 파일은 보존해 줘.':'이 폴더 안의 가이드북 PDF, DESIGN.md 양식, 학교 마크, 서울특별시교육청 AI 생성 마크를 활용해 우리 학교 선생님들이 원문을 쉽게 찾을 수 있는 웹사이트를 만들어 줘. 링크를 공유했을 때 대표 이미지가 보이도록 썸네일 이미지(og.png 또는 SVG)와 og:image·og:title 메타 태그도 함께 만들어 넣고, 브라우저에서 바로 열 수 있는 index.html 파일로 구성해 줘.'
     plainPrompt=(link?`[자료 폴더] ${link}\n`:'')+body
     req.innerHTML=`<div class="rawLine ${link?'filled':''}">[자료 폴더] ${esc(link||'여기에 위에서 입력한 폴더 링크가 자동으로 들어갑니다')}</div><p>${esc(body)}</p>`
+   }
+   if(winter()){
+    j.querySelector('.rawInputRow').hidden=true
+    inp.value=kitName()
+    $('talk').querySelector('.talkBody>p').textContent='AI 코딩 도구에서 실습 폴더를 열고 아래 요청문을 붙여 넣으세요.'
    }
    inp.oninput=build;build()
    $('rawSample').onclick=()=>{inp.value='https://drive.google.com/drive/folders/1217_디자인연수';build();inp.focus()}
@@ -520,7 +525,7 @@ function renderManifest(items){
  if(n===17){
   box.innerHTML=`<div class="mfStats"><div><small>UX 원칙</small><b>${ux}개</b></div><div><small>UI 요소</small><b>${ui}개</b></div><div><small>기법·스킬</small><b>${fx}개</b></div></div>${tags}`
  }else if(n===21){
-  box.innerHTML=`<div class="mfFolder"><div class="mfTree"><small>작업 폴더 구성</small><ul><li><b>index.html</b><span>1차시 첫 시안</span></li><li><b>guideline.pdf</b><span>84쪽 가이드라인 원문</span></li><li class="hi"><b>DESIGN.md</b><span>내 디자인 규칙 ${items.length}개</span></li></ul></div><div class="mfPreview"><small>DESIGN.md에 담길 핵심</small><p>${esc(recall(3)||'처음 발견한 불편 기록이 여기에 포함됩니다.')}</p>${tags}</div></div>`
+  box.innerHTML=`<div class="mfFolder"><div class="mfTree"><small>작업 폴더 구성</small><ul><li><b>index.html</b><span>1차시 첫 시안</span></li><li><b>${winter()?kitFiles[0][0]:'guideline.pdf'}</b><span>84쪽 가이드라인 원문</span></li><li class="hi"><b>DESIGN.md</b><span>내 디자인 규칙 ${items.length}개</span></li></ul></div><div class="mfPreview"><small>DESIGN.md에 담길 핵심</small><p>${esc(recall(3)||'처음 발견한 불편 기록이 여기에 포함됩니다.')}</p>${tags}</div></div>`
  }else{
   box.innerHTML=`<div class="mfFinal"><div><small>1차시 처음 발견한 불편</small><b>${esc(recall(3)||'기록 없음')}</b></div><div><small>최종 확정 규칙</small><b>${items.length}개 항목</b></div></div>${tags}`
  }

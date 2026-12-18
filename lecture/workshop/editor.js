@@ -1,7 +1,8 @@
-const designNumber='1216'
+let designNumber=pathCodeForEdition()
+function pathCodeForEdition(){return new URLSearchParams(location.search).get('room')==='1216'?'1216':'1219'}
 let currentMaterial={},materialVersion=''
 window.currentPrompt=i=>currentMaterial['e'+i]?.prompt
-const draftKey=()=> 'lecture.design.edits.v1.'+auth.currentUser.uid
+const draftKey=()=> 'lecture.design.edits.v1.'+auth.currentUser.uid+(designNumber==='1219'?'.1219':'')
 function readDraft(){return JSON.parse(localStorage.getItem(draftKey())||'{}')}
 function publicEdits(data){
  const output={}
@@ -34,9 +35,10 @@ function chooseMode(){
 function courseList(editing){
  card(`<button class="gh" onclick="chooseMode()">← 모드 선택</button>
  <h1>내 연수</h1><p>${editing?'수정할 강의안을 선택하세요.':'진행할 연수를 선택하세요.'}</p>
- <div class="modeCards">${Object.entries(catalog).filter(([,c])=>!editing||c.design).map(([key,c])=>`<button data-course="${esc(key)}"><b>${esc(c.title)}</b><small>${esc(c.org)} · ${c.sessions}차시</small></button>`).join('')}</div>`)
+ <div class="modeCards">${['1219','1216'].map(number=>`<button data-course="design" data-edition="${number}"><b>${number} · ${esc(catalog.design.title)}</b><small>${esc(catalog.design.org)} · 3차시</small></button>`).join('')}</div>`)
  for(const btn of document.querySelectorAll('[data-course]'))btn.onclick=async()=>{
   try{
+   designNumber=btn.dataset.edition
    if(editing){waitingRoom('강의안 불러오는 중');await openEditor()}
    else await manageCourseRoom(btn.dataset.course)
   }catch(e){issue(e);courseList(editing);$('status').textContent='연수를 열 수 없습니다. 계정 권한과 연결을 확인해 주세요.'}
@@ -47,11 +49,11 @@ async function openEditor(){
  if(!assignment.exists())throw Error('no course')
  const data=readDraft()
  $('app').innerHTML=`<div id="editDesk">
- <div class="editBar"><button id="exitEdit">← 모드 선택</button><strong>강의안 수정</strong><small id="saved" role="status">이 브라우저에 자동 저장</small><button class="green" id="applyLive">진행 중인 연수에 반영</button></div>
+ <div class="editBar"><button id="exitEdit">← 모드 선택</button><strong>${designNumber} 강의안 수정</strong><small id="saved" role="status">이 브라우저에 자동 저장</small><button class="green" id="applyLive">진행 중인 연수에 반영</button></div>
  <section id="fields"><label>편집할 장면<select id="pickScene"></select></label>
  <div id="copyFields"></div><button id="resetScene">이 장면 원래대로</button>
  <p>저장한 수정본은 이 브라우저에서 새 연수를 시작할 때 적용됩니다. 강사용 메모는 수강생에게 공유되지 않습니다.</p></section>
- <iframe title="수강생 화면 미리보기" id="editFrame" name="material-preview" src="?practice&editPreview"></iframe></div>`
+ <iframe title="수강생 화면 미리보기" id="editFrame" name="material-preview" src="?practice&editPreview&edition=${designNumber}"></iframe></div>`
  const frame=$('editFrame'),pick=$('pickScene')
  let items={},savingFailed=false
  $('exitEdit').onclick=()=>{if(!savingFailed||confirm('저장되지 않은 내용이 있습니다. 나갈까요?'))chooseMode()}
@@ -68,8 +70,8 @@ async function openEditor(){
     const previous=(await tx.get(live)).data()||{}
     tx.set(live,{...previous,material,version})
    })
-   $('saved').textContent='1216 연수에 반영했습니다.'
-  }catch(err){$('saved').textContent=err.message==='inactive'?'진행 중인 1216 연수가 없습니다.':'반영 실패 · 연결과 권한을 확인하세요.'}
+   $('saved').textContent=designNumber+' 연수에 반영했습니다.'
+  }catch(err){$('saved').textContent=err.message==='inactive'?designNumber+' 연수가 열려 있지 않습니다.':'반영 실패 · 연결과 권한을 확인하세요.'}
   finally{b.disabled=false}
  }
  function save(){

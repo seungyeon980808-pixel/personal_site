@@ -74,6 +74,7 @@ window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===
 function exportDesign(){
  syncWorkshop()
  if(!labRef()?.cartData)return toast('실습실을 여는 중입니다.')
+ if(winter())return designDialog()
  $('box').innerHTML='<div class="between"><h3>DESIGN.md</h3><button onclick="$(\'box\').close()">닫기</button></div><textarea id="resultMD" rows="14" aria-label="디자인 지침"></textarea><div class="between"><small>편집한 내용은 이번 파일에 반영됩니다.</small><button id="downloadMD" class="green">파일 받기</button></div>'
  $('resultMD').value=labRef().cartData().md
  $('downloadMD').onclick=()=>{let a=document.createElement('a');a.download='DESIGN.md';a.href=URL.createObjectURL(new Blob([$('resultMD').value],{type:'text/markdown;charset=utf-8'}));a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)}
@@ -230,6 +231,11 @@ function teach(){
    ['작업 폴더 만들기','바탕화면에 오늘 실습할 빈 폴더를 하나 만듭니다.',[]],
    ['배포 계정 확인','완성한 사이트를 링크로 공유할 GitHub 등에 로그인합니다.',[['GitHub','https://github.com/']]]
   ]
+  if(winter()){
+   items[1]=['가이드북과 마크 확인','작업 폴더 안의 PDF와 마크를 확인하세요.',[]]
+   items[2]=['작업 폴더 준비','AI 코딩 도구에서 내 폴더를 여세요.',[]]
+   t.querySelector('.talkBody>p').textContent='AI 도구와 GitHub에 로그인하고 실습 자료를 한 번에 받으세요.'
+  }
   const disabled=admin||screenMode
   const savedSetup=practice?JSON.parse(recall('prepSetup')||'[]'):(me?.setup||[])
   j.innerHTML=`<div class="prepProgress"><span id="prepCount">0 / 4 준비 완료</span><i class="prepTrack"><b id="prepFill"></b></i></div><div class="prepCards">${items.map(([t,d,links],idx)=>`<div class="prepCard"><label class="prepCheck"><input type="checkbox" data-prep="${idx}" ${savedSetup.includes(idx)?'checked':''} ${disabled?'disabled':''}><span class="prepBox" aria-hidden="true">✓</span><span class="prepText"><b>${t}</b><small>${d}</small></span></label>${links.length?`<div class="prepLinks">${links.map(([ln,lu])=>`<a href="${lu}" target="_blank" rel="noopener">${ln} ↗</a>`).join('')}</div>`:''}</div>`).join('')}</div>${practice?'':'<p role="status" id="prepStatus" class="prepLiveNote"></p>'}`
@@ -244,6 +250,13 @@ function teach(){
    else if(typeof sendSetup==='function')sendSetup()
   }
   boxes.forEach(b=>b.onchange=()=>updatePrep(true))
+  if(winter()){
+   if(disabled)j.insertAdjacentHTML('afterbegin','<p>수강생 화면에서 내 작업 폴더 만들기를 누르고 저장 위치를 선택하세요.</p>')
+   else{
+    const panel=document.createElement('div');j.prepend(panel)
+    kitPanel(panel,()=>{boxes[2].checked=true;updatePrep(true)})
+   }
+  }
   updatePrep(false)
   if(!practice)showSetup()
  }
@@ -365,7 +378,11 @@ function teach(){
   j.insertAdjacentHTML('afterbegin',`<div class="quickChips"><small>적용할 학교 자료 고르기 (눌러서 요청문 전환)</small><div>${docs.map(([t],k)=>`<button type="button" class="chipBtn" data-doc="${k}">${t}</button>`).join('')}</div></div>`)
   j.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{const req=$('req');if(req)req.textContent=docs[Number(b.dataset.doc)][1]})
  }
- if([17,21,32].includes(n))j.innerHTML='<button class="green" onclick="exportDesign()">DESIGN.md 만들기</button>'
+ if([17,21,32].includes(n)&&(!winter()||n===21))j.innerHTML='<button class="green" onclick="exportDesign()">DESIGN.md 만들기</button>'
+ if(winter()&&[17,21,32,37].includes(n)){
+  const title=['선택한 디자인 확인','작업 폴더에 DESIGN.md 저장','최종 디자인 지침 검토','내 사이트 돌아보기'][[17,21,32,37].indexOf(n)]
+  if(n!==37)t.querySelector('.talkBody>p').textContent=title+' · 오른쪽 내 디자인에서 선택한 규칙을 관리하세요.'
+ }
  if(n===27)j.innerHTML='<ol class="deploySteps"><li><b>파일 모으기</b><span>작업 폴더에 index.html과 사용한 자료 파일을 모읍니다.</span></li><li><b>GitHub Pages 설정</b><span>공개 저장소에 올리고 Settings → Pages에서 배포 브랜치를 지정합니다.</span></li><li><b>외부 기기 확인</b><span>생성된 주소를 휴대폰에서 직접 열어 봅니다.</span></li></ol>'+resource('GitHub Pages 안내','https://docs.github.com/ko/pages')
  if(n===28){
   j.innerHTML=`<div class="missionCard">
@@ -461,7 +478,7 @@ function teach(){
   boxes.forEach(b=>b.onchange=syncChk);syncChk()
  }
  if(n===36&&!screenMode){
-  const roomId=(code&&/^\d{4}$/.test(code))?code:'1216'
+  const roomId=winter()?"1219":(code&&/^\d{4}$/.test(code))?code:'1216'
   const shareUrl='share.html?room='+encodeURIComponent(roomId)
   const learner=!practice&&!admin&&!trial
   const defaultName=(!practice&&!admin&&me?.name)?label(me):(recall('shareName')||localStorage.getItem('lecture.share.name')||'')
@@ -539,7 +556,7 @@ function teach(){
  }
  if(n===37){
   const items=labRef()?.cartData?.().items||[]
-  const shareUrl='share.html'+(code&&/^\d{4}$/.test(code)?'?room='+encodeURIComponent(code):'')
+  const shareUrl=winter()?'share.html?room=1219':'share.html'+(code&&/^\d{4}$/.test(code)?'?room='+encodeURIComponent(code):'')
   j.innerHTML=`<div class="finishSummary">
    <div><small>처음 발견한 불편</small><b>${esc(recall(3)||'아직 기록 전')}</b></div>
    <div><small>담은 디자인 규칙</small><b>${items.length}개 항목</b></div>
@@ -547,6 +564,7 @@ function teach(){
   </div>
   <div class="finishActs"><button class="green" onclick="exportDesign()">내 DESIGN.md 받기</button><a class="osOpen" href="${shareUrl}" target="_blank" rel="noopener">완성작 공유실 보기 ↗</a><button onclick="showSources()">참고한 디자인 사이트</button></div>`
  }
+ if(winter()&&n===37)j.querySelector('[onclick="exportDesign()"]')?.remove()
  enrichScene(n,j)
 }
 function attendance(j){
@@ -689,6 +707,15 @@ function activeScale(){return document.body.classList.contains('pptMode')?pptSca
 function applyScale(){
  const z=activeScale()
  const pct=Math.round(z*100)+'%'
+ if(winter()){
+  const card=$('schoolCard')
+  if(card)card.style.setProperty('--lecture-size',String(z))
+  const root=labRef()?.document?.documentElement
+  if(root){root.style.zoom=String(z);root.ownerDocument.body.style.height=(100/z)+"dvh"}
+  if($('zoomVal'))$('zoomVal').textContent=Math.round(userScale*100)+'%'
+  if($('pptZoomVal'))$('pptZoomVal').textContent=Math.round(pptScale*100)+'%'
+  return
+ }
  if($('schoolCard'))$('schoolCard').style.setProperty('--slide-zoom',String(z))
  if($('zoomVal'))$('zoomVal').textContent=Math.round(userScale*100)+'%'
  if($('pptZoomVal'))$('pptZoomVal').textContent=Math.round(pptScale*100)+'%'

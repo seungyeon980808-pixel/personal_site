@@ -72,9 +72,11 @@ function replaceMark(){
    reset()
   }catch{hint.textContent='20MB 이하의 PNG, JPG, WebP 사진을 선택하세요.'}
  }
+ box.ondragover=e=>e.preventDefault()
+ box.ondrop=e=>{e.preventDefault();if(e.dataTransfer.files[0])read(e.dataTransfer.files[0])}
  $('pickFile').onchange=e=>read(e.target.files[0])
  box.onpaste=e=>{const file=e.clipboardData.files[0];if(file){e.preventDefault();read(file)}}
- box.onclose=()=>{version++;source?.close();box.onpaste=box.onclose=null;box.innerHTML=''}
+ box.onclose=()=>{version++;source?.close();box.ondragover=box.ondrop=box.onpaste=box.onclose=null;box.innerHTML=''}
  const point=e=>{
   const r=canvas.getBoundingClientRect()
   return [[e.clientX-r.left,r.width,canvas.width],[e.clientY-r.top,r.height,canvas.height]].map(([v,size,max])=>Math.round(Math.max(0,Math.min(1,v/size))*max))

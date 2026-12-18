@@ -41,7 +41,7 @@ async function teacherStart(){
   return authGate(e.code==='permission-denied'?'강사 권한이 없는 계정입니다.':'강사 권한을 확인할 수 없습니다. 다시 시도해 주세요.')
  }
  if(pathCode&&/^\d{4}$/.test(pathCode)){
-  code=pathCode
+  code=pathCode;designNumber=code
   const current=await loadRoom(code)
   if(current){
    if(hostView)return reviewDesk()
@@ -53,6 +53,7 @@ async function teacherStart(){
 }
 async function manageCourseRoom(key=new URLSearchParams(location.search).get('course')||'design'){
  if(!Object.hasOwn(catalog,key))return chooseMode()
+ if(!['1216','1219'].includes(designNumber))designNumber='1219'
  waitingRoom(catalog[key].title)
  const selected=catalog[key]
  const get=async(collection,id)=>(await F.getDocFromServer(F.doc(db,collection,id))).data()
@@ -69,7 +70,7 @@ async function manageCourseRoom(key=new URLSearchParams(location.search).get('co
  <div class="courseNumber"><span>연수 번호</span><strong>${number}</strong></div>
  <h1>${esc(selected.title)}</h1>
  <p class="courseMeta">${esc(selected.org)} · ${selected.sessions}차시</p>
- <div class="courseState">${active?'진행 중 · '+ (selected.design?displayNumber(active.n):active.n+1)+'장 · '+esc(selected.topics[active.n]):'시작 전 · 새 회차는 빈 명단으로 시작합니다.'}</div>
+ <div class="courseState">${active?(number==='1219'&&active.free?'자유 입장 · ':'진행 중 · ')+ (selected.design?displayNumber(active.n):active.n+1)+'장 · '+esc(selected.topics[active.n]):'시작 전 · 새 회차는 빈 명단으로 시작합니다.'}</div>
  <button id="openCourse" class="green full">${active?'강의 이어가기':'연수 시작'}</button>
  <button id="shareCourse" class="full space">수강생 초대 링크 복사</button>
  <button class="btn gh full space" onclick="logout()">로그아웃</button></div>`)
@@ -145,6 +146,7 @@ async function register(withLogo){
   if(old.exists())await F.updateDoc(myRef,data)
   else await F.setDoc(myRef,{...data,done:[],help:'',step:0,replies:{}})
   logo=withLogo?marks[idx]||'':''
+  if(winter()&&logo)try{localStorage.setItem(markKey(),logo)}catch{}
   sessionStorage.setItem('trainingRoom',code)
   history.replaceState(null,'','?join='+code)
   sessionStorage.setItem('trainingLogo',logo)
@@ -233,6 +235,11 @@ async function leave(){
  await A.signOut(auth);location.replace('./')
 }
 async function endRoom(){
+ if(winter()){
+  if(!confirm('실시간 진행을 마치고 자유 복습으로 전환할까요? 코드로 계속 입장할 수 있습니다.'))return
+  if(await sync({n:0,free:true}))location.replace('?teacher')
+  return
+ }
  if(!confirm('모든 수강생의 연수 참여를 종료할까요? 제출 기록은 저장됩니다.'))return
  try{await F.updateDoc(roomRef,{open:false})}catch(e){issue(e);toast('종료하지 못했습니다.')}
 }
