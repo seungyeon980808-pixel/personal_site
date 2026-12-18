@@ -74,7 +74,7 @@ async function manageCourseRoom(key=new URLSearchParams(location.search).get('co
  <button id="openCourse" class="green full">${active?'강의 이어가기':'연수 시작'}</button>
  <button id="shareCourse" class="full space">수강생 초대 링크 복사</button>
  <button class="btn gh full space" onclick="logout()">로그아웃</button></div>`)
- $('shareCourse').onclick=()=>copyCode(publicLink+'?join='+number)
+ $('shareCourse').onclick=()=>copyCode(publicLink)
  $('openCourse').onclick=async e=>{
   const button=e.currentTarget
   button.disabled=true
@@ -148,7 +148,7 @@ async function register(withLogo){
   logo=withLogo?marks[idx]||'':''
   if(winter()&&logo)try{localStorage.setItem(markKey(),logo)}catch{}
   sessionStorage.setItem('trainingRoom',code)
-  history.replaceState(null,'','?join='+code)
+  history.replaceState(null,'','?resume')
   sessionStorage.setItem('trainingLogo',logo)
   connect()
  }catch(e){issue(e);toast('등록하지 못했습니다. 연수 코드와 연결을 확인해 주세요.');$('join').disabled=false}
@@ -170,7 +170,10 @@ function connect(){
  function render(force){
   if(!st||(!admin&&!screenMode&&!me))return
   const first=!$('layout')
-  if(first)shell()
+  if(first){
+   if(!trial&&!localReview)sessionStorage.setItem('lectureAccess',JSON.stringify({room:code,teacher:admin||screenMode}))
+   shell()
+  }
   if(first||force){
    if($('box').open&&$('box').querySelector('.dict'))$('box').close()
    if(first||admin||screenMode||!st.free)n=st.n
@@ -232,7 +235,7 @@ async function leave(){
  stopLive()
  try{await F.updateDoc(myRef,{present:false,seen:F.serverTimestamp()})}catch(e){issue(e)}
  sessionStorage.removeItem('trainingRoom');sessionStorage.removeItem('trainingLogo')
- await A.signOut(auth);location.replace('./')
+ sessionStorage.removeItem("lectureAccess");await A.signOut(auth);location.replace('./')
 }
 async function endRoom(){
  if(winter()){
@@ -244,7 +247,7 @@ async function endRoom(){
  try{await F.updateDoc(roomRef,{open:false})}catch(e){issue(e);toast('종료하지 못했습니다.')}
 }
 async function logout(){
- stopLive();await A.signOut(auth);top.location.replace('?teacher')
+ stopLive();sessionStorage.removeItem("lectureAccess");await A.signOut(auth);top.location.replace('?teacher')
 }
 async function startLive(){
  if(trial){uid='trial';setCourse(meta);updateTrial();return}
@@ -257,23 +260,10 @@ async function startLive(){
  await auth.authStateReady()
  db=F.getFirestore(instance)
  if(teacher)return teacherStart()
- const invite=new URLSearchParams(location.search).get('join')
- if(auth.currentUser&&sessionStorage.trainingRoom&&invite===sessionStorage.trainingRoom){
+ const resume=new URLSearchParams(location.search).has('resume')
+ if(auth.currentUser&&resume&&sessionStorage.trainingRoom){
   code=sessionStorage.trainingRoom;uid=auth.currentUser.uid;logo=sessionStorage.trainingLogo||''
   try{if(await loadRoom(code)&&(await F.getDocFromServer(myRef)).exists())return connect()}catch(e){issue(e)}
  }
- if(!$('code'))entry()
- if(invite&&/^\d{4}$/.test(invite)){
-  $('code').value=invite
-  await enterRoom()
- }
+ if(!document.getElementById('code'))entry()
 }
-const CONFIG = {
-  apiKey: "AIzaSyAbHRNi10RttJNoLJCuxZQHucwp5Vttn90",
-  authDomain: "edunote-96bd7.firebaseapp.com",
-  projectId: "edunote-96bd7",
-  storageBucket: "edunote-96bd7.firebasestorage.app",
-  messagingSenderId: "769455023609",
-  appId: "1:769455023609:web:3cdaa733ef3bf47aaa0928",
-  measurementId: "G-X5PJX6XHYP",
-};

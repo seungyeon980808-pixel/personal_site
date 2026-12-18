@@ -1,4 +1,4 @@
-const editingPreview=self!==top&&window.name==='material-preview'
+const editingPreview=self!==top&&window.name==='material-preview'&&parent.document.getElementById('editFrame')===window.frameElement
 const practice=(self===top||editingPreview)&&new URLSearchParams(location.search).has('practice')&&!['teacher','screen'].some(k=>new URLSearchParams(location.search).has(k))
 const labRef=()=>$('labFrame')?.contentWindow
 const guidePDF='/lecture/design/assets/oneshot/guideline.pdf'
@@ -479,13 +479,13 @@ function teach(){
  }
  if(n===36&&!screenMode){
   const roomId=winter()?"1219":(code&&/^\d{4}$/.test(code))?code:'1216'
-  const shareUrl='share.html?room='+encodeURIComponent(roomId)
+  const shareUrl='share.html'
   const learner=!practice&&!admin&&!trial
   const defaultName=(!practice&&!admin&&me?.name)?label(me):(recall('shareName')||localStorage.getItem('lecture.share.name')||'')
   j.innerHTML=`<div class="submitPractice">
    <div class="spHero">
     <b>배포한 웹사이트 주소</b>
-    <a class="osPrimary" href="${shareUrl}" target="_blank" rel="noopener">공유실 보기 ↗</a>
+    <a class="osPrimary" href="${shareUrl}" target="_blank" rel="opener">공유실 보기 ↗</a>
    </div>
    <form class="spForm" id="directShareForm">
     <input id="dsUrl" type="text" inputmode="url" autocapitalize="none" spellcheck="false" required aria-label="배포한 웹사이트 주소" placeholder="https://username.github.io/guidebook/" value="${esc(recall(36)||me?.replies?.[36]||'')}">
@@ -546,7 +546,7 @@ function teach(){
     }catch{}
     remember('shareName',who);remember(36,validUrl)
     const sent=!learner||(n===36&&await sync({answer:validUrl,n:36}))
-    stat.innerHTML=`✓ <b>공유실에 등록되었습니다!</b> <a href="${shareUrl}" target="_blank" rel="noopener">내 작품과 피드백 보러 가기 ↗</a>`
+    stat.innerHTML=`✓ <b>공유실에 등록되었습니다!</b> <a href="${shareUrl}" target="_blank" rel="opener">내 작품과 피드백 보러 가기 ↗</a>`
     if(!sent)stat.append(' 강사에게는 전송되지 않았습니다. 강사에게만 제출을 눌러 주세요.')
    }catch(err){
     console.warn('direct share error:',err)
@@ -556,13 +556,13 @@ function teach(){
  }
  if(n===37){
   const items=labRef()?.cartData?.().items||[]
-  const shareUrl=winter()?'share.html?room=1219':'share.html'+(code&&/^\d{4}$/.test(code)?'?room='+encodeURIComponent(code):'')
+  const shareUrl='share.html'
   j.innerHTML=`<div class="finishSummary">
    <div><small>처음 발견한 불편</small><b>${esc(recall(3)||'아직 기록 전')}</b></div>
    <div><small>담은 디자인 규칙</small><b>${items.length}개 항목</b></div>
    <div><small>달라진 행동</small><b>${esc(recall(31)||'전후 비교에서 기록해 보세요')}</b></div>
   </div>
-  <div class="finishActs"><button class="green" onclick="exportDesign()">내 DESIGN.md 받기</button><a class="osOpen" href="${shareUrl}" target="_blank" rel="noopener">완성작 공유실 보기 ↗</a><button onclick="showSources()">참고한 디자인 사이트</button></div>`
+  <div class="finishActs"><button class="green" onclick="exportDesign()">내 DESIGN.md 받기</button><a class="osOpen" href="${shareUrl}" target="_blank" rel="opener">완성작 공유실 보기 ↗</a><button onclick="showSources()">참고한 디자인 사이트</button></div>`
  }
  if(winter()&&n===37)j.querySelector('[onclick="exportDesign()"]')?.remove()
  enrichScene(n,j)

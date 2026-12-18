@@ -170,7 +170,7 @@ function startPreview(){
 function optionsMenu(){
  $('box').innerHTML=`<div class=between><h3>연수실 설정</h3><button onclick="$('box').close()">닫기</button></div><div class="prefs"><label>화면 모드 ${modeSelect()}</label>
  ${course.design?winter()?resource('1219 연수 자료',kitHub):resource('구글 드라이브 자료',drive):''}<button onclick="$('box').close();document.fullscreenElement?document.exitFullscreen():document.documentElement.requestFullscreen?.()">전체 화면 전환</button>
- ${practice?"":localReview?"":admin?`<a href="?teacher" target=_top>내 연수</a><button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink+'?join='+code)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test">화면 전환 테스트</a><button onclick="endRoom()">${winter()?"복습 모드로 전환":"연수 종료"}</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
+ ${practice?"":localReview?"":admin?`<a href="?teacher" target=_top>내 연수</a><button onclick="copyCode('${code}')">연수 코드 ${code} 복사</button>${resource('발표 화면','?screen&room='+code)}<button onclick="copyCode(publicLink)">수강생 링크 복사</button><a target=_top href="?teacher&room=${code}&test">화면 전환 테스트</a><button onclick="endRoom()">${winter()?"복습 모드로 전환":"연수 종료"}</button><button onclick="logout()">로그아웃</button>`:trial?'':'<button onclick="$(\'box\').close();leave()">나가기</button>'}</div>`
  $('box').showModal()
 }
 window.simulatedPerson=trialPerson
@@ -260,7 +260,7 @@ function shell(){
  if(!practice)startPolls()
 }
 const guide='/lecture/design/'
-const resource=(text,url)=>`<a class=line href="${url}" rel=noopener target=_blank>${text} ↗</a>`
+const resource=(text,url)=>`<a class=line href="${url}" rel="${url===kitHub?"opener":"noopener"}" target=_blank>${text} ↗</a>`
 const chapters=[[0,2,'시작하기'],[2,18,'1차시 · 보는 눈'],[18,28,'2차시 · 고치는 손'],[28,38,'3차시 · 검토와 배포']]
 const chapter=i=>chapters.find(([a,b])=>a<=i&&i<b)
 function lesson(){
@@ -432,7 +432,7 @@ function student(){
    <textarea rows=4 id=answer placeholder="${practice?'메모를 적으면 이 장면에 자동 보관됩니다.':'강사에게만 보입니다.'}" maxlength=180 oninput="${practice?'remember(\'answer\'+n,this.value);if($(\'memoState\'))$(\'memoState\').textContent=this.value.trim()?\'✓ 자동 저장됨\':\'입력하면 자동 저장\'':'(trial?trialDraft:sessionStorage)[\'reply\'+uid+activeRoom?.run+code+\'-\'+n]=this.value'}">${esc((trial?trialDraft:sessionStorage)['reply'+uid+activeRoom?.run+code+'-'+n]??me.replies[n]??'')}</textarea>
    <div class="stuReplyFoot">${practice?'<button class="stuSendBtn" onclick="copyCode($(\'answer\').value)">메모 복사</button>':'<button class="stuSendBtn" onclick="answer()">'+(me.replies[n]?'응답 수정':'보내기')+'</button>'}</div>
   </section>
-  ${course.design?`<section class="stuQuick"><a class="stuLink" href="${guidePDF}" target="_blank" rel="noopener"><span>가이드라인 원문 PDF</span><i>↗</i></a><a class="stuLink" href="${winter()?kitHub:drive}" target="_blank" rel="noopener"><span>${winter()?"1219 연수 자료":"연수 자료 폴더 (Drive)"}</span><i>↗</i></a></section>`:''}
+  ${course.design?`<section class="stuQuick"><a class="stuLink" href="${guidePDF}" target="_blank" rel="noopener"><span>가이드라인 원문 PDF</span><i>↗</i></a><a class="stuLink" href="${winter()?kitHub:drive}" target="_blank" rel="${winter()?"opener":"noopener"}"><span>${winter()?"1219 연수 자료":"연수 자료 폴더 (Drive)"}</span><i>↗</i></a></section>`:''}
  </div><div class=bottom><div class=support><button class="full line" onclick="ask()">${me.help?'도움 요청 확인':'도움 요청 · 문제 신고'}</button></div><button class="smallBtn full" onclick="panel('right')">강의로 돌아가기</button></div>`
  if(practice){
   $('answer').value=recall('answer'+n)
@@ -472,10 +472,10 @@ function dress(){
 }
 new MutationObserver(dress).observe(document.body,{childList:true,subtree:true});
 if(!practice&&!localReview&&!trial){
- if(!admin&&!screenMode&&!location.search.includes('join='))entry()
+ if(!admin&&!screenMode&&!new URLSearchParams(location.search).has('resume'))entry()
  else waitingRoom('연수실에 연결하고 있습니다')
 }
-const liveReady=(practice?Promise.resolve().then(runPractice):localReview?Promise.resolve().then(startPreview):startLive()).catch(e=>{issue(e);card('<h1>연결을 확인해 주세요</h1><button class=btn onclick="location.reload()">다시 연결</button>')})
+const liveReady=(practice?(editingPreview?Promise.resolve().then(runPractice):requireLecture(new URLSearchParams(location.search).get('edition')).then(ok=>{if(ok)runPractice()})):localReview?Promise.resolve().then(startPreview):startLive()).catch(e=>{issue(e);card('<h1>연결을 확인해 주세요</h1><button class=btn onclick="location.reload()">다시 연결</button>')})
 
 function dictionary(){
  const groups=['열자마자 · 오시선명','찾을 때 · 묶펼익통','누를 때 · 즉대신안','막힐 때 · 출유취엄']

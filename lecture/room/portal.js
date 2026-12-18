@@ -10,7 +10,7 @@ function entry(){
  $('app').innerHTML=`<div class="schoolGate"><form id="entryCode" onsubmit="enterRoom(event)">
  <h1>게으른교사의 연수실</h1><label for="code">코드 네 자리를 입력하면 연수 정보가 열립니다.</label>
  <div class="codeLine"><input id="code" aria-label="연수 코드" inputmode="numeric" maxlength="4" pattern="[0-9]{4}" required autocomplete="off"></div>
- <button hidden id="unlock">확인</button><div role="status" id="status"></div><a class="kitHubLink" href="kit/">연수 자료 모음 ↗</a></form></div>`
+ <button hidden id="unlock">확인</button><div role="status" id="status"></div></form></div>`
  $('code').oninput=e=>{
   const el=e.target
   el.value=el.value.replace(/[^0-9]/g,'')

@@ -184,7 +184,7 @@ function renderSceneSlide(i,idx,tabIdx=0){
     <div class="rawPrompt" id="req"></div>
     <div class="rawFoot">
      <button type="button" class="green" id="copyRaw">프롬프트 복사</button>
-     <div class="rawLinks"><a href="${winter()?kitHub:drive}" target="_blank" rel="noopener">연수 자료 폴더 ↗</a><a href="${guidePDF}" target="_blank" rel="noopener">가이드북 PDF ↗</a><button type="button" class="rawGhost" onclick="starter()">오프라인 시안 열기</button></div>
+     <div class="rawLinks"><a href="${winter()?kitHub:drive}" target="_blank" rel="${winter()?"opener":"noopener"}">연수 자료 폴더 ↗</a><a href="${guidePDF}" target="_blank" rel="noopener">가이드북 PDF ↗</a><button type="button" class="rawGhost" onclick="starter()">오프라인 시안 열기</button></div>
     </div>
    </div>`
    const inp=$('folderUrl'),req=$('req')
