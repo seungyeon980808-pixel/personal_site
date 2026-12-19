@@ -55,6 +55,37 @@ const prep19=(()=>{
   $('prepStandby').hidden=started
   $('prepNext').textContent=$('prepMeter').value===5?'준비 완료 · 강의 시작하기':'준비 건너뛰고 강의 보기'
  }
+ const entry='https://www.psy.ai.kr/lecture/'
+ const joinHelp='연수 코드 <b>1219</b>를 입력하고 학교의 정식 명칭을 검색해 선택하세요. 이름을 적고 <b>등록 정보 확인</b>을 누른 뒤 학교와 교표를 확인하고 입장하세요.'
+ const folderHelp='<p><b>폴더로 저장</b>　내 작업 폴더 만들기를 누르고 바탕화면을 선택하세요. 저장 위치를 고르면 개인 폴더가 자동으로 생깁니다. 선택이 막히면 ZIP으로 받으세요.</p>'+
+  '<p><b>Windows에서 ZIP 풀기</b>　파일 탐색기 → 다운로드 → 받은 ZIP을 오른쪽 클릭 → 모두 압축 풀기 → 바탕화면을 대상으로 선택합니다.</p>'+
+  '<p><b>Mac에서 ZIP 풀기</b>　Finder → 다운로드에서 ZIP을 두 번 클릭하고 풀린 폴더를 바탕화면으로 옮기세요. Safari가 이미 압축을 풀었다면 폴더만 옮기면 됩니다.</p>'
+ const folderTree=()=>'<div class="tree19"><b>'+esc(admin?'1219(토)_서울특별시교육청디자인연수_대왕중_박승연':kitName())+'</b>'+
+  kitFiles.map(([name])=>'<span>'+esc(name)+'</span>').join('')+'<span>학교_교표.png (선택)</span><span>AGENTS.md</span></div>'
+ const connectHelp=()=>'<ol><li>컴퓨터에서 Codex를 열고 프로젝트에 로컬 폴더를 추가하세요. 폴더 선택 창에서 <b>바탕화면</b>으로 이동합니다.</li>'+
+  '<li>아래처럼 PDF와 AGENTS.md가 바로 보이는 폴더를 열고 <b>폴더 선택</b> 또는 <b>열기</b>를 누르세요. 같은 이름의 폴더가 두 겹이면 안쪽을 고릅니다.</li></ol>'+
+  folderTree()+'<p>프로젝트 이름이 내 폴더 이름과 같으면 그 안에서 새 대화를 시작하세요. 나중에 만드는 DESIGN.md도 PDF 옆에 저장합니다.</p>'
+ const verifyHelp='Codex 응답에서 폴더 이름과 PDF 제목 <b>AI·에듀테크 공교육 도입 및 활용 가이드라인</b>을 확인하세요. 파일을 못 찾으면 PDF가 들어 있는 폴더를 다시 선택하세요.'
+ function guide(t,j){
+  t.querySelector('h1').textContent='Codex에 연수 폴더 연결하기'
+  t.querySelector('.talkBody>p').innerHTML='<a href="'+entry+'" target="_blank" rel="noopener">www.psy.ai.kr/lecture/ ↗</a> <span style="white-space:nowrap">연수 코드 <b>1219</b></span>'
+  const rows=[
+   ['연수실 입장','학교와 이름으로 등록하면 실습 준비실이 열립니다.',joinHelp],
+   ['Codex 설치','컴퓨터에 앱을 설치하고 ChatGPT 계정으로 로그인하세요.','<a href="https://chatgpt.com/download/" target="_blank" rel="noopener">공식 앱 다운로드 ↗</a><p>Windows는 시작 메뉴, Mac은 응용 프로그램에서 앱을 실행하고 Codex를 여세요. 이미 설치했다면 로그인만 확인하세요.</p>'],
+   ['자료 받기','실습 준비 → 03 작업 폴더 받기 → 바탕화면에 저장합니다. ZIP은 압축을 풀어 주세요.',folderHelp],
+   ['폴더 연결','Codex에서 프로젝트를 추가하고 PDF와 AGENTS.md가 있는 폴더를 선택하세요.',connectHelp()]
+  ]
+  const list=document.createElement('div')
+  list.className='guide19'
+  list.innerHTML=rows.map(([name,hint,body],i)=>'<details><summary><b>0'+(i+1)+'　'+name+'</b><span>'+hint+'</span></summary><div>'+body+'</div></details>').join('')
+  j.append(list)
+  if($('dBar')&&!screenMode){
+   j.insertAdjacentHTML('beforeend','<button class="green" id="guideOpen19">실습 준비 열기</button>')
+   $('guideOpen19').onclick=()=>studio19.open('prep')
+   if(admin)j.insertAdjacentHTML('beforeend','<button onclick="studio19.open()">준비 현황 보기</button>')
+  }
+  j.insertAdjacentHTML('beforeend','<p class="verify19"><b>05　연결 확인</b>　아래 문장을 Codex에 붙여 넣고 실행하세요. '+verifyHelp+'</p>')
+ }
  function show(el,teacher){
   let autoChosen=false
   const values=new Set(teacher?[]:me.prep19||[])
@@ -64,11 +95,12 @@ const prep19=(()=>{
   const contents=[
    'Codex에서 사용할 ChatGPT 계정으로 로그인하세요. 배포에 사용할 GitHub 계정도 확인하세요.<div class="dActions">'+link('https://chatgpt.com/','ChatGPT')+link('https://github.com/login','GitHub')+'</div>',
    '<label>실습 컴퓨터 <select id="os19"><option>Windows</option><option>Mac</option><option>기타</option></select></label><p id="install19"></p>'+link('https://chatgpt.com/download/','공식 앱 다운로드'),
-   '<div id="files19"></div><p>ZIP으로 받았다면 압축을 풀고 폴더 안에 PDF와 마크가 있는지 확인하세요.</p>',
-   'Codex에서 새 프로젝트를 열고 로컬 폴더 선택을 누르세요. 압축을 푼 <b>'+esc(kitName())+'</b> 폴더를 선택하세요. 프로젝트에 같은 이름이 보이는지 확인하세요.',
-   '아래 요청을 Codex에 붙여 넣으세요. 응답에 내 폴더 이름과 PDF 제목이 맞게 나오면 확인을 눌러 주세요.<div id="verify19"></div>'
+   '<div id="files19"></div>'+folderHelp,
+   connectHelp(),
+   '아래 요청을 Codex 대화창에 붙여 넣고 실행하세요.<div id="verify19"></div>'+verifyHelp
   ]
   el.innerHTML='<small>1219　/　실습 준비실</small><h2>'+esc(teacher?'강사용 실습 안내':me.name+' 선생님, 반갑습니다.')+'</h2>'+
+   '<details class="join19"><summary>www.psy.ai.kr/lecture/ · <span style="white-space:nowrap">입장 코드 1219</span></summary>'+joinHelp+' '+link(entry,'연수실 열기')+'</details>'+
    '<div class="dRow"><b>Codex 실습 준비</b><span id="prepNum"></span></div><progress id="prepMeter" max="5"></progress>'+
    '<p class="dHint">'+(teacher?'수강생에게 보이는 순서입니다.':'완료한 단계는 직접 확인해 주세요. 체크한 내용은 강사에게 공유됩니다.')+'</p>'+
    steps.map((s,i)=>'<details class="step19"><summary><span></span>'+s+'</summary><div>'+contents[i]+'</div>'+
@@ -121,5 +153,5 @@ const prep19=(()=>{
    }
   }
  }
- return {show,dashboard,waiting,unlock,example,promptBox}
+ return {guide,show,dashboard,waiting,unlock,example,promptBox}
 })()

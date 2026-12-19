@@ -233,10 +233,7 @@ function teach(){
  const j=$('job')
 
  if(n===1&&winter()&&$('dBar')){
-  t.querySelector('h1').textContent='폴더가 연결됐나요?'
-  t.querySelector('.talkBody>p').textContent='Codex에서 연수 폴더 이름과 PDF 파일명을 확인하세요. 연결이 안 됐다면 실습 준비에서 이어가세요.'
-  j.innerHTML='<button onclick="studio19.open(\'prep\')">실습 준비 열기</button>'
-  if(admin)j.insertAdjacentHTML('beforeend','<button onclick="studio19.open()">준비 현황 보기</button>')
+  prep19.guide(t,j)
  }else if(n===1){
   const items=[
    ['AI 도구 로그인','ChatGPT, Claude, Gemini 중 평소 쓰는 AI에 로그인합니다.',[['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/']]],

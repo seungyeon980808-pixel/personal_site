@@ -28,3 +28,30 @@
  #desk19 .kitPanel .u004{max-width:100%}
  #desk19 #prepStandby label{align-items:flex-start}
 }
+/* 1219 강의판의 출처 표시는 본문과 분리한다. */
+[data-winter] #app #talk .talkTop .aiCredit{font-size:11px;line-height:1.3;gap:6px;opacity:.57;font-weight:400}
+[data-winter] #app #talk .talkTop .aiCredit img{width:51px!important;filter:saturate(.45)}
+[data-winter] #app #talk.scene1 .talkBody>p a,[data-winter] #app #talk #job .guide19 a{color:inherit;text-underline-offset:4px}
+.guide19{font-size:18px;line-height:1.5;margin-bottom:16px;border-top:1px solid var(--ds-line)}
+.guide19 details{border-bottom:1px solid var(--ds-line)}
+.guide19 summary{display:grid;grid-template-columns:8em 1fr 18px;gap:10px;align-items:baseline;padding:13px 0;cursor:pointer}
+.guide19 summary::-webkit-details-marker{display:none}
+.guide19 summary:after{content:'+'}
+.guide19 [open] summary:after{content:'−'}
+.guide19 summary span,.guide19 summary:after,.verify19,.join19{color:var(--ds-ink-2)}
+.guide19 details>div,.tree19{padding:16px;background:var(--ds-field);border-radius:10px;margin:0 0 14px;overflow-wrap:anywhere}
+.tree19{display:grid;gap:4px;margin-top:12px;font-size:16px}
+.tree19 span{padding-left:16px;border-left:1px solid var(--ds-line-strong)}
+.verify19{font-size:18px;line-height:1.55;margin:22px 0 0}
+.verify19 b{color:var(--ds-ink)}
+.join19 summary{cursor:pointer;font-size:16px}
+@container (max-width:680px){.guide19 summary{grid-template-columns:1fr 18px;gap:4px}.guide19 summary span{grid-row:2;grid-column:1/3}}
+@media(max-width:760px){
+ [data-winter] #app #talk .talkTop .aiCredit{font-size:0;gap:0}
+ .guide19 summary{grid-template-columns:1fr 18px;gap:4px}
+ .guide19 summary span{grid-row:2;grid-column:1/3}
+}
+[data-winter] #job .guide19 details{padding:0}
+[data-winter] #job .guide19 summary{margin:0}
+[data-winter] #job .guide19 summary span{font-weight:450}
+[data-winter] #job .guide19 ol li{display:list-item;border:0;padding:5px 0}
