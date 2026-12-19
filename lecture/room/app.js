@@ -402,7 +402,7 @@ function scene(){
  if(innerWidth<=980)$('layout').className=''
  reflectPanels()
  const mode=course.design&&practiceSets[n]?(st.free?'free':'follow'):''
- const current=code+'-'+n+(mode?'-'+mode:'')
+ const current=code+'-'+n+(mode?'-'+mode:'')+(winter()&&flow19.has(n)?'-'+st.rev:'')
  if($('stage').dataset.current!==current){
   $('stage').dataset.current=current
   if(course.design)teach();else $('stage').innerHTML=lesson()
@@ -411,7 +411,7 @@ function scene(){
  if(admin&&course.design&&!$('cue')?.dataset.slideCue)$('cue').textContent=deck[n].customNote||(typeof deck[n].action==='number'&&labRef()?.currentTip?.())||deck[n].note
  $('bar').innerHTML=`<div id=foot></div>${admin?`<div class=pace role=group aria-label="수강생 이동 방식"><button aria-pressed="${!st.free}" title="모든 수강생을 현재 장면으로 모읍니다" onclick="if(st.free)sendStage(n,false)">강사 따라가기</button><button aria-pressed="${st.free}" title="수강생이 각자 장면을 선택합니다" onclick="if(!st.free)sendStage(n,true)">자유 이동</button></div>`:`<b>${st.free?'자유 이동 중':'강사 따라가는 중'}</b>`}`
  const pos=course.design?teachingOrder.indexOf(n):n
- $('foot').innerHTML=admin||st.free?`<button class=line onclick="advanceStage(-1)" ${pos>0?'':'disabled'}>← 이전</button><b>${winter()?displayNumber(n):pos+1} / ${stages.length+(winter()?2:0)}</b><button class=green onclick="advanceStage(1)" ${pos<stages.length-1?'':'disabled'}>다음 →</button>`:`진도 ${me?.done.length||0} / ${stages.length}`
+ $('foot').innerHTML=admin||st.free?`<button class=line onclick="advanceStage(-1)" ${pos>0?'':'disabled'}>← 이전</button><b>${winter()?displayNumber(n):pos+1} / ${stages.length+(winter()?7:0)}</b><button class=green onclick="advanceStage(1)" ${pos<stages.length-1||winter()&&n===37&&part.index===0?'':'disabled'}>다음 →</button>`:`진도 ${me?.done.length||0} / ${stages.length}`
  if(!admin&&!screenMode)student()
  studio19.sceneChanged()
  if(winter()&&n===1)prep19.refresh()
@@ -443,6 +443,7 @@ function student(){
   </section>
   ${course.design?`<section class="stuQuick"><a class="stuLink" href="${guidePDF}" target="_blank" rel="noopener"><span>가이드라인 원문 PDF</span><i>↗</i></a><a class="stuLink" href="${winter()?kitHub:drive}" target="_blank" rel="${winter()?"opener":"noopener"}"><span>${winter()?"1219 연수 자료":"연수 자료 폴더 (Drive)"}</span><i>↗</i></a></section>`:''}
  </div><div class=bottom><div class=support><button class="full line" onclick="ask()">${me.help?'도움 요청 확인':'도움 요청 · 문제 신고'}</button></div><button class="smallBtn full" onclick="panel('right')">강의로 돌아가기</button></div>`
+ if(winter()&&n===36&&!practice)$('participation').querySelector('.stuReplyCard').hidden=true
  if(practice){
   $('answer').value=recall('answer'+n)
   $('participation').querySelectorAll('button').forEach(b=>{if(b.getAttribute('onclick')?.includes('ask('))b.hidden=true})

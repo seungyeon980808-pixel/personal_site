@@ -68,7 +68,7 @@ const prep19=(()=>{
  const folderTree=()=>'<div class="tree19"><b>'+esc(admin?'1219(토)_서울특별시교육청디자인연수_대왕중_박승연':kitName())+'</b>'+
   kitFiles.map(([name])=>'<span>'+esc(name)+'</span>').join('')+'<span>학교_교표.png (선택)</span><span>AGENTS.md</span></div>'
  const tools=[
-  {name:'Codex',label:'ChatGPT',hint:'강사와 같은 도구입니다. ChatGPT 앱에서 Codex를 여세요.',url:'https://chatgpt.com/download/',app:'ChatGPT',account:'ChatGPT',
+  {name:'Codex',label:'ChatGPT',hint:'실습 폴더에 바로 저장하려면 ChatGPT 앱을 설치하고 Codex를 여세요.',url:'https://chatgpt.com/download/',app:'ChatGPT',account:'ChatGPT',
    open:'프로젝트 추가 → 로컬 폴더 열기'},
   {name:'Claude Code',label:'Claude',hint:'Claude 앱에서 Code 탭을 여세요. 사용 가능한 요금제가 필요합니다.',url:'https://claude.com/download',app:'Claude',account:'Claude',
    open:'Code 탭 → 로컬 환경 → 폴더 선택'},
@@ -116,8 +116,8 @@ const prep19=(()=>{
     <div class="agentTabs">${tools.map((tool,i)=>`<button data-tool="${i}">${tool.label}</button>`).join('')}</div>
     <div class="why19" aria-live="polite">
      <strong>“이 PDF로 검색 사이트를 만들어 줘.”</strong>
-     <div><b>일반 채팅</b><span>답변으로 받은 코드를 직접 파일에 옮겨요.</span></div>
-     <div><b class="agentName"></b><span>허용한 폴더에서 PDF를 읽고 사이트 파일을 만들고 수정해요.</span></div>
+     <div><b>일반 채팅</b><span>코드를 받아 내가 파일로 저장해요.</span></div>
+     <div><b class="agentName"></b><span>연결한 폴더에서 PDF를 읽고 index.html을 직접 만들어요.</span></div>
     </div>
     <div class="installInfo">
      <select aria-label="실습 운영체제"><option>Windows</option><option>Mac</option><option>기타</option></select>
@@ -234,7 +234,7 @@ const prep19=(()=>{
    }
    const foot=$('foot')
    if(foot?.querySelector('b')){
-    foot.querySelector('b').textContent=(page+1)+' / 40'
+    foot.querySelector('b').textContent=(page+1)+' / 45'
     foot.querySelector('button').disabled=page===0
    }
    const active=$('nav')?.querySelector('[data-prep-page].on')

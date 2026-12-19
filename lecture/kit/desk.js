@@ -14,6 +14,7 @@ const studio19=(()=>{
    prep19.jump(0)
    return
   }
+  if(key==='work'&&id!==uid&&works.some(x=>x.id===id))remember('peer:'+activeRoom?.run,id)
   view=key;selected=id
   if(!panel.open)panel.showModal()
   panel.scrollTop=0;draw()
@@ -34,7 +35,7 @@ const studio19=(()=>{
  }
  function dashboard(){
   let online=people.filter(x=>x.online),done=online.filter(x=>x.done.includes(n)),help=people.filter(x=>x.help)
-  return '<small>강사 전용 · '+displayNumber(n)+' / 40</small><h2>'+esc(deck[n].title)+'</h2>'+
+  return '<small>강사 전용 · '+displayNumber(n)+' / 45</small><h2>'+esc(flow19.title(n))+'</h2>'+
    '<div class="dRow"><strong>접속 '+online.length+'명</strong><b>완료 '+done.length+'명</b><span>진행 중 '+(online.length-done.length)+'명</span></div>'+meter(done.length,online.length)+
    prep19.dashboard(people,session.started19)+
    '<form id="time19" class="dActions"><label>실습 시간 <input name="minutes" type="number" min="1" max="120" value="5" required> 분</label><button class="solid">타이머 시작</button>'+button('stop','종료')+'</form>'+
@@ -49,11 +50,12 @@ const studio19=(()=>{
    (!works.length?hint('첫 작품을 기다리고 있습니다. 사이트 링크와 첫 화면을 올려 주세요.'):'')+
    '<div class="dGallery">'+rows(works,x=>'<button data-action="work:'+x.id+'">'+(photo(x.cover,'작품 화면')||'<strong>'+esc(x.title.slice(0,18))+'</strong>')+'<b>'+esc(x.title)+'</b><small>'+esc(x.name)+' · 의견 '+feedback.filter(f=>f.owner===x.id).length+'</small></button>')+'</div>'
  }
+ function firstLink(){return /^https?:\/\//i.test(me?.replies?.[27])?me.replies[27]:''}
  function publish(){
   const x=mine()||{}
-  return button('gallery','← 작품 전시')+'<h2>내 사이트 제출</h2>'+hint('이름과 작품은 이 회차 참가자에게 공개됩니다. 학생 개인정보가 나온 화면은 올리지 마세요.')+
-   '<form id="post19"><label>작품명<input name="title" maxlength="70" required value="'+esc(x.title||'')+'"></label><label>배포 주소<input type="url" name="url" maxlength="500" required placeholder="https://" value="'+esc(x.url||me.replies[36]||'')+'"></label><label>첫 화면 캡처 · 선택<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>'+
-   '<label>확인해 볼 과제 또는 수정한 점<textarea name="note" maxlength="350">'+esc(x.note||recall(31)||'')+'</textarea></label>'+hint('수정해도 첫 제출 링크와 최초 캡처는 비교용으로 남습니다.')+'<button class="solid">게시하고 제출하기</button></form>'
+  return button('gallery','← 작품 전시')+'<h2>작품과 과제 공유</h2>'+hint('이름과 작품은 이 회차 참가자에게 공개됩니다. 학생 개인정보가 나온 화면은 올리지 마세요.')+
+   '<form id="post19"><label>작품명<input name="title" maxlength="70" required value="'+esc(x.title||'')+'"></label><label>배포 주소<input type="url" name="url" maxlength="500" required placeholder="https://" value="'+esc(x.url||firstLink()||me.replies[36]||'')+'"></label><label>첫 화면 캡처 · 선택<input type="file" name="image" accept="image/jpeg,image/png,image/webp"></label>'+
+   '<label>확인해 볼 과제 또는 수정한 점<textarea name="note" maxlength="350">'+esc(x.note||$('pairTask')?.textContent||recall(31)||'')+'</textarea></label>'+hint('수정해도 첫 제출 링크와 최초 캡처는 비교용으로 남습니다.')+'<button class="solid">공동 게시판에 올리기</button></form>'
  }
  function detail(){
   let x=works.find(x=>x.id===selected)
@@ -113,10 +115,11 @@ const studio19=(()=>{
   for(const q of [.85,.65,.42,.24]){const src=c.toDataURL('image/jpeg',q);if(src.length<=165000)return src}
   throw Error('첨부할 화면의 크기를 줄여 주세요.')
  }
- async function submit(form){
+ async function submit(form,owner=selected){
   const data=new FormData(form),field=k=>String(data.get(k)||'').trim()
   if(form.id==='time19')return control({until:Date.now()+60000*Number(field('minutes'))})
-  const owner=selected,post=form.id==='post19',x=mine()
+  if(session.frozen)throw Error('제출이 마감되었습니다.')
+  const post=form.id==='post19',x=mine()
   if(!field(post?'title':'text'))throw Error('내용을 입력해 주세요.')
   const image=await picture(data.get('image'))
   const common={time:F.serverTimestamp(),name:me.name}
@@ -125,6 +128,7 @@ const studio19=(()=>{
    if(!/^https?:\/\//.test(url)||url.length>500)throw Error('웹사이트 주소를 확인하세요.')
    await F.setDoc(F.doc(base,'works',uid),{...common,url,title:field('title'),note:field('note'),cover:image||x?.cover||'',before:x?.before||x?.url||'',original:x?.original||x?.cover||''})
   }else await F.addDoc(F.collection(base,'feedback'),{...common,uid,owner,text:field('text'),image})
+  if(form.id==='inline19')return
   if(form.isConnected)open('work',post?uid:owner)
  }
  function mount(){
@@ -150,7 +154,7 @@ const studio19=(()=>{
   off.push(()=>{clearInterval(interval);panel.remove();ready=false;loaded=false;session={}})
   off.push(F.onSnapshot(settings,s=>{
    const old=session.frozen,was=session.started19,initial=!loaded
-   session=s.data()||{};loaded=true;tick();lockForm()
+   session=s.data()||{};loaded=true;tick();lockForm();refreshWork()
    if(!screenMode&&!admin){
     if(initial&&session.started19&&new URLSearchParams(location.search).has('gallery'))open('gallery')
     else if(!initial&&!was&&session.started19&&prep19.waiting())join()
@@ -163,6 +167,7 @@ const studio19=(()=>{
   for(const key of ['works','feedback'])off.push(F.onSnapshot(F.collection(base,key),s=>{
    const list=s.docs.map(d=>({...d.data(),id:d.id})).sort((a,b)=>a.time?.toMillis()-b.time?.toMillis())
    if(key==='works')works=list.reverse();else feedback=list
+   refreshWork()
    if(view==='work'&&panel.open&&$('comments19')&&key==='feedback')$('comments19').innerHTML=comments()
    else if(view==='gallery'||view==='work'&&key==='works')draw()
   },error))
@@ -236,5 +241,214 @@ const studio19=(()=>{
   }
   return md+render()
  }
- return {mount,join,started:()=>!!session.started19,start:()=>action("start19"),lockForm,locked:()=>!!session.frozen,compare,preview,open,record,sceneChanged,roster(list){people=list;if(view==='home'&&panel?.open&&document.activeElement?.tagName!=='INPUT')draw()}}
+ function myReply(){return feedback.filter(x=>x.owner===uid&&x.uid===uid).at(-1)?.text||''}
+ function refreshWork(){
+  const j=$('job')
+  if(!j||!$('dBar')||screenMode)return
+  if(n===36){
+   const x=mine(),hero=j.querySelector('.dHero')
+   if(!hero)return
+   if(admin){
+    hero.querySelector('h3').textContent=session.frozen?'제출 마감 · 읽기 전용':'작품과 피드백을 한곳에'
+    hero.querySelector('button').textContent='작품 전시 및 마감'
+   }else if(x){
+    hero.querySelector('small').textContent=session.frozen?'내 작품 · 읽기 전용':'내 작품 · 동결 전까지 수정 가능'
+    hero.querySelector('h3').textContent=x.title+(session.frozen?' · 제출 완료':' · 제출 예정')
+    hero.querySelector('button').textContent='내 게시물 확인'
+    hero.querySelector('button').onclick=()=>open('work',uid)
+   }
+   if($('private19'))$('private19').hidden=!!x
+  }
+  if(n===29&&$('inline19'))fillFeedback()
+ }
+ function fillFeedback(){
+  const form=$('inline19'),author=part.index===2
+  const pick=form.querySelector('select'),field=form.elements.text
+  const chosen=pick.value||recall('peer:'+activeRoom?.run)
+  const peers=works.filter(x=>x.id!==uid)
+  pick.replaceChildren(new Option('짝의 작품 선택',''),...peers.map(x=>new Option(x.name+' · '+x.title,x.id)))
+  pick.value=peers.some(x=>x.id===chosen)?chosen:''
+  const owner=author?uid:pick.value,x=works.find(w=>w.id===owner)
+  const key='comment:'+activeRoom?.run+':'+owner
+  if(form.dataset.owner!==owner){
+   form.dataset.owner=owner;field.value=recall(key);form.elements.image.value='';form.querySelector('.prompt19 button').textContent='화면 첨부 ＋'
+   form.querySelector('output').textContent=''
+  }
+  field.oninput=()=>remember(key,field.value)
+  pick.hidden=author
+  const target=form.querySelector('.missionCard strong')
+  if(author){
+   const received=feedback.filter(f=>f.owner===uid&&f.uid!==uid)
+   target.innerHTML=received.map(f=>'<p>'+esc(f.name)+' · '+esc(f.text)+'</p>'+photo(f.image,'첨부 화면')).join('')||(!x?'먼저 작품 전시에 내 작품을 올려 주세요.':'아직 받은 댓글이 없습니다.')
+  }else target.textContent=x?.note||(!peers.length?'짝이 작품을 게시하면 여기에 표시됩니다.':'게시판에서 확인할 작품을 선택하세요.')
+  const visit=form.querySelector('.mcHead button')
+  visit.textContent=x?'작품 열기 ↗':'작품 전시 열기'
+  visit.onclick=()=>x&&/^https?:\/\//i.test(x.url)?window.open(x.url,'_blank','noopener'):open('gallery')
+  const locked=session.frozen||!x||admin||form.dataset.sending==='1'
+  for(const el of [field,form.elements.image,form.querySelector('.green')])el.disabled=locked
+  if(session.frozen)form.querySelector('output').textContent='제출 마감 · 읽기 전용'
+  else if(form.querySelector('output').textContent==='제출 마감 · 읽기 전용')form.querySelector('output').textContent=''
+  pick.onchange=()=>{remember('peer:'+activeRoom?.run,pick.value);fillFeedback()}
+  form.onsubmit=async e=>{
+   e.preventDefault()
+   if(locked||!owner||form.dataset.sending==='1')return
+   const status=form.querySelector('output')
+   form.dataset.sending='1';pick.disabled=true;form.querySelector('.green').disabled=true
+   try{
+    const pending=submit(form,owner)
+    field.readOnly=true
+    await pending
+    remember(key,'');field.value='';form.elements.image.value='';form.querySelector('.prompt19 button').textContent='화면 첨부 ＋'
+    status.textContent=author?'답글을 등록했습니다.':'댓글을 등록했습니다.'
+   }catch(err){status.textContent=err.code?'마감 여부와 연결을 확인하세요.':err.message}
+   finally{field.readOnly=false;pick.disabled=false;form.dataset.sending='';if(form.isConnected)fillFeedback()}
+  }
+ }
+ return {firstLink,mine,myReply,refreshWork,fillFeedback,mount,join,started:()=>!!session.started19,start:()=>action("start19"),lockForm,locked:()=>!!session.frozen,compare,preview,open,record,sceneChanged,roster(list){people=list;if(view==='home'&&panel?.open&&document.activeElement?.tagName!=='INPUT')draw()}}
+})()
+
+// Preserve the original activity keys in Firestore. New pages use the existing
+// instructor cursor (scene, index, rev) and get their own visible menu rows.
+const flow19=(()=>{
+ const extra={
+  6:{4:'디자인 요소 살펴보기'},
+  21:{0:'디자인 규칙이 필요한 이유'},
+  29:{1:'동료 피드백 작성',2:'제작자 답변'},
+  37:{1:'사후 설문'}
+ }
+ const has=i=>Object.hasOwn(extra,i)
+ const base=i=>i===21?1:0
+ const active=i=>part.scene===i?part.index:0
+ const title=i=>extra[i]?.[active(i)]||stages[i]
+ function init(){
+  multiSlides[6][4]=extra[6][4]
+  for(const i of [21,29,37])multiSlides[i]=Array.from({length:Object.keys(extra[i]).length+1},(_,k)=>extra[i][k]||stages[i])
+ }
+ function number(i,k=active(i)){
+  const pos=teachingOrder.indexOf(i)
+  let start=pos+3
+  for(const id of Object.keys(extra))if(teachingOrder.indexOf(+id)<pos)start+=Object.keys(extra[id]).length
+  return start+(i===6?Number(k===4):has(i)?k:0)
+ }
+ function nav(){
+  const root=$('nav')
+  for(const id of Object.keys(extra)){
+   const i=+id,btn=root.querySelector('.nav[onclick="go('+i+')"]')
+   if(!btn)continue
+   const locked=!admin&&!st.free
+   function bind(b,k){
+    const on=n===i&&(k===active(i)||i===6&&k===0&&active(i)<4)
+    b.classList.toggle('on',on);b.setAttribute('aria-current',on?'step':'false')
+    b.disabled=locked&&!on
+    b.querySelector('.num').textContent=String(number(i,k)).padStart(2,'0')
+    b.onclick=()=>{
+     if(locked)return
+     if(n===i)renderSceneSlide(i,k)
+     else{part={scene:i,index:k};go(i)}
+     $('layout').className='';reflectPanels()
+    }
+   }
+   bind(btn,base(i))
+   let anchor=root.querySelector('[data-scene-subs="'+i+'"]')||btn
+   if(i===6&&anchor!==btn)anchor.hidden=active(i)===4
+   for(const [k,name] of Object.entries(extra[i])){
+    const b=document.createElement('button')
+    b.className='nav';b.innerHTML='<span class="num"></span><span class="lab">'+name+'</span>'
+    bind(b,+k)
+    if(+k<base(i))btn.before(b)
+    else{anchor.after(b);anchor=b}
+   }
+  }
+  for(const d of root.querySelectorAll('details'))d.querySelector('summary small').textContent=d.querySelectorAll('.nav').length
+ }
+ function switchPage(i,idx){
+  if(!has(i)||i!==n||i===6&&idx<4&&active(i)!==4)return false
+  if(!multiSlides[i][idx])return true
+  if(i===n&&active(i)===idx&&$('talk').dataset.flow===String(idx))return true
+  part={scene:i,index:idx}
+  menu();teach()
+  const foot=$('foot')
+  if(foot?.querySelector('b')){
+   foot.querySelector('b').textContent=number(n)+' / 45'
+   if(n===37)foot.lastElementChild.disabled=idx===1
+  }
+  return true
+ }
+ function render(t){
+  delete t.dataset.flow
+  if(!has(n))return false
+  if(part.scene!==n)part={scene:n,index:0}
+  if(!admin&&(!st.free||screenMode)&&sharedPart?.scene===n&&sharedPart.rev===st.rev)part={...sharedPart}
+  const k=part.index
+  t.dataset.flow=String(k)
+  menu()
+  if(n===6&&k<4)return false
+  if(admin)window.broadcastExercise?.({...part,rev:st.rev})
+  if(!extra[n][k]){updateCue('','');return false}
+  const chapter=chapters.find(([a,b])=>teachingOrder.indexOf(n)>=a&&teachingOrder.indexOf(n)<b)[2]
+  const page=(h,p,html,style='')=>{
+   t.innerHTML='<div class="talkTop"><b>'+chapter+'<span class="crumbSep">/</span>'+title(n)+'</b>'+aiCredit()+'</div><div class="talkBody"><h1>'+h+'</h1><p>'+p+'</p><div id="job" class="'+style+'">'+html+'</div></div>'
+   updateCue(title(n),p)
+  }
+  if(n===6){
+   page('어디를 먼저 누르셨나요?','두 화면에서 ‘학운위 심의’를 검색해 보세요. 어떤 차이가 눈에 띄나요?',
+    '<div class="two">'+[0,1].map(i=>'<div><small>화면 '+(i?'B':'A')+'</small><section class="ui">'+(i?'<strong>학교 자료 검색</strong>':'<div>학교 자료 검색</div>')+'<form class="q"><input aria-label="화면 '+(i?'B':'A')+' 검색어" value="학운위 심의" required><button class="'+(i?'green':'')+'">검색</button></form><div class="secondary">'+(i?'전체 목차　　 도움말':'<button>전체 목차</button> <button>도움말</button>')+'</div><output></output></section></div>').join('')+'</div><footer><span>시선을 이끈 요소를 골라 보세요.</span><button>글자 크기</button><button>명암 대비</button><button>여백</button></footer>','elements19')
+   for(const f of t.querySelectorAll('.q')){
+    const out=f.parentNode.querySelector('output')
+    f.onsubmit=e=>{e.preventDefault();out.innerHTML=/심의|학운위/.test(f.elements[0].value)?'<a target="_blank" rel="noopener" href="'+guidePDF+'#page=28">학운위 심의 · 28쪽 원문 보기 ↗</a>':'‘학운위 심의’를 입력해 보세요.'}
+    f.parentNode.querySelectorAll('.secondary button').forEach((b,i)=>b.onclick=()=>{out.textContent=i?'검색어를 입력한 뒤 검색을 누르세요.':'심의 · 개인정보 · 동의서'})
+   }
+   const buttons=t.querySelectorAll('footer button')
+   for(const b of buttons){
+    b.setAttribute('aria-pressed',recall('attention')===b.textContent)
+    b.onclick=()=>{remember('attention',b.textContent);buttons.forEach(x=>x.setAttribute('aria-pressed',b===x))}
+   }
+  }else if(n===21){
+   page('다음 결과에도 같은 버튼이 생길까요?','AI에게 검색 결과를 하나 더 추가해 달라고 했습니다. 두 번째 원문은 어디서 열까요?',
+    '<div class="baGrid">'+['화면 A　·　버튼 이름이 달라요','화면 B　·　같은 규칙을 썼어요'].map((v,i)=>'<div class="baCol '+(i?'':'muted')+'"><small>'+v+'</small><strong>학운위 심의　<button>원문 보기</button><br><br>개인정보　　 <button>'+(i?'원문 보기':'자세히')+'</button></strong></div>').join('')+'</div><section class="prompt19"><strong>DESIGN.md에 남길 규칙 한 줄</strong><p>검색 결과 오른쪽에 항상 ‘원문 보기’ 버튼을 둡니다.</p></section>')
+   t.querySelectorAll('.baCol button').forEach((b,i)=>b.onclick=()=>window.open(guidePDF+(i%2?'#search=개인정보':'#page=28'),'_blank','noopener'))
+  }else if(n===29){
+   const author=k===2
+   page(author?'어떤 부분을 고치시겠어요?':'어디에서 손이 멈췄나요?',author?'내 작품에 달린 댓글을 읽고, 바꿀 부분과 이유를 답글로 남겨 주세요.':'짝의 작품에서 실제로 한 행동과 그 이유를 한 줄씩 남겨 주세요.',
+    '<form id="inline19"><div class="missionCard"><div class="mcHead"><small>'+(author?'내 작품 · 동료 댓글':'짝의 작품')+'</small><select aria-label="짝의 작품" hidden></select><button type="button">작품 열기 ↗</button></div><strong></strong></div><section class="prompt19"><strong>'+(author?'제작자 답글':'댓글 작성')+'</strong><textarea name="text" aria-label="의견" rows="2" maxlength="500" required placeholder="'+(author?'예) 원문을 여는 곳이 분명하게 보이도록 화살표를 ‘원문 보기’ 버튼으로 바꾸겠습니다.':'예) 검색 결과의 제목을 두 번 눌렀어요. 오른쪽 화살표가 원문을 여는 버튼인 줄 몰랐어요.')+'"></textarea><input hidden type="file" name="image" accept="image/png,image/jpeg,image/webp"><div '+(author?'hidden':'')+'><button type="button">화면 첨부 ＋</button>　<small>학생 이름과 사진은 가려 주세요.</small></div></section><button class="green">'+(author?'답글':'댓글')+' 등록</button> <output></output></form>')
+   const form=$('inline19'),file=form.elements.image,attach=form.querySelector('.prompt19 button')
+   attach.onclick=()=>file.click()
+   file.onchange=()=>attach.textContent=file.files[0]?.name||'화면 첨부 ＋'
+   studio19.fillFeedback()
+  }else{
+   page('오늘 연수는 어떠셨나요?','실습에서 도움이 된 점과 다음에 더 다뤘으면 하는 내용을 들려주세요.',
+    '<div class="survey19"><img src="kit/survey19.png" alt="사후 설문 QR 코드"><div><strong>연수 사후 설문</strong><p>휴대폰으로 QR을 스캔하거나 아래 버튼을 눌러 주세요.</p><button class="green">설문 열기 ↗</button></div></div>')
+   t.querySelector('.survey19 button').onclick=()=>window.open('https://docs.google.com/forms/d/e/1FAIpQLScIRYofnQE0vf0-Ade7bdVcsvjmyiHbMes9-xqvqvwp6o3rvQ/viewform','_blank','noopener')
+  }
+  return true
+ }
+ function saved(j){
+  if(!recall('mdSaved')||!j.querySelector('.mfFolder'))return
+  $('talk').querySelector('h1').textContent='저장한 기준을 그대로 이어 씁니다'
+  $('talk').querySelector('.talkBody>p').textContent='가이드북 옆에 저장한 DESIGN.md를 사용합니다. 기준을 바꿀 때만 갱신하세요.'
+  j.querySelector('.hi span').textContent=recall('mdStatus')
+  j.querySelector('.mfPreview').innerHTML='<small>저장한 규칙</small><p>'+esc(recall('mdSaved').split('\n').find(v=>v.startsWith('- '))||'DESIGN.md')+'</p><p>다음 실습에서도 이 파일을 불러옵니다.</p>'
+  j.querySelector('button.green').textContent='기존 DESIGN.md 확인'
+ }
+ function decorate(j){
+  if(n===21)saved(j)
+  if(!$('dBar')||screenMode)return
+  const lead=$('talk').querySelector('.talkBody>p')
+  if(n===28){
+   lead.textContent='첫 링크와 아래 과제를 함께 올리세요. 짝은 게시판에서 작품을 열어 주세요.'
+   j.querySelector('.mcHead small').textContent=(studio19.mine()||studio19.firstLink()?'첫 링크 연결됨':'배포 주소 입력')+'　·　상대에게 건넬 과제'
+   const b=j.querySelector('button.green')
+   if(!admin&&!studio19.locked()){
+    b.textContent='주소와 과제를 공동 게시판에 올리기 →'
+    b.onclick=()=>studio19.open(studio19.locked()?'gallery':'publish')
+   }
+  }
+  if(n===36){
+   $('talk').querySelector('h1').textContent='게시한 작품을 확인해 주세요'
+   lead.textContent='강사가 게시판을 동결하면 작품 링크와 댓글, 답글이 그대로 제출됩니다.'
+   if($('private19'))$('private19').querySelector('label').firstChild.textContent='게시하지 않은 경우에만 강사에게 제출'
+   studio19.refreshWork()
+  }
+ }
+ return {init,number,nav,render,has,switchPage,saved,decorate,title}
 })()

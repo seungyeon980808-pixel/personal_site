@@ -18,6 +18,7 @@ function setupSchool(){
  // Preserve scene IDs in saved replies, instructor controls and the editor.
  if(winter()){
   teachingOrder.splice(0,2,1,0)
+  flow19.init()
   for(const i of [1,17,21,32]){
    const [title,heading,lead,note]=lesson19(i)
    Object.assign(deck[i],{title,heading,lead,note,question:heading})
@@ -241,6 +242,7 @@ function teach(){
   if(admin&&practiceSets[n])window.broadcastExercise?.({...part,rev:st.rev})
   return
  }
+ if(winter()&&flow19.render(t))return
  const pos=teachingOrder.indexOf(n)
  const chapterName=(chapters.find(([a,b])=>a<=pos&&b>pos)||chapters[0])[2]
  const crumb=title&&title!==heading?`${chapterName}<span class="crumbSep">/</span>${esc(title)}`:chapterName
@@ -414,7 +416,7 @@ function teach(){
    <div class="baCol muted"><small>관찰 중 멈춘 곳</small><strong>${esc(stop||recall(3)||'검색을 시작할 때 어디서 망설였나요?')}</strong></div>
    <div class="baCol"><small>수정 후 달라진 행동</small><strong>${esc(recall(31)||'같은 과제를 다시 했을 때 무엇이 달라졌나요?')}</strong></div>
   </div>`
-  if(recall('mdDraft'))j.insertAdjacentHTML('beforeend','<details><summary>24번에서 작성한 기준 보기</summary><blockquote style="white-space:pre-wrap">'+esc(recall('mdDraft'))+'</blockquote></details>')
+  if(recall('mdDraft'))j.insertAdjacentHTML('beforeend','<details><summary>26번에서 작성한 기준 보기</summary><blockquote style="white-space:pre-wrap">'+esc(recall('mdDraft'))+'</blockquote></details>')
  }
  if(n===27)j.innerHTML='<ol class="deploySteps"><li><b>파일 모으기</b><span>작업 폴더에 index.html과 사용한 자료 파일을 모읍니다.</span></li><li><b>GitHub Pages 설정</b><span>공개 저장소에 올리고 Settings → Pages에서 배포 브랜치를 지정합니다.</span></li><li><b>외부 기기 확인</b><span>생성된 주소를 휴대폰에서 직접 열어 봅니다.</span></li></ol>'+resource('GitHub Pages 안내','https://docs.github.com/ko/pages')
  if(n===28){
@@ -457,7 +459,7 @@ function teach(){
   </div>
   <div class="pbOut"><small>완성된 AI 수정 요청문</small><blockquote id="pbText"></blockquote><button type="button" class="green" onclick="copy('pbText')">요청문 복사</button></div>`
   const w=$('pbWhere'),m=$('pbWhat'),h=$('pbHow'),out=$('pbText')
-  w.value=saved[0]||'';m.value=saved[1]||(winter()?recall(29).split('\n---\n')[1]||'':'');h.value=saved[2]||''
+  w.value=saved[0]||'';m.value=saved[1]||(winter()?recall(29).split('\n---\n')[1]||'':'');h.value=saved[2]||(winter()?studio19.myReply():'')
   const build=()=>{
    const s=`${w.value.trim()||'첫 화면에서'} ${m.value.trim()||'사용자가 멈춘 부분이 있어'}. ${h.value.trim()||'핵심 버튼이 바로 보이게 고쳐 줘.'} 다른 화면과 기능은 절대 건드리지 마.`
    out.textContent=s
@@ -616,7 +618,7 @@ function teach(){
   }
   if(n===31)studio19.compare(j)
  }
- if(winter())prep19.example(j,n)
+ if(winter()){prep19.example(j,n);flow19.decorate(j)}
 }
 function attendance(j){
  if(n===5){

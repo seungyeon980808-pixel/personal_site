@@ -72,3 +72,27 @@
 [data-winter] #private19{padding-top:18px}
 [data-winter] #private19 small{margin-left:10px}
 [data-winter] #talk.scene36 .dHero{margin-bottom:0}
+
+/* 1219 — additional lesson pages */
+#inline19 textarea,.elements19 .q input{width:100%;min-width:0;font:inherit;font-size:clamp(16px,2cqw,21px);color:var(--ds-ink);background:var(--ds-field);padding:12px;border-radius:10px;border:1px solid var(--ds-line-strong)}
+#inline19 textarea{margin:10px 0}
+#inline19 .mcHead,.elements19 footer{flex-wrap:wrap}
+#inline19 select,#inline19 img{max-width:100%}
+#inline19 strong p{font-size:clamp(17px,2.2cqw,23px)}
+#inline19 img{display:block;max-height:350px;object-fit:contain}
+#inline19 output{margin-inline-start:12px}
+#app #talk #job.elements19,.survey19{font-size:clamp(18px,2.2cqw,22px);line-height:1.55;word-break:keep-all;color:var(--ds-ink)}
+.elements19 .two,.survey19{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px}
+.survey19{grid-template-columns:34% 1fr;gap:36px;align-items:center}
+.survey19 img{box-sizing:border-box;width:260px;max-width:100%;background:white;padding:16px}
+.elements19 strong,.survey19 strong{display:block;font-size:clamp(21px,2.65cqw,27px);line-height:1.36;margin:10px 0 16px;font-weight:720;letter-spacing:-.03em}
+.elements19 small,.elements19 .two>div+div .secondary{font-size:17px;color:var(--ds-ink-2)}
+.elements19 .ui{padding:18px 20px;background:var(--ds-field);border:1px solid var(--ds-line-strong);border-radius:12px}
+.elements19 .q,.elements19 footer{display:flex;align-items:center;gap:14px;justify-content:space-between}
+.elements19 .q{padding:6px;border:1px solid var(--ds-line-strong);border-radius:10px;margin:12px 0;background:var(--ds-panel)}
+.elements19 .q input{background:transparent;border:0;padding:6px}
+.elements19 .two>div+div .secondary{margin-top:30px}
+.elements19 footer{margin-top:16px;padding-top:15px;border-top:1px solid var(--ds-line-strong);font-size:18px}
+#app #talk #job.elements19 button{margin:0;flex:none}
+#app #talk #job.elements19 [aria-pressed=true]{background:var(--ds-ink);color:var(--ds-panel)}
+@container (max-width:640px){.elements19 .two,.survey19{grid-template-columns:1fr}}

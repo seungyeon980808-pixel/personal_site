@@ -90,11 +90,11 @@ function kitPanel(el,ready){
 async function designDialog(){
  const md=labRef().cartData().md,box=$('box')
 
- const edited=recall('mdDraft')&&recall('mdDraft')!==recall('mdBase')
+ const edited=!!recall('mdSaved')||recall('mdDraft')&&recall('mdDraft')!==recall('mdBase')
  box.innerHTML='<div class="between"><h3>DESIGN.md</h3><button id="closeDesign">닫기</button></div><textarea rows="14" id="resultMD" aria-label="디자인 지침"></textarea><p id="mdState" role="status"></p><div class="mdButtons"><button id="renewMD">선택 항목 다시 반영</button><button id="copyDesign">복사</button><button id="fileMD">파일 받기</button><button class="green" id="downloadMD">내 작업 폴더에 저장</button></div>'
  const base=studio19.preview(box,md),changed=recall('mdBase')!==base
  const field=$('resultMD'),state=$('mdState'),save=$('downloadMD')
- field.value=edited?recall('mdDraft'):base
+ field.value=edited?(recall('mdDraft')||recall('mdSaved')):base
  function update(){remember('mdDraft',field.value)}
  if(!edited){remember('mdBase',base);update()}
  field.oninput=update
@@ -102,7 +102,11 @@ async function designDialog(){
  $('renewMD').onclick=()=>{if(field.value!==base&&!confirm('현재 편집본을 최신 선택 항목으로 바꿀까요?'))return;field.value=md+(field.value.includes('\n\n## 화면 스타일 (1219)\n')?field.value.slice(field.value.lastIndexOf('\n\n## 화면 스타일 (1219)\n')):base.slice(md.length));remember('mdBase',field.value);update();state.textContent='현재 선택 항목을 반영했습니다.'}
  $('copyDesign').onclick=()=>copyCode(field.value)
  const blob=()=>new Blob([field.value],{type:'text/markdown;charset=utf-8'})
- $('fileMD').onclick=()=>kitDownload('DESIGN.md',blob())
+ function saved(status){
+  remember('mdSaved',field.value);remember('mdStatus',status)
+  if(n===21&&$('job')?.querySelector('.manifest'))flow19.saved($('job'))
+ }
+ $('fileMD').onclick=()=>{kitDownload('DESIGN.md',blob());saved('다운로드 요청');state.textContent='다운로드 후 작업 폴더에 넣어 주세요.'}
  box.showModal()
  save.disabled=true
  if(hasPicker()&&!workDir)workDir=await folderRecord().catch(()=>null)
@@ -117,7 +121,7 @@ async function designDialog(){
    if(await dir.requestPermission({mode:'readwrite'})!=='granted')throw Error('permission')
    const old=await existingFile(dir,'DESIGN.md')
    if(old&&!confirm('기존 DESIGN.md를 현재 내용으로 업데이트할까요?'))return
-   await putFile(dir,'DESIGN.md',blob())
+   await putFile(dir,'DESIGN.md',blob());saved('저장 완료')
    workDir=dir;await folderRecord(dir).catch(()=>{})
    state.textContent='저장 완료 · '+dir.name+'/DESIGN.md'
   }catch(e){workDir=null;state.textContent=e.name==='AbortError'?'저장을 취소했습니다.':'폴더를 다시 선택하거나 파일 받기를 이용하세요.'}

@@ -40,7 +40,7 @@ const schoolPlan=[
 ['마무리','다음에 만들 때도 이 질문 하나','처음 들어온 선생님이 설명 없이 할 수 있는 일은 무엇인가요?','처음 기록과 최종본을 비교합니다. 자신의 DESIGN.md를 꼭 챙겨 가세요.']]
 // Keep saved room, draft and journal IDs stable when reordering the presentation.
 const teachingOrder=[0,1,7,4,5,6,8,2,3,...schoolPlan.slice(9).map((_,i)=>i+9)]
-const displayNumber=(i,is19=winter())=>is19?(i===1?1+prep19.position():i===0?4:teachingOrder.indexOf(i)+3):teachingOrder.indexOf(i)+1
+const displayNumber=(i,is19=winter())=>is19?(i===1?1+prep19.position():flow19.number(i)):teachingOrder.indexOf(i)+1
 schoolPlan.forEach(([title,heading,lead,note,action],i)=>{
  Object.assign(deck[i],{title,heading,lead,note,action,question:i===36?'배포한 사이트 주소를 입력하세요.':heading||title+'에서 내 사이트에 적용할 점은 무엇인가요?'})
 })
@@ -75,7 +75,7 @@ function missionFor(i){
 function lesson19(i){
  return ({
   1:['실습 준비','와이파이와 연수실 접속','접속 → AI 도구 설치 → 실습 폴더 연결','폴더와 가이드북을 확인한 뒤 강사 소개로 넘어갑니다.'],
-  17:['디자인 기준 고르기','첫 화면에 무엇을 남길까요?','처음 기록한 불편을 해결할 기준만 장바구니에 담으세요.','지금은 규칙만 고릅니다. 24번에서 한 번에 파일로 저장합니다.'],
+  17:['디자인 기준 고르기','첫 화면에 무엇을 남길까요?','처음 기록한 불편을 해결할 기준만 장바구니에 담으세요.','지금은 규칙만 고릅니다. 26번에서 한 번에 파일로 저장합니다.'],
   21:['DESIGN.md 저장','고른 기준을 한 파일에 담기','장바구니의 규칙을 확인하고 DESIGN.md를 가이드북 PDF 옆에 저장하세요.','파일을 한 번만 작성합니다. 다음 장면에서 같은 폴더의 첫 시안에 적용하세요.'],
   32:['개선 효과 확인','같은 과제를 다시 해보세요','짝이 망설였던 곳을 다시 확인하세요. 이번에는 설명 없이 원문을 찾았나요?','관찰 기록과 달라진 행동을 비교하고 효과가 있었던 규칙 하나를 말해 봅니다. 다음 활동에는 기존 DESIGN.md를 그대로 씁니다.']
  })[i]||schoolPlan[i]

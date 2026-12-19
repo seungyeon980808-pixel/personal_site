@@ -6,7 +6,8 @@ function revealItem(panel,item){
 }
 function subStepsOf(i){
  if(!course?.design)return null
- if(typeof multiSlides!=='undefined'&&multiSlides[i])return multiSlides[i].map((label,idx)=>({label,idx,raw:idx}))
+ if(winter()&&flow19.has(i)&&i!==6)return null
+ if(typeof multiSlides!=='undefined'&&multiSlides[i])return multiSlides[i].slice(0,winter()&&i===6?4:undefined).map((label,idx)=>({label,idx,raw:idx}))
  if(typeof practiceSets!=='undefined'&&practiceSets[i]){
   const set=practiceSets[i]
   const hasOv=typeof partOverviews!=='undefined'&&!!partOverviews[i]
@@ -39,6 +40,7 @@ function menu(){
  }
  $('nav').innerHTML=sections.map(g=>group(g)).join('')
  // The lab iframe also rebuilds the menu after the first render.
+ if(winter())flow19.nav()
  if(winter()&&n===1)prep19.refresh()
  if(localReview)showNotes()
  revealItem($('nav'),$('nav').querySelector('.subOn')||$('nav').querySelector('.on'))

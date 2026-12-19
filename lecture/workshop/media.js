@@ -124,6 +124,7 @@ const referenceSites=[
  ['Libraries.dev','https://libraries.dev/','검증된 오픈소스 UI 컴포넌트 라이브러리 디렉터리','탐색']
 ]
 function renderSceneSlide(i,idx,tabIdx=0){
+ if(winter()&&flow19.switchPage(i,idx))return
  const j=$('job'),locked=!admin&&(!st.free||screenMode)
  if(i===4)return showCase(idx)
  part={scene:i,index:idx,tab:tabIdx||0}
@@ -489,7 +490,7 @@ function renderPartOverview(sceneId){
 }
 function enrichScene(i,job){
  const insert=html=>job.insertAdjacentHTML('afterbegin',html)
- if(multiSlides[i]){
+ if(multiSlides[i]&&!(winter()&&[21,29,37].includes(i))){
   if(part.scene!==i)part={scene:i,index:0,tab:0}
   if(!admin&&(!st.free||screenMode)&&sharedPart?.scene===i&&sharedPart.rev===st.rev){part.index=sharedPart.index;part.tab=sharedPart.tab||0}
   renderSceneSlide(i,Math.max(0,Math.min(multiSlides[i].length-1,part.index)),part.tab||0)
