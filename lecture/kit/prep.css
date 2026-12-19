@@ -21,126 +21,76 @@
 [data-winter] #app #talk .talkTop .aiCredit{font-size:11px;line-height:1.3;gap:6px;opacity:.57;font-weight:400}
 [data-winter] #app #talk .talkTop .aiCredit img{width:51px!important;filter:saturate(.45)}
 @media(max-width:760px){[data-winter] #app #talk .talkTop .aiCredit{font-size:0;gap:0}}
-#desk19:has(.prepBoard19){width:min(1180px,96vw);max-height:96dvh}
-#desk19 .dBody:has(.prepBoard19){padding:12px 3% 18px}
-.prepBoard19{container-type:inline-size;font-size:17px;line-height:1.45;word-break:keep-all;overflow-wrap:anywhere;color:var(--ds-ink);--line19:1px solid var(--ds-line-strong)}
+/* Shared by the 1219 lobby and its first scene. */
+#desk19:has(.prepBoard19){width:min(1100px,96vw);max-height:96dvh;background:var(--ds-raise)}
+#desk19 .dBody:has(.prepBoard19){padding:clamp(18px,3.2vw,36px)}
+#talk.scene1:has(.prepBoard19) .talkTop{display:none}
+#talk.scene1:has(.prepBoard19) .talkBody{margin:0!important;padding:0}
+#talk.scene1 #job:has(.prepBoard19){margin:0}
+.prepBoard19{container-type:inline-size;color:var(--ds-ink);word-break:keep-all;overflow-wrap:anywhere;font-size:18px;line-height:1.5;--rule19:1px solid var(--ds-line-strong)}
 .prepBoard19 [hidden]{display:none!important}
-.prepBoard19 :is(.prepTitle,.prepActions,.agentTabs,.checks19,label,h3){display:flex;align-items:center;gap:10px;flex-wrap:wrap}
-.prepBoard19 .prepTitle{padding:4px 0 16px;border-bottom:var(--line19)}
-:is(#desk19,#app #talk #job) .prepBoard19 h2{font-size:clamp(30px,4cqw,46px);margin:0 auto 0 0;letter-spacing:-.05em;line-height:1.2}
-:is(#desk19,#app #talk #job) .prepBoard19 progress{width:17%;height:10px;accent-color:var(--ds-ink)}
-.prepGrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.prepGrid>section{min-width:0;padding:14px 2cqw 14px 0;border-bottom:var(--line19);display:flex;flex-direction:column;gap:8px}
-.prepGrid>section:nth-child(even){padding-inline:2cqw 0;border-left:var(--line19)}
-:is(#desk19,#app #talk #job) .prepBoard19 h3{font-size:clamp(23px,2.65cqw,32px);font-weight:750;line-height:1.3;margin:0 0 4px;letter-spacing:-.04em}
-.prepBoard19 :is(h3 span,.wifi19,summary,label,.toolRow span,.joinGrid){color:var(--ds-ink-2)}
-.prepBoard19 :is(.wifi19 b,.joinGrid strong){font-size:clamp(19px,2.45cqw,27px);color:var(--ds-ink)}
-.prepBoard19 .joinGrid strong{letter-spacing:.3em;font-size:clamp(28px,4cqw,44px);margin-left:8px}
-.wifi19{display:grid;grid-template-columns:auto auto auto;justify-content:start;align-items:center;gap:6px 12px;margin-block:auto}
-.joinGrid{display:grid;grid-template-columns:1fr 22%;align-items:center;margin-block:auto}
-.joinGrid img{width:100%;max-width:126px;justify-self:end}
-:is(#desk19,#app #talk #job) .prepBoard19 :is(button:not(.u004-btn),a,select){font:inherit;font-size:16px;font-weight:600;color:inherit;line-height:1.35;margin:0;border:var(--line19);border-radius:9px;padding:7px 12px;background:transparent;cursor:pointer;text-decoration:none;min-height:36px;width:auto}
-:is(#desk19,#app #talk #job) .prepBoard19 :is(button.copy19,.joinGrid a,button[data-tool]){padding:4px 0;border:0;border-radius:0}
-:is(#desk19,#app #talk #job) .prepBoard19 .joinGrid a{font-size:clamp(17px,2.2cqw,25px);color:var(--ds-ink)}
-.prepBoard19 .copy19 svg{width:19px;vertical-align:middle;margin-inline:6px}
-:is(#desk19,#app #talk #job) .prepBoard19 :is(button:not(.u004-btn),a):hover{background:var(--ds-hover)}
-:is(#desk19,#app #talk #job) .prepBoard19 button.solid{color:var(--ds-app);background:var(--ds-ink);padding:10px 18px}
-:is(#desk19,#app #talk #job) .prepBoard19 details{padding:0;border:none;margin:0;font-size:16px}
-:is(#desk19,#app #talk #job) .prepBoard19 summary{cursor:pointer;margin:0;font-weight:520}
-.prepBoard19 details[open]{line-height:1.6}
-.prepBoard19 .toolRow{display:grid;grid-template-columns:26% 1fr auto;align-items:center;gap:8px;border-top:var(--line19);padding-top:8px;font-size:16px}
-.prepBoard19 .toolRow button{text-align:left;justify-self:start}
-.prepBoard19 .agentTabs{border-bottom:var(--line19);gap:18px}
-:is(#desk19,#app #talk #job) .prepBoard19 [aria-pressed=true]{box-shadow:inset 0 -3px var(--ds-ink);font-weight:750}
-.prepBoard19 :is(.checks19,.prepGrid>section>label){margin-top:auto;gap:12px}
-.prepBoard19 input[type=checkbox]{width:19px;height:19px;margin:0;accent-color:var(--ds-ink)}
-.prepBoard19 label{gap:6px;cursor:pointer;font-size:16px}
-.prepBoard19 .kitPanel{background:none;padding:0;border:0;display:block}
-:is(#desk19,#app #talk #job) .prepBoard19 .kitPanel p{margin:0 0 4px;font-size:16px}
+.top19,.prepActions,.installInfo,.checks19,.agentTabs{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.top19{justify-content:space-between;color:var(--ds-ink-2);font-weight:600;font-size:clamp(15px,1.9cqw,19px)}
+.page19{min-height:clamp(340px,43cqw,490px)}
+:is(#desk19,#app #talk #job) .prepBoard19 h2{margin:clamp(22px,4cqw,46px) 0 clamp(18px,3.6cqw,42px);font-size:clamp(34px,5.2cqw,55px);line-height:1.22;letter-spacing:-.05em;font-weight:750;color:inherit}
+.prepGrid{display:grid;grid-template-columns:46% 54%}
+.prepGrid>section{min-width:0;padding-right:3.2cqw}
+.prepGrid>section+section{border-left:var(--rule19);padding:0 0 0 3.2cqw}
+:is(#desk19,#app #talk #job) .prepGrid h3{font-size:clamp(22px,3.35cqw,34px);margin:0;letter-spacing:-.035em;line-height:1.3;border-bottom:var(--rule19);padding-bottom:1.6cqw}
+.prepGrid dl,.prepGrid dd{margin:0}
+.prepGrid dt{font-size:clamp(18px,2.25cqw,24px);color:var(--ds-ink-2);margin-top:2.3cqw}
+.prepGrid dd{font-size:clamp(24px,3.6cqw,40px);font-weight:720;line-height:1.4;letter-spacing:-.02em}
+.joinGrid{position:relative}
+:is(#desk19,#app #talk #job) .joinGrid img{position:absolute;width:74px;height:auto;aspect-ratio:1;right:0;bottom:0;margin:0;border-radius:2px}
+:is(#desk19,#app #talk #job) .joinGrid dd:first-of-type{font-size:clamp(20px,3.15cqw,34px);line-height:1.6}
+:is(#desk19,#app #talk #job) .joinGrid a{font:inherit;color:inherit;text-decoration:none;border:none;padding:0;background:none;box-shadow:none}
+:is(#desk19,#app #talk #job) .prepBoard19 .copy19{padding:4px 7px;min-height:0;vertical-align:middle;color:var(--ds-ink-3);border:0!important;box-shadow:none;background:none;margin:0;font-size:16px}
+.prepActions{margin-top:24px}
+.msg19{margin-right:auto;color:var(--ds-ink-2);font-size:16px}
+:is(#desk19,#app #talk #job) .prepBoard19 :is(.prepActions button,.test19,.install19,select,.prompt19 button){margin:0;font-size:17px;font-weight:600;padding:10px 16px;border:var(--rule19);border-radius:10px;color:var(--ds-ink);background:var(--ds-raise);cursor:pointer;text-decoration:none}
+:is(#desk19,#app #talk #job) .prepBoard19 :is(.forward19,.install19,.finish19 button){background:var(--ds-selected);padding-inline:26px}
+:is(#desk19,#app #talk #job) .prepBoard19 :is(.help19,.stats19,.back19){color:var(--ds-ink-2);border:0!important;background:none;box-shadow:none;padding-inline:4px;font-weight:500}
+:is(#desk19,#app #talk #job) .prepBoard19 details{margin:16px 0 0;padding:0;border:0;font-size:17px}
+:is(#desk19,#app #talk #job) .prepBoard19 summary{color:var(--ds-ink-2);font-weight:500;cursor:pointer;margin:0}
+.prepBoard19 details a{color:inherit}
+.agentTabs{gap:0;border-block:var(--rule19)}
+:is(#desk19,#app #talk #job) .agentTabs button{flex:1;align-self:stretch;padding:16px 8px;margin:0;text-align:left;background:none;border:0!important;border-radius:0;box-shadow:none;color:var(--ds-ink-2);font-size:clamp(19px,2.65cqw,28px);font-weight:680}
+.agentTabs span{display:block;font-weight:450;font-size:clamp(16px,2cqw,19px);margin-top:4px}
+:is(#desk19,#app #talk #job) .agentTabs button[aria-pressed=true]{color:var(--ds-ink);box-shadow:inset 0 -3px currentColor;background:var(--ds-hover)}
+.installInfo,.checks19,.open19{margin-top:22px}
+:is(#desk19,#app #talk #job) .prepBoard19 label{display:flex;gap:8px;align-items:center;margin:0;font-size:17px}
+.prepBoard19 input[type=checkbox]{width:20px;height:20px;margin:0;accent-color:var(--ds-ink-2)}
+:is(#desk19,#app #talk #job) .prepBoard19 :is(.installText,.missing19,.kitPanel p){font-size:clamp(18px,2.25cqw,23px);line-height:1.6;margin:14px 0}
+.open19{font-size:clamp(18px,2.55cqw,26px);font-weight:640}
+.prepBoard19 .kitPanel{background:transparent;border:none;padding:0;gap:10px}
 .prepBoard19 .kitPanel>div>b,.prepBoard19 .u004-file{display:none}
-.prepBoard19 .kitButtons{display:flex;flex-wrap:wrap;width:auto;gap:10px;margin-top:8px}
-.prepBoard19 .kitPanel .u004{height:46px;width:min(240px,100%)}
-:is(#desk19,#app #talk #job) .prepBoard19 .kitPanel .u004-btn{border-radius:9px;height:46px;width:100%;padding:0;border:var(--line19);background:var(--ds-raise);color:var(--ds-ink)}
-.prepBoard19 .prepActions{padding-top:14px}
-.prepBoard19 .msg19{margin-right:auto;font-size:16px}
-.tree19{display:grid;gap:4px;font-size:16px}
-.tree19 span{padding-left:16px;border-left:var(--line19)}
-.prepBoard19 .verify19{padding-block:16px}
-.prepBoard19 .verify19 label{margin-top:14px}
-@container(max-width:700px){
- .prepGrid{grid-template-columns:minmax(0,1fr)}
- .prepGrid>section:nth-child(even){padding-left:0;border:0;border-bottom:var(--line19)}
- .prepGrid>section{padding-right:0}
- .prepBoard19 .prepTitle h2{flex-basis:100%}
-}
-@container(max-width:420px){
- .prepBoard19 .toolRow{grid-template-columns:1fr auto}
- .toolRow span{grid-column:1}
- .toolRow a{grid-column:2;grid-row:1/3}
- .wifi19{grid-template-columns:auto auto;gap:0}
- .wifi19 b{grid-column:1}
- .prepBoard19 .agentTabs{gap:10px}
+#desk19 .prepBoard19 .kitButtons{margin-top:10px;display:flex;width:auto;flex-wrap:wrap}
+:is(#desk19,#app #talk #job) .prepBoard19 .u004-btn{padding:0;background:var(--ds-selected);color:var(--ds-ink);border-radius:10px;width:100%;height:56px}
+.tree19{display:grid;gap:4px;padding-block:12px}
+.tree19 span{padding-left:16px;border-left:var(--rule19)}
+.verify19,#prepStandby{margin-top:18px}
+.prepBoard19 .prompt19{margin-bottom:14px}
+.prepBoard19 :is(button,a):hover{filter:brightness(1.12);text-decoration:underline}
+@container(max-width:620px){
+ .prepGrid{grid-template-columns:1fr;gap:24px}
+ .prepGrid>section+section,.prepGrid>section{padding:0;border:0}
+ .agentTabs{display:block}
+ :is(#desk19,#app #talk #job) .agentTabs button{display:block;width:100%;padding:10px}
  .prepBoard19 .msg19:empty{display:none}
+ .prepActions{justify-content:space-between}
+ .prepGrid dt{margin-top:12px}
+ .prepBoard19 .prepActions{gap:6px}
 }
-#desk19 .prepBoard19 label,#desk19 #prepStandby label{display:flex;align-items:center;margin:0;gap:7px;font-size:16px}
-#desk19 .prepBoard19 .joinGrid img{aspect-ratio:1;margin:0;border-radius:0}
-#desk19 .prepBoard19 .kitButtons{margin-top:5px}
-#desk19 .prepBoard19 .prepGrid>section>label{margin-top:auto}
-#desk19 .prepBoard19 .prepGrid>section{gap:6px}
-#desk19 .prepBoard19 .agentTabs{gap:14px}
-#desk19 .prepBoard19 .agentTabs button{min-height:32px}
-[data-winter] #talk.scene1:has(.prepBoard19) .talkBody{margin-top:12px;padding-top:0}
-[data-winter] #talk.scene1:has(.prepBoard19) .talkTop{margin-bottom:10px}
-@container(min-width:701px) and (max-width:890px){
- .prepGrid>section{gap:5px;padding-block:10px}
- .prepBoard19 .toolRow{grid-template-columns:29% 1fr auto;gap:5px}
- .prepBoard19 .agentTabs{gap:10px}
-}
-@media(max-height:830px){
- #desk19:has(.prepBoard19) header{padding-block:5px}
- #desk19 .prepBoard19 .prepGrid>section{padding-block:9px;gap:4px}
- #desk19 .prepBoard19 .prepTitle{padding-bottom:8px}
- #desk19 .prepBoard19 .prepActions{padding-top:8px}
-}
-[data-winter] #talk.scene1:has(.prepBoard19){padding-block:16px}
-[data-winter] #talk.scene1:has(.prepBoard19) .talkBody{margin-block:0;padding-bottom:0}
-[data-winter] #talk.scene1 #job:has(.prepBoard19){margin-top:0}
-#job .prepBoard19 .prepTitle{padding-bottom:8px}
-#job .prepBoard19 .prepActions{padding-top:8px}
-#desk19 .prepBoard19 :is(button.copy19,button[data-tool],.joinGrid a){border:none!important;border-radius:0!important}
-.prepBoard19 select option{background:var(--ds-raise);color:var(--ds-ink)}
-.prepBoard19 .checks19 label:has(:disabled){color:var(--ds-ink-2)}
-.prepBoard19 .stepLine{display:flex;align-items:baseline;justify-content:space-between;flex-wrap:wrap;gap:6px}
-.prepBoard19 .stepLine details[open]{flex-basis:100%}
-.prepBoard19 .joinGrid{grid-template-columns:minmax(0,1fr) 111px}
-:is(#desk19,#talk) .prepBoard19 .joinGrid img{width:111px;height:111px}
-@container(max-width:390px){
- .prepBoard19 .joinGrid{grid-template-columns:minmax(0,1fr) 74px}
- :is(#desk19,#talk) .prepBoard19 .joinGrid img{width:74px;height:74px}
-}
-@media(max-height:830px){
- #desk19:has(.prepBoard19) .dBody{padding-block:6px}
-}
-@container(min-width:701px){
- #job .prepGrid>section{padding-block:8px;gap:4px}
- #job .prepBoard19 .toolRow{padding-top:4px}
- #job .prepBoard19 .kitButtons{margin-top:4px}
- #job .prepBoard19 .joinGrid{grid-template-columns:minmax(0,1fr) 111px}
-}
-@media(max-height:960px){
- @container(min-width:701px){
-  #app #talk .prepBoard19 .joinGrid{grid-template-columns:1fr 74px}
-  #app #talk .prepBoard19 .joinGrid img{width:74px;height:74px}
-  #app #talk #job .prepBoard19 :is(.copy19,[data-tool]){min-height:30px}
-  #app #talk #job .prepBoard19 [data-install]{padding:5px 9px}
-  #app #talk #job .prepBoard19 h3{margin-bottom:0}
- }
-}
-[data-winter] #schoolCard #talk.scene1:has(.prepBoard19){padding-block:10px}
-[data-winter] #schoolCard #talk.scene1:has(.prepBoard19) .talkTop{margin-bottom:4px}
 @media(min-width:1000px){
- [data-winter] body.pptMode #app #schoolCard #talk.scene1:has(.prepBoard19){padding-block:10px!important}
- [data-winter] body.pptMode #app #schoolCard #talk.scene1:has(.prepBoard19 details[open],.verify19:not([hidden])){padding-bottom:84px!important}
- [data-winter] body.pptMode .prepBoard19 .prepActions{padding-right:310px}
- [data-winter] body.pptMode .prepBoard19 .msg19:empty{display:none}
+ [data-winter] body.pptMode #app #schoolCard #talk.scene1:has(.prepBoard19){padding-bottom:72px!important}
+}
+
+[data-mode=navy] #desk19:has(.prepBoard19){background:#1c232e}
+:is(#desk19,#app #talk #job) .prepBoard19 .joinGrid dd a{font-size:inherit!important}
+:is(#desk19,#app #talk #job) .prepBoard19 .installInfo :is(select,a){height:auto;min-height:44px;display:inline-flex;align-items:center}
+@container(min-width:870px){
+ :is(#desk19,#app #talk #job) .joinGrid img{width:111px}
+}
+@container(max-width:345px){
+ .prepBoard19 .joinGrid dd:first-of-type{padding-bottom:14px}
 }

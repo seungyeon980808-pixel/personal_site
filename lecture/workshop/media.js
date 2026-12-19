@@ -241,7 +241,7 @@ function renderSceneSlide(i,idx,tabIdx=0){
    }
    rstBtn.onclick=()=>{clearInterval(clock);clock=null;left=180;tm.textContent='03:00';goBtn.textContent='3분 시작'}
   }
-  updateCue(`${idx+1}/2 · ${multiSlides[2][idx]}`,slideScripts[`2:${idx}`])
+  updateCue(`${idx+1}/2 · ${multiSlides[2][idx]}`,winter()&&idx===0?'연결한 실습 폴더에서 첫 시안을 만듭니다. 디자인 기준은 체험한 뒤 정합니다.':slideScripts[`2:${idx}`])
  }else if(i===5){
   if(idx===0){
    j.innerHTML=`<div class="s5Split stagger">
@@ -510,7 +510,7 @@ function enrichScene(i,job){
  if(i===23){
   insert(`<a class="pdfSample" href="${guidePDF}#page=10" target="_blank" rel="noopener"><img src="design/assets/guide/p/10.jpg" alt="가이드북 10쪽"><span>학운위 심의<br><strong>“학교운영위원회의 심의를 거쳐야 합니다.”</strong><br>10쪽에서 앞뒤 문장 확인하기 ↗</span></a>`)
  }
- if([17,21,32].includes(i)){
+ if([17,21,32].includes(i)&&!(winter()&&i===32)){
   const items=labRef()?.cartData?.().items||[]
   insert('<div class="manifest"></div>')
   renderManifest(items)

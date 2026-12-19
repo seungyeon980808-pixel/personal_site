@@ -18,7 +18,8 @@ function applyNotes(data){
 }
 function applyMaterial(data){
  currentMaterial=data
- schoolPlan.forEach(([title,heading,lead,,action],i)=>{
+ schoolPlan.forEach((original,i)=>{
+  const [title,heading,lead,,action]=winter()?lesson19(i):original
   const row=data['s'+i]||{},d=deck[i]
   d.title=row.title||title;d.heading=row.heading||heading;d.lead=row.lead||lead
   if(typeof action==='string')d.action=row.prompt||action
@@ -124,7 +125,7 @@ async function openEditor(){
     pick.add(new Option('　↳ '+title,'e'+i));used.add(i)
    }
    teachingOrder.forEach(scene=>{
-    const [title,heading,lead,note,action]=schoolPlan[scene]
+    const [title,heading,lead,note,action]=designNumber==='1219'?lesson19(scene):schoolPlan[scene]
     const prefix=String(displayNumber(scene)).padStart(2,'0')+'　',key='s'+scene
     const base=typeof action==='number'?{title,note}:{title,heading,lead,note}
     if(typeof action==='string')base.prompt=action

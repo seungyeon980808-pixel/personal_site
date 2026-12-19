@@ -18,6 +18,11 @@ function setupSchool(){
  // Preserve scene IDs in saved replies, instructor controls and the editor.
  if(winter()){
   teachingOrder.splice(0,2,1,0)
+  for(const i of [1,17,21,32]){
+   const [title,heading,lead,note]=lesson19(i)
+   Object.assign(deck[i],{title,heading,lead,note,question:heading})
+   stages[i]=title
+  }
   userScale=Number(localStorage.getItem('training.1219.scale'))||1
   pptScale=Number(localStorage.getItem('training.1219.pptScale'))||1.3
  }
@@ -76,7 +81,7 @@ function refreshBasket(){
  if(!$('basket')||!lab?.cartData)return
  const {items}=lab.cartData()
  if($('talk').querySelector('.manifest'))renderManifest(items)
- $('basket').innerHTML=`<details><summary>처음 발견한 문제</summary><p>${esc(recall(3)||'첫 시안을 보고 기록하세요.')}</p></details><strong>디자인 장바구니　${items.length}</strong><div class="basketList">${items.map(([i,t])=>`<div><button onclick="openLab(${i})">${esc(t)}</button><button aria-label="${esc(t)} 빼기" onclick="labRef().removeItem(${i})">×</button></div>`).join('')||'<p>체험에서 담은 항목이 여기에 모입니다.</p>'}</div><button class="green" onclick="exportDesign()">DESIGN.md 만들기</button>`
+ $('basket').innerHTML=`<details><summary>처음 발견한 문제</summary><p>${esc(recall(3)||'첫 시안을 보고 기록하세요.')}</p></details><strong>디자인 장바구니　${items.length}</strong><div class="basketList">${items.map(([i,t])=>`<div><button onclick="openLab(${i})">${esc(t)}</button><button aria-label="${esc(t)} 빼기" onclick="labRef().removeItem(${i})">×</button></div>`).join('')||'<p>체험에서 담은 항목이 여기에 모입니다.</p>'}</div><button class="green" onclick="exportDesign()">${winter()?"내 DESIGN.md 열기":"DESIGN.md 만들기"}</button>`
 }
 window.addEventListener('message',e=>{if(e.origin===location.origin&&e.source===labRef()&&e.data==='school-basket')refreshBasket()})
 function exportDesign(){
@@ -135,6 +140,10 @@ function currentExercise(){
 }
 function followExercise(next){
  sharedPart=next
+ if(winter()&&screenMode&&n===1&&next?.scene===1&&next.rev===st?.rev){
+  $('job')?.querySelector('.prepBoard19')?.turn(next.index)
+  return
+ }
  if(focus19.holdCursor(next))return
  if(typeof multiSlides!=='undefined'&&multiSlides[n]&&next?.scene===n&&!admin&&st&&(!st.free||screenMode)&&next.rev===st.rev){
   renderSceneSlide(n,next.index,next.tab||0)
@@ -163,6 +172,7 @@ function advanceStage(direction){
   }
   return
  }
+ if(winter()&&n===1&&$('board').hidden&&$('job')?.querySelector('.prepBoard19')?.advance(direction))return
  if(course.design&&typeof multiSlides!=='undefined'&&multiSlides[n]&&(admin||st.free)&&$('board').hidden){
   const tabs=[...($('talk')?.querySelectorAll('.focusTabs button')||[])]
   if(tabs.length){
@@ -237,7 +247,7 @@ function teach(){
  const j=$('job')
 
  if(n===1&&winter()){
-  prep19.guide(t,j)
+  prep19.guide(t,j);return
  }else if(n===1){
   const items=[
    ['AI 도구 로그인','ChatGPT, Claude, Gemini 중 평소 쓰는 AI에 로그인합니다.',[['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/']]],
@@ -274,7 +284,8 @@ function teach(){
   updatePrep(false)
   if(!practice)showSetup()
  }
- if(typeof updateCue==='function')updateCue(title,slideScripts?.['s'+n]||deck[n].customNote||deck[n].note)
+ const cueScript=winter()&&[17,21,32].includes(n)?null:slideScripts?.['s'+n]
+ if(typeof updateCue==='function')updateCue(title,cueScript||deck[n].customNote||deck[n].note)
  if(typeof action==='string')j.innerHTML=`<blockquote id="req">${esc(action)}</blockquote><button class="green" onclick="copy('req')">요청문 복사</button>`
  if(n===23)j.insertAdjacentHTML('beforeend',resource('가이드북 원문 PDF',guidePDF))
  if(n===3){
@@ -392,10 +403,17 @@ function teach(){
   j.insertAdjacentHTML('afterbegin',`<div class="quickChips"><small>적용할 학교 자료 고르기 (눌러서 요청문 전환)</small><div>${docs.map(([t],k)=>`<button type="button" class="chipBtn" data-doc="${k}">${t}</button>`).join('')}</div></div>`)
   j.querySelectorAll('[data-doc]').forEach(b=>b.onclick=()=>{const req=$('req');if(req)req.textContent=docs[Number(b.dataset.doc)][1]})
  }
- if([17,21,32].includes(n)&&(!winter()||n===21))j.innerHTML='<button class="green" onclick="exportDesign()">DESIGN.md 만들기</button>'
- if(winter()&&[17,21,32,37].includes(n)){
-  const title=['선택한 디자인 확인','작업 폴더에 DESIGN.md 저장','최종 디자인 지침 검토','내 사이트 돌아보기'][[17,21,32,37].indexOf(n)]
-  if(n!==37)t.querySelector('.talkBody>p').textContent=title+' · 오른쪽 내 디자인에서 선택한 규칙을 관리하세요.'
+ if(!winter()&&[17,21,32].includes(n))j.innerHTML='<button class="green" onclick="exportDesign()">DESIGN.md 만들기</button>'
+ if(winter()&&n===21){
+  j.innerHTML='<button class="green" onclick="exportDesign()">'+(recall('mdDraft')?'내 DESIGN.md 이어서 편집':'DESIGN.md 확인하고 저장')+'</button>'
+ }
+ if(winter()&&n===32){
+  const stop=recall(29).split('\n---\n')[1]
+  j.innerHTML=`<div class="baGrid">
+   <div class="baCol muted"><small>관찰 중 멈춘 곳</small><strong>${esc(stop||recall(3)||'검색을 시작할 때 어디서 망설였나요?')}</strong></div>
+   <div class="baCol"><small>수정 후 달라진 행동</small><strong>${esc(recall(31)||'같은 과제를 다시 했을 때 무엇이 달라졌나요?')}</strong></div>
+  </div>`
+  if(recall('mdDraft'))j.insertAdjacentHTML('beforeend','<details><summary>22번에서 작성한 기준 보기</summary><blockquote style="white-space:pre-wrap">'+esc(recall('mdDraft'))+'</blockquote></details>')
  }
  if(n===27)j.innerHTML='<ol class="deploySteps"><li><b>파일 모으기</b><span>작업 폴더에 index.html과 사용한 자료 파일을 모읍니다.</span></li><li><b>GitHub Pages 설정</b><span>공개 저장소에 올리고 Settings → Pages에서 배포 브랜치를 지정합니다.</span></li><li><b>외부 기기 확인</b><span>생성된 주소를 휴대폰에서 직접 열어 봅니다.</span></li></ol>'+resource('GitHub Pages 안내','https://docs.github.com/ko/pages')
  if(n===28){
@@ -438,7 +456,7 @@ function teach(){
   </div>
   <div class="pbOut"><small>완성된 AI 수정 요청문</small><blockquote id="pbText"></blockquote><button type="button" class="green" onclick="copy('pbText')">요청문 복사</button></div>`
   const w=$('pbWhere'),m=$('pbWhat'),h=$('pbHow'),out=$('pbText')
-  w.value=saved[0]||'';m.value=saved[1]||'';h.value=saved[2]||''
+  w.value=saved[0]||'';m.value=saved[1]||(winter()?recall(29).split('\n---\n')[1]||'':'');h.value=saved[2]||''
   const build=()=>{
    const s=`${w.value.trim()||'첫 화면에서'} ${m.value.trim()||'사용자가 멈춘 부분이 있어'}. ${h.value.trim()||'핵심 버튼이 바로 보이게 고쳐 줘.'} 다른 화면과 기능은 절대 건드리지 마.`
    out.textContent=s
