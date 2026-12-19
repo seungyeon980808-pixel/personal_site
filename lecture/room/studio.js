@@ -38,6 +38,8 @@ function menu(){
   return `<details ${a<=curPos&&curPos<b?'open':''}><summary>${title}<small>${b-a+(winter()&&a===0?2:0)}</small></summary>${content}</details>`
  }
  $('nav').innerHTML=sections.map(g=>group(g)).join('')
+ // The lab iframe also rebuilds the menu after the first render.
+ if(winter()&&n===1)prep19.refresh()
  if(localReview)showNotes()
  revealItem($('nav'),$('nav').querySelector('.subOn')||$('nav').querySelector('.on'))
 }
