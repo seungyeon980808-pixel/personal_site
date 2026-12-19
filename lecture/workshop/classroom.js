@@ -10,10 +10,14 @@ function remember(k,v){try{localStorage.setItem(schoolKey(k),v)}catch{toast('저
 function recall(k){try{return localStorage.getItem(schoolKey(k))||''}catch{return ''}}
 function runPractice(){
  setCourse(meta);code='practice';uid='practice';me={name:'실습',school:'개인 실습',done:JSON.parse(recall('done')||'[]'),replies:{}}
- st={n:0,free:true};n=Math.max(0,Math.min(37,(Number(new URLSearchParams(location.search).get('scene'))||1)-1|0));shell();scene()
+ st={n:0,free:true};n=Math.max(0,Math.min(37,(Number(new URLSearchParams(location.search).get('scene'))||1)-1|0));
+ if(winter()&&!new URLSearchParams(location.search).has('scene'))n=1
+ shell();scene()
 }
 function setupSchool(){
+ // Preserve scene IDs in saved replies, instructor controls and the editor.
  if(winter()){
+  teachingOrder.splice(0,2,1,0)
   userScale=Number(localStorage.getItem('training.1219.scale'))||1
   pptScale=Number(localStorage.getItem('training.1219.pptScale'))||1.3
  }
@@ -232,7 +236,7 @@ function teach(){
  t.innerHTML=`<div class="talkTop"><b>${crumb}</b>${aiCredit()}</div><div class="talkBody"><h1>${esc(heading)}</h1><p>${esc(lead)}</p><div id="job"></div></div>`
  const j=$('job')
 
- if(n===1&&winter()&&$('dBar')){
+ if(n===1&&winter()){
   prep19.guide(t,j)
  }else if(n===1){
   const items=[

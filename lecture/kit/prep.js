@@ -1,9 +1,8 @@
 // Loaded by the shared shell. Only room 1219 mounts the preparation view.
 const prep19=(()=>{
- const steps=['계정 로그인','Codex 설치','작업 폴더 받기','Codex에 폴더 연결','파일 읽기 테스트']
+ const steps=['계정 로그인','AI 도구 설치','작업 폴더 받기','실습 폴더 연결','파일 읽기 테스트']
  const check='현재 프로젝트 폴더 이름과 바로 아래 파일 이름을 나열해 줘. 가이드라인 PDF 첫 쪽의 제목과 각 이미지 파일의 형식을 확인하고, 읽지 못한 파일이 있으면 알려 줘. 파일을 생성하거나 수정하지 마.'
  const examples={
-  1:check,
   17:'지금 만든 사이트를 살펴보고 첫 화면에서 가장 중요한 행동, 시선을 끄는 요소, 사용자가 망설일 지점을 각각 한 줄로 정리해 줘. 아직 수정하지 마.',
   18:'처음 이 사이트를 여는 교사가 수업에 쓸 AI 도구의 심의 기준을 찾아야 해. 첫 화면에서 원문 확인까지 어떤 순서로 행동할지 세 단계로 설명해 줘.',
   19:'참고 화면에서 검색창이 먼저 보이는 이유를 크기, 위치, 여백으로 나눠 분석하고 내 검색 사이트에 적용할 방법 하나를 제안해 줘. 참고 화면이 없으면 먼저 요청해 줘.',
@@ -19,12 +18,12 @@ const prep19=(()=>{
  function promptBox(text){
   const box=document.createElement('section')
   box.className='prompt19'
-  box.innerHTML='<strong>Codex 예시 프롬프트</strong><p></p><button type="button">프롬프트 복사</button>'
+  box.innerHTML='<strong>AI 예시 프롬프트</strong><p></p><button type="button">프롬프트 복사</button>'
   box.querySelector('p').textContent=text
   const b=box.querySelector('button')
   b.onclick=async()=>{
    try{await navigator.clipboard.writeText(text);studio19.record(text);b.textContent='복사했습니다'}
-   catch{window.prompt('복사해서 Codex에 붙여 넣으세요.',text)}
+   catch{window.prompt('복사해서 선택한 도구에 붙여 넣으세요.',text)}
   }
   return box
  }
@@ -36,7 +35,7 @@ const prep19=(()=>{
   }
   const req=j.querySelector('#req')
   if(req&&i!==2){
-   req.insertAdjacentHTML('beforebegin','<strong>Codex 예시 프롬프트</strong>')
+   req.insertAdjacentHTML('beforebegin','<strong>AI 예시 프롬프트</strong>')
    const b=j.querySelector('[onclick="copy(\'req\')"]')
    if(b)b.textContent='프롬프트 복사'
   }
@@ -53,7 +52,7 @@ const prep19=(()=>{
   if(!$('prepNext'))return
   $('prepNext').hidden=!started
   $('prepStandby').hidden=started
-  $('prepNext').textContent=$('prepMeter').value===5?'준비 완료 · 강의 시작하기':'준비 건너뛰고 강의 보기'
+  $('prepNext').textContent=$('prepMeter').value===4?'준비 완료 →':'준비 건너뛰고 강의 보기'
  }
  const entry='https://www.psy.ai.kr/lecture/'
  const joinHelp='연수 코드 <b>1219</b>를 입력하고 학교의 정식 명칭을 검색해 선택하세요. 이름을 적고 <b>등록 정보 확인</b>을 누른 뒤 학교와 교표를 확인하고 입장하세요.'
@@ -62,96 +61,170 @@ const prep19=(()=>{
   '<p><b>Mac에서 ZIP 풀기</b>　Finder → 다운로드에서 ZIP을 두 번 클릭하고 풀린 폴더를 바탕화면으로 옮기세요. Safari가 이미 압축을 풀었다면 폴더만 옮기면 됩니다.</p>'
  const folderTree=()=>'<div class="tree19"><b>'+esc(admin?'1219(토)_서울특별시교육청디자인연수_대왕중_박승연':kitName())+'</b>'+
   kitFiles.map(([name])=>'<span>'+esc(name)+'</span>').join('')+'<span>학교_교표.png (선택)</span><span>AGENTS.md</span></div>'
- const connectHelp=()=>'<ol><li>컴퓨터에서 Codex를 열고 프로젝트에 로컬 폴더를 추가하세요. 폴더 선택 창에서 <b>바탕화면</b>으로 이동합니다.</li>'+
-  '<li>아래처럼 PDF와 AGENTS.md가 바로 보이는 폴더를 열고 <b>폴더 선택</b> 또는 <b>열기</b>를 누르세요. 같은 이름의 폴더가 두 겹이면 안쪽을 고릅니다.</li></ol>'+
-  folderTree()+'<p>프로젝트 이름이 내 폴더 이름과 같으면 그 안에서 새 대화를 시작하세요. 나중에 만드는 DESIGN.md도 PDF 옆에 저장합니다.</p>'
- const verifyHelp='Codex 응답에서 폴더 이름과 PDF 제목 <b>AI·에듀테크 공교육 도입 및 활용 가이드라인</b>을 확인하세요. 파일을 못 찾으면 PDF가 들어 있는 폴더를 다시 선택하세요.'
+ const tools=[
+  {name:'Codex',hint:'강사 시연 따라가기',url:'https://chatgpt.com/download/',app:'ChatGPT',account:'ChatGPT',
+   open:'Codex → 프로젝트 추가 → 로컬 폴더 열기'},
+  {name:'Claude Code',hint:'파일 변경 내역 검토',url:'https://claude.com/download',app:'Claude',account:'Claude',
+   open:'Code 탭 → 로컬 환경 → 폴더 선택'},
+  {name:'Gemini',hint:'브라우저에서 테스트',url:'https://antigravity.google/download/',app:'Antigravity IDE',account:'Google',
+   open:'Antigravity IDE → File → Open Folder → Agent에서 Gemini 선택'}
+ ]
+ const paths=[
+  'M2 8Q12 0 22 8M5 12Q12 6 19 12M8 16Q12 12 16 16M12 20h.1',
+  'M22 12a10 10 0 1 1-20 0 10 10 0 1 1 20 0M2 12h20M12 2Q3 12 12 22Q21 12 12 2',
+  'M3 3h18v18H3zM7 8l4 4-4 4M13 16h4',
+  'M2 5q0-1 2-1h5l3 3h8q2 0 2 2v9q0 2-2 2H4q-2 0-2-2z',
+  'M8 8h12v13H8zM4 16H3V3h12v1'
+ ]
+ const icon=i=>'<svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="'+paths[i]+'"/></svg>'
+ const copyBtn=(value,label)=>'<button type="button" class="copy19" data-copy="'+value+'" aria-label="'+label+' 복사">'+icon(4)+'</button>'
  function guide(t,j){
-  t.querySelector('h1').textContent='Codex에 연수 폴더 연결하기'
-  t.querySelector('.talkBody>p').innerHTML='<a href="'+entry+'" target="_blank" rel="noopener">www.psy.ai.kr/lecture/ ↗</a> <span style="white-space:nowrap">연수 코드 <b>1219</b></span>'
-  const rows=[
-   ['연수실 입장','학교와 이름으로 등록하면 실습 준비실이 열립니다.',joinHelp],
-   ['Codex 설치','컴퓨터에 앱을 설치하고 ChatGPT 계정으로 로그인하세요.','<a href="https://chatgpt.com/download/" target="_blank" rel="noopener">공식 앱 다운로드 ↗</a><p>Windows는 시작 메뉴, Mac은 응용 프로그램에서 앱을 실행하고 Codex를 여세요. 이미 설치했다면 로그인만 확인하세요.</p>'],
-   ['자료 받기','실습 준비 → 03 작업 폴더 받기 → 바탕화면에 저장합니다. ZIP은 압축을 풀어 주세요.',folderHelp],
-   ['폴더 연결','Codex에서 프로젝트를 추가하고 PDF와 AGENTS.md가 있는 폴더를 선택하세요.',connectHelp()]
-  ]
-  const list=document.createElement('div')
-  list.className='guide19'
-  list.innerHTML=rows.map(([name,hint,body],i)=>'<details><summary><b>0'+(i+1)+'　'+name+'</b><span>'+hint+'</span></summary><div>'+body+'</div></details>').join('')
-  j.append(list)
-  if($('dBar')&&!screenMode){
-   j.insertAdjacentHTML('beforeend','<button class="green" id="guideOpen19">실습 준비 열기</button>')
-   $('guideOpen19').onclick=()=>studio19.open('prep')
-   if(admin)j.insertAdjacentHTML('beforeend','<button onclick="studio19.open()">준비 현황 보기</button>')
-  }
-  j.insertAdjacentHTML('beforeend','<p class="verify19"><b>05　연결 확인</b>　아래 문장을 Codex에 붙여 넣고 실행하세요. '+verifyHelp+'</p>')
+  t.querySelector('.talkBody>h1').hidden=true
+  t.querySelector('.talkBody>p').hidden=true
+  show(j,admin||screenMode,true)
  }
- function show(el,teacher){
-  let autoChosen=false
-  const values=new Set(teacher?[]:me.prep19||[])
-  const ua=navigator.userAgent
-  const os=/Windows/.test(ua)?'Windows':/Macintosh/.test(ua)&&navigator.maxTouchPoints<2?'Mac':'기타'
-  const link=(url,label)=>'<a target="_blank" rel="noopener" href="'+url+'">'+label+' ↗</a>'
-  const contents=[
-   'Codex에서 사용할 ChatGPT 계정으로 로그인하세요. 배포에 사용할 GitHub 계정도 확인하세요.<div class="dActions">'+link('https://chatgpt.com/','ChatGPT')+link('https://github.com/login','GitHub')+'</div>',
-   '<label>실습 컴퓨터 <select id="os19"><option>Windows</option><option>Mac</option><option>기타</option></select></label><p id="install19"></p>'+link('https://chatgpt.com/download/','공식 앱 다운로드'),
-   '<div id="files19"></div>'+folderHelp,
-   connectHelp(),
-   '아래 요청을 Codex 대화창에 붙여 넣고 실행하세요.<div id="verify19"></div>'+verifyHelp
-  ]
-  el.innerHTML='<small>1219　/　실습 준비실</small><h2>'+esc(teacher?'강사용 실습 안내':me.name+' 선생님, 반갑습니다.')+'</h2>'+
-   '<details class="join19"><summary>www.psy.ai.kr/lecture/ · <span style="white-space:nowrap">입장 코드 1219</span></summary>'+joinHelp+' '+link(entry,'연수실 열기')+'</details>'+
-   '<div class="dRow"><b>Codex 실습 준비</b><span id="prepNum"></span></div><progress id="prepMeter" max="5"></progress>'+
-   '<p class="dHint">'+(teacher?'수강생에게 보이는 순서입니다.':'완료한 단계는 직접 확인해 주세요. 체크한 내용은 강사에게 공유됩니다.')+'</p>'+
-   steps.map((s,i)=>'<details class="step19"><summary><span></span>'+s+'</summary><div>'+contents[i]+'</div>'+
-    (teacher?'':'<div class="dActions"><label><input type="checkbox" data-check19="'+i+'"> 확인 완료</label><button type="button" data-help19="'+i+'">도움 요청</button></div>')+'</details>').join('')+
-   (teacher?'<button data-action="home">준비 현황 보기</button>':'<p id="prepMsg" role="status"></p><div id="prepStandby">강사가 강의를 시작하면 입장할 수 있습니다.<label><input type="checkbox" id="prepWait"> 시작할 때 자동 입장하기 (준비 건너뛰기 가능)</label></div><button class="solid" id="prepNext" data-action="home" hidden></button>')
-  const select=$('os19')
-  select.value=os
-  select.onchange=()=>$('install19').textContent=({Windows:'Windows용 앱을 설치하고 시작 메뉴에서 실행하세요.',Mac:'Mac용 앱을 설치하고 응용 프로그램에서 실행하세요.',기타:'실습은 Windows 또는 Mac 컴퓨터에서 진행하세요. 설치가 어렵다면 강사에게 도움을 요청하세요.'})[select.value]+' ChatGPT 계정으로 로그인한 후 Codex를 여세요. 이미 Codex가 열리면 다시 설치할 필요가 없습니다.'
-  select.onchange()
-  $('verify19').append(promptBox(check))
-  const items=[...el.querySelectorAll('.step19')]
+ function show(el,teacher,inline=false){
+  const live=!teacher&&!practice&&!trial&&!localReview
+  const modal=!inline
+  const key='agent19-'+(activeRoom?.run||'preview')
+  let selected=Number(recall(key))||0
+  if(!tools[selected])selected=0
+  let values=new Set(teacher||!live?[]:me.prep19||[])
+  let autoChosen=false,busy=false
+  const root=document.createElement('div')
+  root.className='prepBoard19'
+  const find=s=>root.querySelector(s)
+  const all=s=>[...root.querySelectorAll(s)]
+  const head=i=>'<h3><span>0'+(i+1)+'</span>'+icon(i)+['와이파이 연결','연수자료 접속','AI 코딩 도구 선택','실습 폴더 준비'][i]+'</h3>'
+  const tick=(i,label)=>'<label><input type="checkbox" data-check19="'+i+'"> '+label+'</label>'
+  root.innerHTML=`
+   <div class="prepTitle"><h2>연수 시작 전 준비하기</h2><span role="status"></span><progress max="4" value="0" ${modal?'id="prepMeter"':''}></progress></div>
+   <div class="prepGrid">
+    <section>${head(0)}
+     <div class="wifi19">네트워크 이름 <b>Metakium_05_5G</b>${copyBtn('Metakium_05_5G','네트워크 이름')}
+      비밀번호 <b>12345678</b>${copyBtn('12345678','비밀번호')}</div>
+     <div class="stepLine"><details><summary>연결 방법</summary>컴퓨터의 Wi-Fi 메뉴에서 위 이름을 선택하고 비밀번호를 입력하세요. 다른 인터넷에 연결돼 있다면 그대로 진행하세요.</details>
+     ${tick('wifi','인터넷 연결 확인')}</div>
+    </section>
+    <section>${head(1)}
+     <div class="joinGrid"><div><a href="${entry}" target="_blank" rel="noopener">www.psy.ai.kr/lecture/</a>${copyBtn(entry,'연수 주소')}
+      <div>연수 번호 <strong>1219</strong></div></div><img src="kit/entry19.svg" alt="연수실 입장 QR 코드"></div>
+     <div class="stepLine"><details><summary>연수실 입장 방법</summary>${joinHelp}</details>
+     ${tick('join','연수실 입장 확인')}</div>
+    </section>
+    <section>${head(2)}<div>셋 중 하나만 설치하세요.</div>
+     ${tools.map((tool,i)=>`<div class="toolRow"><button data-tool="${i}">${tool.name}</button><span>${tool.hint}</span><a data-install="${i}" href="${tool.url}" target="_blank" rel="noopener noreferrer" aria-label="${tool.name} 설치">설치 ↗</a></div>`).join('')}
+     <details class="installInfo"><summary></summary>
+      <select aria-label="실습 운영체제"><option>Windows</option><option>Mac</option><option>기타</option></select>
+      <p class="installText"></p>계정이나 요금제에 따라 사용 권한이 다릅니다. 배포용 <a href="https://github.com/login" target="_blank" rel="noopener">GitHub 로그인 ↗</a>도 확인하세요.
+     </details>
+     <div class="checks19">${tick(1,'설치 완료')}${tick(0,'로그인 완료')}</div>
+    </section>
+    <section>${head(3)}
+     <div class="files19"></div>
+     <div class="agentTabs">${tools.map((tool,i)=>'<button data-tool="'+i+'">'+tool.name+'</button>').join('')}</div>
+     <div class="open19"></div>
+     <details><summary>저장 · 압축 풀기 · 폴더 선택 방법</summary>${folderHelp}바탕화면에서 아래 파일이 바로 보이는 폴더를 선택하세요. 폴더가 겹쳐 있으면 안쪽을 여세요.${folderTree()}이 폴더에서 새 대화를 시작하세요. DESIGN.md도 여기에 저장합니다.</details>
+     <div class="checks19">${tick(2,'자료 저장')}${tick(3,'폴더 연결')}</div>
+    </section>
+   </div>
+   <div class="prepActions">
+    ${live?'<button class="help19">도움 요청</button>':admin&&$('dBar')?'<button class="stats19">준비 현황 보기</button>':''}
+    <span class="msg19" role="status"></span><button class="test19" aria-expanded="false">연결 테스트</button>
+    ${modal&&!teacher?'<button class="solid" id="prepNext" data-action="home" hidden></button>':inline&&!screenMode?'<button class="solid" data-next>강사 소개 →</button>':''}
+   </div>
+   <section class="verify19" hidden><b></b><div></div>응답에 내 폴더 이름과 ‘AI·에듀테크 공교육 도입 및 활용 가이드라인’이 보이면 아래에 체크하세요. 파일을 못 찾으면 PDF가 들어 있는 폴더를 다시 여세요.${tick(4,'폴더 이름과 PDF 제목을 확인했습니다')}</section>
+   ${modal&&!teacher?'<div id="prepStandby">강사가 시작할 때까지 기다려 주세요.<label><input type="checkbox" id="prepWait"> 시작할 때 자동 입장하기</label></div>':''}`
+  el.replaceChildren(root)
+  // Refresh the underlying scene after the same checklist was used in the dialog.
+  if(modal&&$('desk19'))$('desk19').onclose=()=>{
+   if(n===1&&$('job')?.querySelector('.prepBoard19'))guide($('talk'),$('job'))
+  }
+  const msg=text=>find('.msg19').textContent=text
+  const os=find('select')
+  os.value=/Windows/.test(navigator.userAgent)?'Windows':/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints<2?'Mac':'기타'
+  function instructions(){
+   const tool=tools[selected]
+   const setup={Mac:'Mac용 설치 파일을 열고 응용 프로그램에 설치하세요.',Windows:'Windows용 설치 파일 또는 Microsoft Store에서 설치한 뒤 시작 메뉴에서 실행하세요.',기타:'Windows 또는 Mac 실습 컴퓨터에서 설치하세요.'}
+   find('.installInfo summary').textContent=tool.app+' 설치 및 로그인'
+   find('.installText').textContent=tool.name+' 옆의 설치 버튼을 누르세요. 다운로드할 앱은 '+tool.app+'입니다. '+setup[os.value]+' '+tool.account+' 계정으로 로그인하세요. 이미 설치했다면 앱을 열어 로그인 상태만 확인하세요.'
+   find('.open19').textContent=tool.open
+   find('.verify19>b').textContent=tool.name+'에서 연수 폴더를 연 뒤 아래 요청을 실행하세요.'
+   all('[data-tool]').forEach(b=>b.setAttribute('aria-pressed',Number(b.dataset.tool)===selected))
+  }
+  os.onchange=instructions
+  find('.verify19>div').append(promptBox(check))
+  const wifi=find('[data-check19=wifi]'),join=find('[data-check19=join]')
+  wifi.checked=recall(key+'wifi')==='yes'
+  join.checked=live?recall(key+'join')!=='no':recall(key+'join')==='yes'
+  const done=(...indices)=>indices.every(i=>values.has(i))
   function paint(){
-   $('prepNum').textContent=values.size+' / 5 완료'
-   $('prepMeter').value=values.size
-   items.forEach((row,i)=>{
-    row.querySelector('summary span').textContent=values.has(i)?'✓':'0'+(i+1)
-    const b=row.querySelector('[data-check19]')
-    if(b)b.checked=values.has(i)
-   })
-   if(!teacher){
-    if(!autoChosen)$('prepWait').checked=values.size===5
+   const progress=[wifi.checked,join.checked,done(0,1),done(2,3,4)]
+   const total=progress.filter(Boolean).length
+   find('progress').value=total
+   find('.prepTitle span').textContent='준비 완료 '+total+' / 4'
+   all('h3 span').forEach((s,i)=>s.textContent=progress[i]?'✓':'0'+(i+1))
+   for(const b of all('[data-check19]')){
+    const i=Number(b.dataset.check19)
+    if(Number.isInteger(i))b.checked=values.has(i)
+    b.disabled=busy||(i===3&&!done(0,1,2))||(i===4&&!done(0,1,2,3))
+   }
+   if(modal&&!teacher){
+    if(!autoChosen)find('#prepWait').checked=total===4
     unlock($('desk19'),!$('desk19').querySelector('[data-action=close]').hidden)
    }
+   if(find('[data-next]'))find('[data-next]').hidden=live&&!st.free
   }
-  if(!teacher)$('prepWait').onchange=()=>{autoChosen=true}
-  const next=()=>items.find((_,i)=>!values.has(i))
-  if(next())next().open=true
-  paint()
-  kitPanel($('files19'),zip=>{if(!zip&&!teacher&&!values.has(2))items[2].querySelector('input').click()})
-  for(const [i,row] of items.entries()){
-   if(teacher)continue
-   row.querySelector('input').onchange=async e=>{
-    const checked=e.target.checked
-    el.querySelectorAll('[data-check19]').forEach(b=>b.disabled=true)
-    const updated=new Set(values)
-    if(checked)updated.add(i);else updated.delete(i)
-    const ok=await sync({prep19:[...updated]})
-    if(!row.isConnected)return
-    if(ok){
-     if(checked)values.add(i);else values.delete(i)
-     if(checked){row.open=false;if(next())next().open=true}
-    }
-    paint()
-    $('prepMsg').textContent=ok?'준비 상태를 저장했습니다.':'저장 실패 · 다시 확인해 주세요.'
-    el.querySelectorAll('[data-check19]').forEach(b=>b.disabled=false)
-   }
-   row.querySelector('button[data-help19]').onclick=async e=>{
-    const b=e.currentTarget
-    b.textContent=await sync({help:'실습 준비 · '+steps[i]})?'도움 요청 전송됨':'다시 요청'
-   }
+  if(modal&&!teacher)find('#prepNext').onclick=e=>{e.currentTarget.dataset.action=st.free&&n===1?'go:0':'home'}
+  if(find('#prepWait'))find('#prepWait').onchange=()=>{autoChosen=true}
+  async function update(next,agent=selected){
+   if(busy)return
+   busy=true;paint()
+   const ok=!live||await sync({prep19:[...next]})
+   busy=false
+   if(ok){
+    values=next;selected=agent;remember(key,String(agent))
+    if(live)me.prep19=[...next]
+    instructions();msg('')
+   }else msg('저장 실패 · 다시 시도해 주세요.')
+   paint()
   }
+  for(const b of all('[data-check19]'))b.onchange=()=>{
+   const i=Number(b.dataset.check19)
+   if(isNaN(i)){remember(key+b.dataset.check19,b.checked?'yes':'no');paint();return}
+   const next=new Set(values)
+   if(b.checked)next.add(i)
+   else{next.delete(i);if(i<4){next.delete(3);next.delete(4)}}
+   update(next)
+  }
+  for(const b of all('[data-tool],[data-install]'))b.onclick=e=>{
+   if(busy){e.preventDefault();return}
+   const i=Number(b.dataset.tool??b.dataset.install)
+   // Switching agents preserves the downloaded materials, not login or verification.
+   if(i!==selected)update(new Set(done(2)?[2]:[]),i)
+   find('.installInfo').open=true
+  }
+  for(const b of all('[data-copy]'))b.onclick=async()=>{
+   try{await navigator.clipboard.writeText(b.dataset.copy);msg('복사했습니다.')}
+   catch{window.prompt('직접 복사하세요.',b.dataset.copy)}
+  }
+  if(find('.stats19'))find('.stats19').onclick=()=>studio19.open()
+  if(find('[data-next]'))find('[data-next]').onclick=()=>go(0)
+  if(live)find('.help19').onclick=async()=>{
+   const step=[1,0,2,3,4].find(i=>!done(i))
+   msg(await sync({help:'실습 준비 · '+tools[selected].name+' · '+(steps[step]||'연결 확인')})?'도움 요청 전송됨':'다시 요청해 주세요.')
+  }
+  find('.test19').onclick=e=>{
+   const v=find('.verify19')
+   v.hidden=!v.hidden;e.currentTarget.setAttribute('aria-expanded',!v.hidden)
+   msg(!v.hidden&&!done(0,1,2,3)?'설치부터 폴더 연결까지 먼저 체크하세요.':'')
+   if(!v.hidden)v.scrollIntoView({block:'nearest'})
+  }
+  kitPanel(find('.files19'),zip=>{if(!zip&&!busy)update(new Set([...values,2]))})
+  find('.kitPanel p').textContent='가이드북 PDF · 교육청 로고 · AI 생성 마크'+(logo?' · 교표':'')
+  find('.kitPanel small').textContent=hasPicker()?'저장 위치로 바탕화면을 선택하세요.':'ZIP을 바탕화면에 풀어 주세요.'
+  if(inline)for(const node of all('.files19 [id]'))node.id+='Inline'
+  instructions();paint()
  }
  return {guide,show,dashboard,waiting,unlock,example,promptBox}
 })()

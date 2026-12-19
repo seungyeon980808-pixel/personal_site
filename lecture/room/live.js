@@ -86,7 +86,7 @@ async function manageCourseRoom(key=new URLSearchParams(location.search).get('co
     const existing=(await tx.get(ref)).data()
     if(isLive(existing)){if((existing.course||'design')!==key)throw Error('conflict');return}
     if(active)throw Error('expired')
-    tx.set(ref,{...(key==='design'?{}:{course:key}),open:true,n:0,free:false,rev:1,started:F.serverTimestamp(),run})
+    tx.set(ref,{...(key==='design'?{}:{course:key}),open:true,n:number==='1219'&&key==='design'?1:0,free:false,rev:1,started:F.serverTimestamp(),run})
     if(Object.keys(edits).length)tx.set(F.doc(ref,'runs',run,'interaction','live'),{material:publicEdits(edits),version:crypto.randomUUID()})
    })
    location.replace('?teacher&room='+number)
