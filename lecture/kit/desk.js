@@ -1,6 +1,6 @@
 // This module mounts only inside a connected 1219 run.
 const studio19=(()=>{
- let panel,view='',selected='',people=[],works=[],feedback=[],session={},base,settings,ready=false
+ let loaded=false, panel,view='',selected='',people=[],works=[],feedback=[],session={},base,settings,ready=false
  const mine=()=>works.find(x=>x.id===uid)
  const button=(cmd,label,main=false)=>'<button type="button" data-action="'+cmd+'"'+(main?' class="solid"':'')+'>'+label+'</button>'
  const link=(url,text)=>/^https?:\/\//i.test(url)?'<a href="'+esc(url)+'" target="_blank" rel="noopener noreferrer">'+text+' ↗</a>':''
@@ -9,6 +9,7 @@ const studio19=(()=>{
  const rows=(a,fn)=>a.map(fn).join('')
  const read=(key,fallback)=>{try{return JSON.parse(recall(key))??fallback}catch{return fallback}}
  function open(key='home',id=''){
+  if(!admin&&(!loaded||!session.started19))key='prep'
   view=key;selected=id
   if(!panel.open)panel.showModal()
   panel.scrollTop=0;draw()
@@ -25,16 +26,17 @@ const studio19=(()=>{
    '<div class="dRow"><strong>학습 진도</strong><span>'+me.done.length+' / 38 완료</span></div>'+meter(me.done.length,38)+
    rows(chapters,([a,b,title])=>{const set=teachingOrder.slice(a,b),count=set.filter(i=>me.done.includes(i)).length
     return '<div class="dRow"><b>'+title+'</b><span>'+count+' / '+set.length+'</span>'+(st.free?button('go:'+(set.find(i=>!me.done.includes(i))??set[0]),count===set.length?'다시 보기':'열기'):'')+'</div>'})+
-   '<div class="dActions">'+(st.free?button('go:1','작업 폴더'):'')+button('design','내 디자인')+button('vault','결과물 보관함')+button('gallery','작품 전시')+'</div>'
+   '<div class="dActions">'+(st.free?button('prep','실습 준비'):'')+button('design','내 디자인')+button('vault','결과물 보관함')+button('gallery','작품 전시')+'</div>'
  }
  function dashboard(){
   let online=people.filter(x=>x.online),done=online.filter(x=>x.done.includes(n)),help=people.filter(x=>x.help)
   return '<small>강사 전용 · '+displayNumber(n)+' / 38</small><h2>'+esc(deck[n].title)+'</h2>'+
    '<div class="dRow"><strong>접속 '+online.length+'명</strong><b>완료 '+done.length+'명</b><span>진행 중 '+(online.length-done.length)+'명</span></div>'+meter(done.length,online.length)+
+   prep19.dashboard(people,session.started19)+
    '<form id="time19" class="dActions"><label>실습 시간 <input name="minutes" type="number" min="1" max="120" value="5" required> 분</label><button class="solid">타이머 시작</button>'+button('stop','종료')+'</form>'+
    '<div class="dActions">'+button('follow','강사 따라가기')+button('free','자유 이동')+button('gallery','작품 전시 · '+works.length)+'</div>'+
    '<p class="focusStats"></p><h3>도움 요청 '+help.length+'</h3>'+rows(help,x=>'<div class="dRow"><b>'+esc(x.name)+'</b><span>'+esc(x.help)+'</span>'+button('solve:'+x.id,'해결 완료')+'</div>')+
-   '<h3>참여자 '+people.length+'명</h3>'+rows(people,x=>'<div class="dRow"><b>'+esc(label(x))+'</b><span>'+(!x.online?'자리 비움':x.done.includes(n)?'완료':'진행 중')+' · 준비 '+(x.setup||[]).length+'/4</span>'+link(x.replies[36]||'','개별 제출')+'</div>')
+   '<h3>참여자 '+people.length+'명</h3>'+rows(people,x=>'<div class="dRow"><b>'+esc(label(x))+'</b><span>'+(!x.online?'자리 비움':x.done.includes(n)?'완료':'진행 중')+' · 준비 '+(x.prep19||[]).length+'/5</span>'+link(x.replies[36]||'','개별 제출')+'</div>')
  }
  const photo=(src,alt)=>src?'<img src="'+esc(src)+'" alt="'+alt+'">':''
  function gallery(){
@@ -61,11 +63,14 @@ const studio19=(()=>{
   return rows(feedback.filter(f=>f.owner===selected),f=>'<article><b>'+esc(f.name)+(selected===f.uid?' · 작성자':'')+'</b><p>'+esc(f.text)+'</p>'+photo(f.image,'피드백 첨부')+'</article>')||hint('아직 의견이 없습니다.')
  }
  function vault(){
-  return button('home','← 나의 연수')+'<h2>결과물 보관함</h2><div class="dActions">'+button('design','DESIGN.md')+link(me.replies[36]||'','강사에게 제출한 링크')+(mine()?button('work:'+uid,'내 작품과 피드백'):button('gallery','작품 전시'))+
+  return button('home','← 나의 연수')+'<h2>결과물 보관함</h2><div class="dActions">'+button('design','DESIGN.md')+link(me.replies[36]||'','강사에게 제출한 링크')+(mine()?button('work:'+uid,'내 작품과 피드백'):button('prep','실습 준비')+button('gallery','작품 전시'))+
    '<a href="kit/" target="_blank" rel="opener">강의 자료와 원본 ↗</a><a href="workshop/sources.html" target="_blank" rel="noopener">참고 사이트 ↗</a></div><h3>복사한 요청문</h3>'+hint('요청문과 디자인 편집본은 이 브라우저에 저장됩니다.')+ (rows(read('copies',[]),(s,i)=>'<details><summary>'+esc(s.slice(0,48))+'</summary><p>'+esc(s)+'</p>'+button('copy:'+i,'복사')+'</details>')||hint('강의에서 요청문을 복사하면 여기에 모입니다.'))
  }
  function draw(){
   if(!panel?.open)return
+  const closed=!admin&&(!loaded||!session.started19)
+  panel.querySelector('[data-action=close]').hidden=closed
+  if(view==='prep')return prep19.show(panel.querySelector('.dBody'),admin)
   panel.querySelector('.dBody').innerHTML=({home:admin?dashboard:home,gallery,publish,work:detail,vault})[view]()
   tick();focus19.totals()
  }
@@ -76,7 +81,14 @@ const studio19=(()=>{
  function control(data){return F.setDoc(settings,data,{merge:true})}
  async function action(cmd){
   const [key,id]=cmd.split(':')
-  if(key==='close')panel.close()
+  if(key==='start19'&&admin){
+   const batch=F.writeBatch(db)
+   batch.update(roomRef,{n:0,free:false,rev:F.increment(1)})
+   batch.set(settings,{started19:true},{merge:true})
+   await batch.commit()
+   panel.close()
+  }
+  else if(key==='close'&&(admin||session.started19))panel.close()
   else if(key==='go')move(+id)
   else if(key==='design'){if(!labRef()?.cartData)return toast('디자인 실습을 불러오고 있습니다.');panel.close();exportDesign()}
   else if(key==='copy')copyCode(read('copies',[])[id])
@@ -115,10 +127,11 @@ const studio19=(()=>{
   if(code!=='1219'||practice||trial||localReview)return
   window.studio19=studio19
   base=F.doc(roomRef,'runs',activeRoom.run);settings=F.doc(base,'desk','session')
-  $('stage').insertAdjacentHTML('beforebegin','<div id="dBar">'+(screenMode?'':button('home',admin?'진행 현황':'나의 연수')+button('gallery','작품 전시'))+'<span id="dLocation"></span><b role="timer" class="clock19"></b></div>')
+  $('stage').insertAdjacentHTML('beforebegin','<div id="dBar">'+(screenMode?'':button('home',admin?'진행 현황':'나의 연수')+button('prep','실습 준비')+button('gallery','작품 전시'))+'<span id="dLocation"></span><b role="timer" class="clock19"></b></div>')
   panel=document.createElement('dialog');panel.id='desk19'
   panel.innerHTML='<header><b>UX/UI 디자인 연수</b><b class="clock19"></b>'+button('close','닫기 ×')+'</header><div class="dBody"></div>'
   document.body.append(panel)
+  panel.oncancel=e=>{if(!admin&&!session.started19)e.preventDefault()}
   panel.onkeydown=e=>e.stopPropagation()
   const error=e=>{issue(e);toast('저장 상태와 연결을 확인해 주세요.')}
   panel.onclick=$('dBar').onclick=e=>{
@@ -130,9 +143,16 @@ const studio19=(()=>{
    try{await submit(form)}catch(err){alert(err.code?'저장할 수 없습니다. 마감 여부와 연결을 확인하세요.':err.message)}finally{b.disabled=false}
   }
   const interval=setInterval(tick,1000)
-  off.push(()=>{clearInterval(interval);panel.remove();ready=false})
+  off.push(()=>{clearInterval(interval);panel.remove();ready=false;loaded=false;session={}})
   off.push(F.onSnapshot(settings,s=>{
-   const old=session.frozen;session=s.data()||{};tick();lockForm()
+   const old=session.frozen,was=session.started19,initial=!loaded
+   session=s.data()||{};loaded=true;tick();lockForm()
+   if(!screenMode&&!admin&&view==='prep'){
+    if(initial&&session.started19&&new URLSearchParams(location.search).has('gallery'))open('gallery')
+    else if(!initial&&!was&&session.started19&&prep19.waiting())panel.close()
+    else prep19.unlock(panel,!!session.started19)
+   }
+   if(admin&&view==='home')draw()
    if(old!==session.frozen&&['gallery','publish','work'].includes(view)){if(session.frozen&&view==='publish')view='gallery';draw()}
   },error))
   if(screenMode)return
@@ -142,7 +162,7 @@ const studio19=(()=>{
    if(view==='work'&&panel.open&&$('comments19')&&key==='feedback')$('comments19').innerHTML=comments()
    else if(view==='gallery'||view==='work'&&key==='works')draw()
   },error))
-  if(!admin)open(new URLSearchParams(location.search).has('gallery')?'gallery':'home')
+  if(!admin)open('prep')
  }
  function lockForm(){
   const f=$('private19')

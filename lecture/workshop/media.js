@@ -199,7 +199,7 @@ function renderSceneSlide(i,idx,tabIdx=0){
    if(winter()){
     j.querySelector('.rawInputRow').hidden=true
     inp.value=kitName()
-    $('talk').querySelector('.talkBody>p').textContent='AI 코딩 도구에서 실습 폴더를 열고 아래 요청문을 붙여 넣으세요.'
+    $('talk').querySelector('.talkBody>p').textContent='Codex에서 실습 폴더를 열고 아래 예시 프롬프트를 붙여 넣으세요.'
    }
    inp.oninput=build;build()
    $('rawSample').onclick=()=>{inp.value='https://drive.google.com/drive/folders/1217_디자인연수';build();inp.focus()}

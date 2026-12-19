@@ -174,6 +174,7 @@ if(self!==top){
  window.activeId=()=>id
  window.currentTitle=()=>names[id]
  window.currentTip=()=>instructions[id]||''
+ window.codexPrompt19=()=>rule
  window.cartData=()=>({items:state.order.map(i=>[i,state.entries[i]?.title||names[i]]),md:markdown()})
  window.removeItem=i=>{delete state.entries[i];persist();records();updateBtn()}
  window.syncNotes=(a,b,c,d)=>{state.problems=by('problems').value=a||'';state.reference=by('reference').value=b||'';if(c!==undefined)state.oneshot=c||'';if(d!==undefined)state.persona=d||'';persist()}

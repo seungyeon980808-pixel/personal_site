@@ -42,7 +42,7 @@ function setupSchool(){
  if(typeof deck[n].action==='number'&&!(typeof partOverviews!=='undefined'&&partOverviews[n]&&part.scene===n&&part.index===-1))openLab(currentExercise(),true)
  refreshBasket()
  }
- frame.src='workshop/index.html?owner='+encodeURIComponent(schoolKey('cart'))+(winter()?'&v=121904':'')
+ frame.src='workshop/index.html?owner='+encodeURIComponent(schoolKey('cart'))+(winter()?'&v=121905':'')
  $('pollTab').textContent='미션'
  $('roomTabs').querySelector('.closePane').innerHTML=icon('side')
  $('roomTabs').querySelector('.closePane').setAttribute('aria-label','오른쪽 패널 닫기')
@@ -232,7 +232,12 @@ function teach(){
  t.innerHTML=`<div class="talkTop"><b>${crumb}</b>${aiCredit()}</div><div class="talkBody"><h1>${esc(heading)}</h1><p>${esc(lead)}</p><div id="job"></div></div>`
  const j=$('job')
 
- if(n===1){
+ if(n===1&&winter()&&$('dBar')){
+  t.querySelector('h1').textContent='폴더가 연결됐나요?'
+  t.querySelector('.talkBody>p').textContent='Codex에서 연수 폴더 이름과 PDF 파일명을 확인하세요. 연결이 안 됐다면 실습 준비에서 이어가세요.'
+  j.innerHTML='<button onclick="studio19.open(\'prep\')">실습 준비 열기</button>'
+  if(admin)j.insertAdjacentHTML('beforeend','<button onclick="studio19.open()">준비 현황 보기</button>')
+ }else if(n===1){
   const items=[
    ['AI 도구 로그인','ChatGPT, Claude, Gemini 중 평소 쓰는 AI에 로그인합니다.',[['ChatGPT','https://chatgpt.com/'],['Claude','https://claude.ai/']]],
    ['가이드북 원문 PDF 준비','서울특별시교육청 84쪽 가이드라인 PDF를 내려받아 둡니다.',[['가이드북 PDF',guidePDF]]],
@@ -591,6 +596,7 @@ function teach(){
   }
   if(n===31)studio19.compare(j)
  }
+ if(winter())prep19.example(j,n)
 }
 function attendance(j){
  if(n===5){

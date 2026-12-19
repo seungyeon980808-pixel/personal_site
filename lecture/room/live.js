@@ -234,6 +234,7 @@ async function sync(data={}){
    const patch={seen:F.serverTimestamp(),step:n}
    if('answer'in data)patch['replies.'+n]=data.answer
    if('setup'in data)patch.setup=data.setup
+   if(code==='1219'&&'prep19'in data)patch.prep19=data.prep19
    if('done'in data)patch.done=data.done
    if('help'in data)patch.help=data.help
    await F.updateDoc(myRef,patch)

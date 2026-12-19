@@ -459,7 +459,7 @@ function roster(users){
  let seen={};const ord=new Map();for(const u of [...users].reverse()){const key=u.key||label(u);seen[key]=(seen[key]||0)+1;ord.set(u,seen[key])}
  $('roster').innerHTML=users.filter(u=>(u.key||label(u)).includes(filter.trim())).map(u=>{
  let name=u.key||label(u)
- return `<div class=person><i class="dot ${u.online?'on':''}" aria-label="${u.online?'접속':'자리 비움'}"></i><strong>${esc(name)}${ord.get(u)>1?' ('+ord.get(u)+')':''}</strong><small class="${u.help?'warn':''}">${u.example?'예시':!u.online?'자리 비움':u.help?'도움 요청':n===1&&course.design?'준비 '+(u.setup?.length||0)+' / 4'+(u.done.includes(n)?' · <span>✓ 완료</span>':''):u.done.includes(n)?'✓ 완료':u.done.length+' / '+stages.length}</small></div>`
+ return `<div class=person><i class="dot ${u.online?'on':''}" aria-label="${u.online?'접속':'자리 비움'}"></i><strong>${esc(name)}${ord.get(u)>1?' ('+ord.get(u)+')':''}</strong><small class="${u.help?'warn':''}">${u.example?'예시':!u.online?'자리 비움':u.help?'도움 요청':code==='1219'&&!trial?'준비 '+(u.prep19?.length||0)+' / 5':n===1&&course.design?'준비 '+(u.setup?.length||0)+' / 4'+(u.done.includes(n)?' · <span>✓ 완료</span>':''):u.done.includes(n)?'✓ 완료':u.done.length+' / '+stages.length}</small></div>`
  }).join('')||(users.length?'<p class="sub space">일치하는 참여자가 없습니다.</p>':`<div id=emptyRoom><p>${esc(code)}번 방에 등록된 수강생이 없습니다. 수강생 화면의 코드와 비교해 주세요.</p><div id=otherRooms></div></div>`)
  if(!users.length){
   if(roomHint) $('otherRooms').innerHTML=roomHint

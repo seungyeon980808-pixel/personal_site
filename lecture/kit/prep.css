@@ -1,0 +1,30 @@
+#desk19 .step19{padding:0}
+#desk19 .step19 summary{display:flex;align-items:center;gap:16px;cursor:pointer;font-size:19px;font-weight:650;padding:17px 0}
+#desk19 .step19 summary span{color:var(--sub);width:28px;font-variant-numeric:tabular-nums}
+#desk19 .step19 summary::after{content:'+';margin-left:auto}
+#desk19 .step19[open] summary::after{content:'−'}
+#desk19 .step19>div{padding:0 0 16px;font-size:17px;overflow-wrap:anywhere}
+#desk19 .step19 label,#prepStandby label{display:flex;align-items:center;gap:10px}
+#desk19 input[type=checkbox]{width:20px;height:20px;flex:none;accent-color:var(--ds-ink-2)}
+#desk19 .step19 select{font:inherit;background:var(--ds-field);color:inherit;border:1px solid var(--rule);border-radius:8px;padding:6px}
+#desk19 .kitPanel{display:block;overflow-wrap:anywhere}
+#desk19 .kitButtons{margin-top:12px;max-width:100%}
+#desk19 .kitPanel .u004-btn{background:var(--ink);color:var(--ds-app);padding:0}
+#desk19 .kitPanel .u004-file{display:none}
+#desk19 [hidden]{display:none!important}
+#desk19 #prepMsg{color:var(--sub);font-size:15px}
+#prepStandby label{margin-top:10px}
+[data-winter] .prompt19{margin:16px 0 0;padding:16px 0;border-top:1px solid var(--ds-line-strong);font-size:18px;line-height:1.55;overflow-wrap:anywhere}
+[data-winter] .prompt19 p{margin:8px 0 12px;color:var(--ds-ink-2)}
+#labPrompt19{margin:auto;padding:24px;width:min(600px,92vw);max-height:85dvh;border-radius:16px;border:1px solid var(--ds-line-strong);background:var(--ds-raise);color:var(--ds-ink)}
+#labPrompt19::backdrop{background:rgb(0 0 0 / .55)}
+#labPrompt19 .prompt19{margin:0;padding:0;border:0;white-space:pre-line}
+#labPrompt19 button{font:inherit;padding:10px 14px;color:var(--ds-ink);background:var(--ds-selected);border:1px solid var(--ds-line-strong);border-radius:10px}
+#labPrompt19 .prompt19 button{background:var(--ds-ink);color:var(--ds-app);float:left;margin-right:10px}
+@media(max-width:600px){
+ #focusFoot #focusStatus{position:absolute;clip-path:inset(50%)}
+ #app #focusFoot button{font-size:14px;padding:6px}
+ #desk19 .step19 summary{font-size:17px;gap:8px}
+ #desk19 .kitPanel .u004{max-width:100%}
+ #desk19 #prepStandby label{align-items:flex-start}
+}

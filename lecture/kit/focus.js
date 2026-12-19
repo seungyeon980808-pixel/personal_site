@@ -39,8 +39,18 @@ const focus19=(()=>{
   document.body.classList.add('focus19')
   if(!$('focusBar')){
    $('schoolCard').insertAdjacentHTML('afterbegin','<div id="focusBar"><button id="exitFocus">← 강의로 돌아가기</button><span id="focusPlace"></span><span class="clock19"></span><div id="focusTools"></div></div><div id="focusNotice" role="status" hidden></div>')
-   $('schoolCard').insertAdjacentHTML('beforeend','<div id="focusFoot"><button id="retryFocus">다시 체험</button><span id="focusStatus" role="status"></span><button id="finishFocus">체험 완료</button></div>')
+   $('schoolCard').insertAdjacentHTML('beforeend','<div id="focusFoot"><button id="retryFocus">다시 체험</button><button id="showPrompt19">예시 프롬프트</button><span id="focusStatus" role="status"></span><button id="finishFocus">체험 완료</button></div>')
    $('exitFocus').onclick=back
+   $('showPrompt19').onclick=()=>{
+    const dialog=document.createElement('dialog')
+    dialog.id='labPrompt19'
+    const text=lab.codexPrompt19?.()||lab.currentTip()
+    dialog.append(prep19.promptBox(text||lab.currentTitle()+' 원칙에 맞게 내 첫 화면에서 고칠 부분 하나를 제안해 줘.'))
+    dialog.insertAdjacentHTML('beforeend','<button type="button">닫기</button>')
+    dialog.lastElementChild.onclick=()=>dialog.close()
+    dialog.onclose=()=>dialog.remove()
+    document.body.append(dialog);dialog.showModal()
+   }
    $('retryFocus').onclick=()=>{if(active){active.done=false;$('finishFocus').onclick=finish;$('finishFocus').textContent='체험 완료';lab.showExample(active.id,active.basic?practiceSets[n]:null,false);report('active');$('focusStatus').textContent=''}}
    $('finishFocus').onclick=finish
    const tools=$('focusTools')

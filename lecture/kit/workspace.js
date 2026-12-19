@@ -41,14 +41,15 @@ async function kitData(progress){
   if(!blob.size||blob.type.includes('html'))throw Error('asset')
   files.push([name,blob]);progress(files.length*10)
  }
+ if(winter())files.push(['AGENTS.md',new Blob(['# 연수 실습 폴더\n이 폴더 안에서만 작업하세요. 원본 PDF와 마크를 보존하세요. PDF에서 확인한 내용에만 쪽수를 표시하세요. DESIGN.md가 있으면 화면 수정 전에 읽으세요. 공개 배포나 파일 삭제 전에는 먼저 물어보세요.\n'],{type:'text/plain'})])
  return files
 }
 function kitPanel(el,ready){
  const name=kitName()
- el.innerHTML='<section class="kitPanel"><div><b>'+esc(name)+'</b><p>가이드북 PDF · 교육청 로고 · AI 생성 마크'+(logo?' · 학교 교표':'')+'</p><small id="kitReport" role="status"></small></div><div class="kitButtons">'+kitButton+'<button id="kitZip" type="button">ZIP으로 받기</button></div></section>'
- const wrap=el.querySelector('.u004'),main=wrap.querySelector('button'),zip=$('kitZip'),status=$('kitReport')
+ el.innerHTML='<section class="kitPanel"><div><b>'+esc(name)+'</b><p>가이드북 PDF · 교육청 로고 · AI 생성 마크 · AGENTS.md'+(logo?' · 학교 교표':'')+'</p><small id="kitReport" role="status"></small></div><div class="kitButtons">'+kitButton+'<button id="kitZip" type="button">ZIP으로 받기</button></div></section>'
+ const wrap=el.querySelector('.u004'),main=wrap.querySelector('button'),zip=el.querySelector('#kitZip'),status=el.querySelector('#kitReport')
  const direct=hasPicker()
- if(!direct){zip.hidden=true;main.querySelector('b').textContent='작업 폴더 ZIP 받기'}
+ if(!direct){zip.hidden=true;main.setAttribute('aria-label','작업 폴더 ZIP 받기');main.querySelector('b').textContent='작업 폴더 ZIP 받기'}
  status.textContent=direct?'저장할 위치를 선택하세요. 바탕화면이 차단되면 다른 폴더를 선택하세요.':'ZIP을 바탕화면에 풀고 DESIGN.md는 이 폴더로 옮겨 주세요.'
  async function make(asZip){
   if(main.disabled)return
@@ -78,7 +79,7 @@ function kitPanel(el,ready){
    progress(100);wrap.dataset.state='fold'
    main.querySelector('.u004-ok span').textContent=asZip?'ZIP 다운로드':'폴더 준비 완료'
    setTimeout(()=>wrap.dataset.state='done',450)
-   if(el.isConnected)ready()
+   if(el.isConnected)ready(asZip)
   }catch(e){
    wrap.dataset.state='idle'
    status.textContent=e.name==='AbortError'?'저장을 취소했습니다.':'저장하지 못했습니다. 다른 위치를 선택하거나 ZIP으로 받아 주세요.'

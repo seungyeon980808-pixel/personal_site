@@ -272,7 +272,9 @@ service cloud.firestore {
           return trainingGuest() && request.auth.uid == id && activeTraining(roomData()) && roomData().run == run;
         }
         function valid(p) {
-          return p.keys().hasOnly(['name','school','done','help','replies','seen','present','step','setup'])
+          return p.keys().hasOnly(['name','school','done','help','replies','seen','present','step','setup','prep19'])
+            && (!('prep19' in p) || (code == '1219' && p.prep19 is list && p.prep19.size() <= 5
+              && p.prep19.hasOnly([0,1,2,3,4]) && p.prep19.toSet().size() == p.prep19.size()))
             && p.get('setup',[]) is list && p.get('setup',[]).size() <= 4
             && p.get('setup',[]).hasOnly([0,1,2,3])
             && p.get('setup',[]).toSet().size() == p.get('setup',[]).size()
