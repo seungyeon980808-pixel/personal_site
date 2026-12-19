@@ -124,9 +124,10 @@ async function openEditor(){
     items['e'+i]={scene,exercise:i,base}
     pick.add(new Option('　↳ '+title,'e'+i));used.add(i)
    }
-   teachingOrder.forEach(scene=>{
+   const order=designNumber==='1219'?[1,0,...teachingOrder.slice(2)]:teachingOrder
+   order.forEach(scene=>{
     const [title,heading,lead,note,action]=designNumber==='1219'?lesson19(scene):schoolPlan[scene]
-    const prefix=String(displayNumber(scene)).padStart(2,'0')+'　',key='s'+scene
+    const prefix=String(displayNumber(scene,designNumber==='1219')).padStart(2,'0')+'　',key='s'+scene
     const base=typeof action==='number'?{title,note}:{title,heading,lead,note}
     if(typeof action==='string')base.prompt=action
     items[key]={scene,base,prefix}
@@ -143,7 +144,7 @@ async function openEditor(){
 if(editingPreview)window.previewLesson=(scene,exercise)=>{
  $('app').classList.add('side-off');$('work').classList.add('panel-off')
  n=scene;part={scene,index:0};menu()
- $('foot').textContent=(displayNumber(scene))+' / '+stages.length
+ $('foot').textContent=(displayNumber(scene))+' / '+(stages.length+(winter()?2:0))
  if(exercise!=null){openLab(exercise,false);$('backLesson')?.remove()}
  else teach()
 }

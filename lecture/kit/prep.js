@@ -47,12 +47,18 @@ const prep19=(()=>{
    (started?'<p>강의 공개 중</p>':'<p>준비 완료 또는 건너뛰기를 선택한 분은 첫 장면으로 이동합니다. 준비 중인 분은 계속 작업할 수 있습니다.</p><button class="solid" data-action="start19">강의 일괄 시작</button>')+'</section>'
  }
  function waiting(){return !!$('prepWait')?.checked}
- function unlock(panel,started){
-  panel.querySelector('[data-action=close]').hidden=!started
-  if(!$('prepNext'))return
-  $('prepNext').hidden=!started
-  $('prepStandby').hidden=started
-  $('prepNext').textContent=$('prepNext').dataset.ready==='true'?'준비 완료 →':'준비 건너뛰고 강의 보기'
+ const labels=['연수실 접속','AI 도구 준비','실습 폴더 준비']
+ let pending=0
+ const current=()=>$('job')?.querySelector('.prepBoard19')
+ const position=()=>Number(current()?.dataset.page||0)
+ function refresh(){current()?.refresh?.()}
+ function jump(index){
+  if(!$('board').hidden||screenMode)return
+  $('layout').className='';reflectPanels()
+  if(n===1&&current())return current().turn(index)
+  pending=index
+  if(admin)go(1)
+  else{n=1;scene()}
  }
  const entry='https://www.psy.ai.kr/lecture/'
  const joinHelp='연수 코드 <b>1219</b>를 입력하고 학교의 정식 명칭을 검색해 선택하세요. 이름을 적고 <b>등록 정보 확인</b>을 누른 뒤 학교와 교표를 확인하고 입장하세요.'
@@ -62,22 +68,22 @@ const prep19=(()=>{
  const folderTree=()=>'<div class="tree19"><b>'+esc(admin?'1219(토)_서울특별시교육청디자인연수_대왕중_박승연':kitName())+'</b>'+
   kitFiles.map(([name])=>'<span>'+esc(name)+'</span>').join('')+'<span>학교_교표.png (선택)</span><span>AGENTS.md</span></div>'
  const tools=[
-  {name:'Codex',hint:'강사 시연 따라가기',url:'https://chatgpt.com/download/',app:'ChatGPT',account:'ChatGPT',
+  {name:'Codex',label:'ChatGPT',hint:'강사와 같은 도구입니다. ChatGPT 앱에서 Codex를 여세요.',url:'https://chatgpt.com/download/',app:'ChatGPT',account:'ChatGPT',
    open:'프로젝트 추가 → 로컬 폴더 열기'},
-  {name:'Claude Code',hint:'파일 변경 내역 검토',url:'https://claude.com/download',app:'Claude',account:'Claude',
+  {name:'Claude Code',label:'Claude',hint:'Claude 앱에서 Code 탭을 여세요. 사용 가능한 요금제가 필요합니다.',url:'https://claude.com/download',app:'Claude',account:'Claude',
    open:'Code 탭 → 로컬 환경 → 폴더 선택'},
-  {name:'Gemini',hint:'브라우저에서 테스트',url:'https://antigravity.google/download/',app:'Antigravity IDE',account:'Google',
+  {name:'Gemini',label:'Gemini',hint:'Antigravity에서 Gemini를 선택하세요.',url:'https://antigravity.google/download/',app:'Antigravity IDE',account:'Google',
    open:'Antigravity IDE → File → Open Folder → Agent에서 Gemini 선택'}
  ]
  const copyBtn=(value,label)=>`<button type="button" class="copy19" data-copy="${value}" aria-label="${label} 복사" title="${label} 복사"><svg aria-hidden="true" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2"><rect x="8" y="8" width="12" height="13" rx="2"/><path d="M4 16V5q0-2 2-2h10"/></svg></button>`
  function guide(t,j){
   t.querySelector('.talkBody>h1').hidden=true
   t.querySelector('.talkBody>p').hidden=true
-  show(j,admin||screenMode,true)
+  show(j,admin||screenMode)
  }
- function show(el,teacher,inline=false){
+ function show(el,teacher){
   const live=!teacher&&!practice&&!trial&&!localReview
-  const modal=!inline
+
   const key='agent19-'+(activeRoom?.run||'preview')
   let selected=Number(recall(key))||0
   if(!tools[selected])selected=0
@@ -106,24 +112,39 @@ const prep19=(()=>{
     <details class="access19"><summary>접속 방법</summary>Wi-Fi 메뉴에서 위 네트워크를 선택하고 비밀번호를 입력하세요. ${joinHelp}</details>
    </section>
    <section class="page19" hidden>
-    <h2>AI 코딩 도구 선택</h2>
-    <div class="agentTabs">${tools.map((tool,i)=>`<button data-tool="${i}">${tool.name}<span>${tool.hint}</span></button>`).join('')}</div>
+    <h2>평소 어떤 AI를 쓰시나요?</h2>
+    <div class="agentTabs">${tools.map((tool,i)=>`<button data-tool="${i}">${tool.label}</button>`).join('')}</div>
+    <div class="why19" aria-live="polite">
+     <strong>“이 PDF로 검색 사이트를 만들어 줘.”</strong>
+     <div><b>일반 채팅</b><span>답변으로 받은 코드를 직접 파일에 옮겨요.</span></div>
+     <div><b class="agentName"></b><span>허용한 폴더에서 PDF를 읽고 사이트 파일을 만들고 수정해요.</span></div>
+    </div>
     <div class="installInfo">
      <select aria-label="실습 운영체제"><option>Windows</option><option>Mac</option><option>기타</option></select>
      <a class="install19" target="_blank" rel="noopener noreferrer"></a>
     </div>
-    <p class="installText"></p>
-    <div class="checks19">${tick(1,'설치 완료')}${tick(0,'로그인 완료')}</div>
-    <details><summary>로그인 도움말</summary>이미 설치했다면 로그인만 확인하세요. 계정과 요금제에 따라 이용 권한이 다릅니다. 사이트를 배포할 때는 <a href="https://github.com/login" target="_blank" rel="noopener">GitHub 계정 ↗</a>도 필요합니다.</details>
+    <div class="agentHint"></div>
+    <div class="checks19">${tick(1,'설치하고 로그인했어요')}</div>
+    <details><summary>설치와 로그인 방법</summary><div class="installText"></div>이미 설치했다면 로그인만 확인하세요. 계정과 요금제에 따라 이용 권한이 다릅니다. 사이트를 배포할 때는 <a href="https://github.com/login" target="_blank" rel="noopener">GitHub 계정 ↗</a>도 필요합니다.</details>
    </section>
    <section class="page19" hidden>
-    <h2>실습 폴더 연결</h2>
-    <p class="missing19">이전 단계에서 설치와 로그인을 체크하면 폴더 연결을 확인할 수 있습니다.</p>
-    <div class="files19"></div>
-    <div class="open19"></div>
-    <details><summary>저장 · 압축 풀기 · 폴더 선택 방법</summary>${folderHelp}바탕화면에서 아래 파일이 바로 보이는 폴더를 선택하세요. 폴더가 겹쳐 있으면 안쪽을 여세요.${folderTree()}이 폴더에서 새 대화를 시작하세요. DESIGN.md도 여기에 저장합니다.</details>
-    <div class="checks19">${tick(2,'자료 저장')}${tick(3,'폴더 연결')}<button class="test19" aria-expanded="false">연결 테스트</button></div>
-    <section class="verify19" hidden><b></b><div></div>응답에 내 폴더 이름과 ‘AI·에듀테크 공교육 도입 및 활용 가이드라인’이 보이면 체크하세요.${tick(4,'폴더 이름과 PDF 제목을 확인했습니다')}</section>
+    <h2>실습 폴더 준비</h2>
+    <div class="tasks19">
+     <details open><summary>01　자료 받기</summary>
+      <div class="files19"></div>
+      <details><summary>저장 및 압축 풀기 방법</summary>${folderHelp}</details>
+      ${tick(2,'바탕화면에 폴더를 준비했어요')}
+     </details>
+     <details><summary>02　폴더 열기</summary>
+      <div class="open19"></div>
+      <details><summary>어떤 폴더를 열까요?</summary>PDF가 바로 보이는 폴더를 선택하세요. DESIGN.md도 여기에 저장합니다.${folderTree()}</details>
+      <div class="missing19">이전 페이지에서 설치와 로그인을 확인해 주세요.</div>
+      ${tick(3,'실습 폴더를 열었어요')}
+     </details>
+     <details><summary class="test19">03　연결 확인</summary>
+      <section class="verify19"><b></b><div></div>${tick(4,'응답에서 내 폴더 이름과 가이드라인 PDF 제목을 확인했어요')}</section>
+     </details>
+    </div>
    </section>
    <div class="prepActions">
     <button class="back19" hidden>← 이전</button>
@@ -131,26 +152,25 @@ const prep19=(()=>{
     ${live?'<button class="help19">도움 요청</button>':admin&&$('dBar')?'<button class="stats19">준비 현황 보기</button>':''}
     <button class="forward19">다음 →</button>
     <div class="finish19" hidden>
-     ${modal&&!teacher?'<button class="solid" id="prepNext" data-action="home" hidden></button>':!screenMode?'<button class="solid" data-next>강사 소개 →</button>':''}
+     ${!screenMode?'<button class="solid" data-next>강사 소개 →</button>':''}
     </div>
    </div>
-   ${modal&&!teacher?'<div class="waiting19" hidden><div id="prepStandby">강사가 시작할 때까지 기다려 주세요.<label><input type="checkbox" id="prepWait"> 시작할 때 자동 입장하기</label></div></div>':''}`
+   ${live?'<div class="waiting19" hidden><label><input type="checkbox" id="prepWait"> 강사가 시작할 때 자동 입장</label></div>':''}`
   el.replaceChildren(root)
-  // Refresh the underlying scene after the same checklist was used in the dialog.
-  if(modal&&$('desk19'))$('desk19').onclose=()=>{
-   const board=$('job')?.querySelector('.prepBoard19')
-   if(n===1&&board){
-    const previous=board.dataset.page
-    guide($('talk'),$('job'))
-    if(previous)$('job').querySelector('.prepBoard19').turn(Number(previous))
-   }
+  const tasks=all('.tasks19>details')
+  function unfold(i){
+   tasks.forEach((task,k)=>task.open=k===i)
   }
+  tasks.forEach((task,i)=>task.ontoggle=()=>{if(task.open)unfold(i)})
+  unfold(!values.has(2)?0:!values.has(3)?1:2)
   const msg=text=>find('.msg19').textContent=text
   const os=find('select')
   os.value=/Windows/.test(navigator.userAgent)?'Windows':/Macintosh/.test(navigator.userAgent)&&navigator.maxTouchPoints<2?'Mac':'기타'
   function instructions(){
    const tool=tools[selected]
    const setup={Mac:'Mac용 설치 파일을 열고 응용 프로그램에 설치하세요.',Windows:'Windows용 설치 파일 또는 Microsoft Store에서 설치한 뒤 시작 메뉴에서 실행하세요.',기타:'Windows 또는 Mac 실습 컴퓨터에서 설치하세요.'}
+   find('.agentName').textContent=tool.name+' · 코딩 에이전트'
+   find('.agentHint').textContent=tool.hint
    find('.install19').textContent=tool.app+' 다운로드 ↗'
    find('.install19').href=tool.url
    find('.installText').textContent=setup[os.value]+' '+tool.account+' 계정으로 로그인하세요.'
@@ -168,17 +188,20 @@ const prep19=(()=>{
    find('.back19').hidden=page===0
    find('.forward19').hidden=page===2
    find('.finish19').hidden=page!==2
-   if(find('.waiting19'))find('.waiting19').hidden=page!==2
-   if(inline&&admin){
+   if(admin){
     updateCue('실습 준비 '+(page+1)+' / 3',['접속 주소와 연수 번호를 화면에 띄워 주세요.','강사 시연은 Codex로 진행합니다. 각자 쓰는 도구 한 개만 설치합니다.','폴더 이름과 PDF 제목을 확인한 뒤 준비 현황에서 강의를 시작하세요.'][page])
     window.broadcastExercise?.({scene:1,index:page,rev:st.rev})
    }
-   if(inline&&$('foot')?.querySelector('button'))$('foot').querySelector('button').disabled=page===0
+   refresh()
    root.closest('dialog,#talk').scrollTop=0
    msg('')
    return true
   }
-  root.advance=direction=>busy||turn(page+direction)
+  root.advance=direction=>{
+   if(busy||turn(page+direction))return true
+   if(direction>0&&page===2&&!screenMode&&!find('[data-next]').hidden)find('[data-next]').click()
+   return true
+  }
   root.turn=turn
   find('.back19').onclick=()=>turn(page-1)
   find('.forward19').onclick=()=>turn(page+1)
@@ -193,22 +216,37 @@ const prep19=(()=>{
   function paint(){
    const complete=done(0,1,2,3,4)
    all('[data-tool],.forward19,.back19,.finish19 button').forEach(b=>b.disabled=busy)
-   find('.test19').disabled=busy
+
    find('.open19').title=done(0,1)?'':'이전 단계에서 설치와 로그인을 확인해 주세요.'
    find('.missing19').hidden=done(0,1)
    for(const b of all('[data-check19]')){
     const i=Number(b.dataset.check19)
-    if(Number.isInteger(i))b.checked=values.has(i)
+    if(Number.isInteger(i))b.checked=i===1?done(0,1):values.has(i)
     b.disabled=busy||(i===3&&!done(0,1,2))||(i===4&&!done(0,1,2,3))
    }
-   if(modal&&!teacher){
-    find('#prepNext').dataset.ready=String(complete)
-    if(!autoChosen)find('#prepWait').checked=complete
-    unlock($('desk19'),!$('desk19').querySelector('[data-action=close]').hidden)
-   }
-   if(find('[data-next]'))find('[data-next]').hidden=live&&!st.free
+   if(live&&!autoChosen)find('#prepWait').checked=complete
+   refresh()
   }
-  if(modal&&!teacher)find('#prepNext').onclick=e=>{e.currentTarget.dataset.action=st.free&&[0,1].includes(n)?'go:0':'home'}
+  root.refresh=()=>{
+   for(const b of document.querySelectorAll('#nav [data-prep-page]')){
+    const on=Number(b.dataset.prepPage)===page
+    b.classList.toggle('on',on);b.setAttribute('aria-current',on?'step':'false')
+   }
+   const foot=$('foot')
+   if(foot?.querySelector('b')){
+    foot.querySelector('b').textContent=(page+1)+' / 40'
+    foot.querySelector('button').disabled=page===0
+   }
+   const active=$('nav')?.querySelector('[data-prep-page].on')
+   if(active)revealItem($('nav'),active)
+   const waiting=live&&(!studio19.started()||!st.free&&st.n===1)
+   if(live)find('.waiting19').hidden=page!==2||!waiting
+   const next=find('[data-next]')
+   if(next){
+    next.hidden=waiting
+    next.textContent=live&&!st.free?'강사 위치로 →':admin&&$('dBar')&&!studio19.started()?'강의 시작 →':'강사 소개 →'
+   }
+  }
   if(find('#prepWait'))find('#prepWait').onchange=()=>{autoChosen=true}
   async function update(next,agent=selected){
    if(busy)return
@@ -216,6 +254,9 @@ const prep19=(()=>{
    const ok=!live||await sync({prep19:[...next]})
    busy=false
    if(ok){
+    const opened=[2,3].find(i=>!values.has(i)&&next.has(i))
+    if(opened)unfold(opened-1)
+    if(selected!==agent)unfold(next.has(2)?1:0)
     values=next;selected=agent;remember(key,String(agent))
     if(live)me.prep19=[...next]
     instructions();msg('')
@@ -225,6 +266,7 @@ const prep19=(()=>{
   for(const b of all('[data-check19]'))b.onchange=()=>{
    const i=Number(b.dataset.check19)
    const next=new Set(values)
+   if(i===1){if(b.checked)next.add(0);else next.delete(0)}
    if(b.checked)next.add(i)
    else{next.delete(i);if(i<4){next.delete(3);next.delete(4)}}
    update(next)
@@ -234,30 +276,30 @@ const prep19=(()=>{
    const i=Number(b.dataset.tool)
    // Switching agents preserves the downloaded materials, not login or verification.
    if(i!==selected)update(new Set(done(2)?[2]:[]),i)
-   find('.verify19').hidden=true;find('.test19').setAttribute('aria-expanded','false')
+
   }
   for(const b of all('[data-copy]'))b.onclick=async()=>{
    try{await navigator.clipboard.writeText(b.dataset.copy);msg('복사했습니다.')}
    catch{window.prompt('직접 복사하세요.',b.dataset.copy)}
   }
   if(find('.stats19'))find('.stats19').onclick=()=>studio19.open()
-  if(find('[data-next]'))find('[data-next]').onclick=()=>{if(modal)$('desk19').close();go(0)}
+  if(find('[data-next]'))find('[data-next]').onclick=()=>{
+   if(busy)return
+   if(admin&&$('dBar')&&!studio19.started())studio19.start().catch(()=>toast('강의 시작에 실패했습니다. 다시 시도하세요.'))
+   else if(live)studio19.join()
+   else go(0)
+  }
   if(live)find('.help19').onclick=async()=>{
    const step=(page===1?[1,0]:[2,3,4]).find(i=>!done(i))
    msg(await sync({help:page===0?'실습 준비 · 와이파이와 접속':('실습 준비 · '+tools[selected].name+' · '+(steps[step]||'연결 확인'))})?'도움 요청 전송됨':'다시 요청해 주세요.')
   }
-  find('.test19').onclick=e=>{
-   const v=find('.verify19')
-   v.hidden=!v.hidden;e.currentTarget.setAttribute('aria-expanded',!v.hidden)
-   msg(!v.hidden&&!done(0,1,2,3)?'설치부터 폴더 연결까지 먼저 체크하세요.':'')
-   if(!v.hidden)v.scrollIntoView({block:'nearest'})
-  }
   kitPanel(find('.files19'),zip=>{if(!zip&&!busy)update(new Set([...values,2]))})
   find('.kitPanel p').textContent='가이드북 PDF · 교육청 로고 · AI 생성 마크'+(logo?' · 교표':'')
   find('.kitPanel small').textContent=hasPicker()?'저장 위치로 바탕화면을 선택하세요.':'ZIP을 바탕화면에 풀어 주세요.'
-  if(inline)for(const node of all('.files19 [id]'))node.id+='Inline'
+  for(const node of all('.files19 [id]'))node.id+='Inline'
   instructions();paint()
-  turn(inline&&screenMode&&sharedPart?.scene===1&&sharedPart.rev===st.rev?sharedPart.index:0)
+  turn(screenMode&&sharedPart?.scene===1&&sharedPart.rev===st.rev?sharedPart.index:pending)
+  pending=0
  }
- return {guide,show,dashboard,waiting,unlock,example,promptBox}
+ return {guide,labels,position,refresh,jump,dashboard,waiting,example,promptBox}
 })()

@@ -195,6 +195,7 @@ function advanceStage(direction){
  }
  const target=course.design?teachingOrder[teachingOrder.indexOf(n)+direction]:n+direction
  if(target==null)return
+ if(winter()&&target===1&&direction<0)return prep19.jump(2)
  if(course.design&&typeof multiSlides!=='undefined'&&multiSlides[target])part={scene:target,index:direction<0?multiSlides[target].length-1:0}
  if(course.design&&practiceSets[target]&&(admin||st.free)&&$('board').hidden){
   const hasOv=typeof partOverviews!=='undefined'&&!!partOverviews[target]
@@ -413,7 +414,7 @@ function teach(){
    <div class="baCol muted"><small>관찰 중 멈춘 곳</small><strong>${esc(stop||recall(3)||'검색을 시작할 때 어디서 망설였나요?')}</strong></div>
    <div class="baCol"><small>수정 후 달라진 행동</small><strong>${esc(recall(31)||'같은 과제를 다시 했을 때 무엇이 달라졌나요?')}</strong></div>
   </div>`
-  if(recall('mdDraft'))j.insertAdjacentHTML('beforeend','<details><summary>22번에서 작성한 기준 보기</summary><blockquote style="white-space:pre-wrap">'+esc(recall('mdDraft'))+'</blockquote></details>')
+  if(recall('mdDraft'))j.insertAdjacentHTML('beforeend','<details><summary>24번에서 작성한 기준 보기</summary><blockquote style="white-space:pre-wrap">'+esc(recall('mdDraft'))+'</blockquote></details>')
  }
  if(n===27)j.innerHTML='<ol class="deploySteps"><li><b>파일 모으기</b><span>작업 폴더에 index.html과 사용한 자료 파일을 모읍니다.</span></li><li><b>GitHub Pages 설정</b><span>공개 저장소에 올리고 Settings → Pages에서 배포 브랜치를 지정합니다.</span></li><li><b>외부 기기 확인</b><span>생성된 주소를 휴대폰에서 직접 열어 봅니다.</span></li></ol>'+resource('GitHub Pages 안내','https://docs.github.com/ko/pages')
  if(n===28){

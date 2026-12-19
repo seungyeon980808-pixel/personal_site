@@ -9,7 +9,11 @@ const studio19=(()=>{
  const rows=(a,fn)=>a.map(fn).join('')
  const read=(key,fallback)=>{try{return JSON.parse(recall(key))??fallback}catch{return fallback}}
  function open(key='home',id=''){
-  if(!admin&&(!loaded||!session.started19))key='prep'
+  if(key==='prep'||(!admin&&(!loaded||!session.started19))){
+   panel.close()
+   prep19.jump(0)
+   return
+  }
   view=key;selected=id
   if(!panel.open)panel.showModal()
   panel.scrollTop=0;draw()
@@ -23,14 +27,14 @@ const studio19=(()=>{
   const next=st.free&&teachingOrder.includes(last)?last:st.n
   return '<small>나의 연수 · '+esc(me.school)+'</small><h2>'+esc(me.name)+' 선생님, 반갑습니다.</h2>'+
    '<div class="dHero"><div><small>'+(!st.free?'강사와 함께':displayNumber(next)+'번째 장면')+'</small><h3>'+esc(deck[next].title)+'</h3></div>'+button('go:'+next,!st.free?'강사 따라가기 →':last||me.done.length?'이어서 학습하기 →':'강의 시작하기 →',true)+'</div>'+
-   '<div class="dRow"><strong>학습 진도</strong><span>'+me.done.length+' / 38 완료</span></div>'+meter(me.done.length,38)+
+   '<div class="dRow"><strong>학습 진도</strong><span>'+me.done.length+' / 38 활동 완료</span></div>'+meter(me.done.length,38)+
    rows(chapters,([a,b,title])=>{const set=teachingOrder.slice(a,b),count=set.filter(i=>me.done.includes(i)).length
     return '<div class="dRow"><b>'+title+'</b><span>'+count+' / '+set.length+'</span>'+(st.free?button('go:'+(set.find(i=>!me.done.includes(i))??set[0]),count===set.length?'다시 보기':'열기'):'')+'</div>'})+
    '<div class="dActions">'+(st.free?button('prep','실습 준비'):'')+button('design','내 디자인')+button('vault','결과물 보관함')+button('gallery','작품 전시')+'</div>'
  }
  function dashboard(){
   let online=people.filter(x=>x.online),done=online.filter(x=>x.done.includes(n)),help=people.filter(x=>x.help)
-  return '<small>강사 전용 · '+displayNumber(n)+' / 38</small><h2>'+esc(deck[n].title)+'</h2>'+
+  return '<small>강사 전용 · '+displayNumber(n)+' / 40</small><h2>'+esc(deck[n].title)+'</h2>'+
    '<div class="dRow"><strong>접속 '+online.length+'명</strong><b>완료 '+done.length+'명</b><span>진행 중 '+(online.length-done.length)+'명</span></div>'+meter(done.length,online.length)+
    prep19.dashboard(people,session.started19)+
    '<form id="time19" class="dActions"><label>실습 시간 <input name="minutes" type="number" min="1" max="120" value="5" required> 분</label><button class="solid">타이머 시작</button>'+button('stop','종료')+'</form>'+
@@ -70,7 +74,7 @@ const studio19=(()=>{
   if(!panel?.open)return
   const closed=!admin&&(!loaded||!session.started19)
   panel.querySelector('[data-action=close]').hidden=closed
-  if(view==='prep')return prep19.show(panel.querySelector('.dBody'),admin)
+
   panel.querySelector('.dBody').innerHTML=({home:admin?dashboard:home,gallery,publish,work:detail,vault})[view]()
   tick();focus19.totals()
  }
@@ -147,11 +151,11 @@ const studio19=(()=>{
   off.push(F.onSnapshot(settings,s=>{
    const old=session.frozen,was=session.started19,initial=!loaded
    session=s.data()||{};loaded=true;tick();lockForm()
-   if(!screenMode&&!admin&&view==='prep'){
+   if(!screenMode&&!admin){
     if(initial&&session.started19&&new URLSearchParams(location.search).has('gallery'))open('gallery')
-    else if(!initial&&!was&&session.started19&&prep19.waiting())panel.close()
-    else prep19.unlock(panel,!!session.started19)
+    else if(!initial&&!was&&session.started19&&prep19.waiting())join()
    }
+   prep19.refresh()
    if(admin&&view==='home')draw()
    if(old!==session.frozen&&['gallery','publish','work'].includes(view)){if(session.frozen&&view==='publish')view='gallery';draw()}
   },error))
@@ -162,7 +166,12 @@ const studio19=(()=>{
    if(view==='work'&&panel.open&&$('comments19')&&key==='feedback')$('comments19').innerHTML=comments()
    else if(view==='gallery'||view==='work'&&key==='works')draw()
   },error))
-  if(!admin)open('prep')
+
+ }
+ function join(){
+  if(!session.started19||admin||screenMode)return
+  n=st.free?0:st.n
+  scene()
  }
  function lockForm(){
   const f=$('private19')
@@ -173,7 +182,7 @@ const studio19=(()=>{
  function sceneChanged(){
   lockForm()
   if(!$('dBar'))return
-  $('dLocation').innerHTML=!admin&&!screenMode&&st.free&&n!==st.n?button('go:'+st.n,'강사 위치로 · '+displayNumber(st.n)):esc(chapters.find(([a,b])=>a<=displayNumber(n)-1&&displayNumber(n)<=b)[2])
+  $('dLocation').innerHTML=!admin&&!screenMode&&st.free&&n!==st.n?button('go:'+st.n,'강사 위치로 · '+displayNumber(st.n)):esc(chapters.find(([a,b])=>a<=teachingOrder.indexOf(n)&&teachingOrder.indexOf(n)<b)[2])
   if(!admin&&!screenMode&&ready&&!panel.open)remember('resume',n)
   ready=true
   if(view==='home')draw()
@@ -227,5 +236,5 @@ const studio19=(()=>{
   }
   return md+render()
  }
- return {mount,lockForm,locked:()=>!!session.frozen,compare,preview,open,record,sceneChanged,roster(list){people=list;if(view==='home'&&panel?.open&&document.activeElement?.tagName!=='INPUT')draw()}}
+ return {mount,join,started:()=>!!session.started19,start:()=>action("start19"),lockForm,locked:()=>!!session.frozen,compare,preview,open,record,sceneChanged,roster(list){people=list;if(view==='home'&&panel?.open&&document.activeElement?.tagName!=='INPUT')draw()}}
 })()

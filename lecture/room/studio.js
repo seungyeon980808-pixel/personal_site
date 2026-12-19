@@ -24,6 +24,7 @@ function menu(){
  const curPos=course.design?teachingOrder.indexOf(n):n
  function group([a,b,title]){
   const content=(course.design?teachingOrder:stages.map((_,i)=>i)).slice(a,b).map((i,j)=>{
+   if(winter()&&i===1)return prep19.labels.map((name,k)=>`<button class="nav" data-prep-page="${k}" onclick="prep19.jump(${k})"><span class=num>0${k+1}</span><span class=lab>${name}</span></button>`).join('')
    const t=stages[i]
    const label=course.design&&({7:'디자인과 사람',8:'첫 시안과 문제 발견',9:'직접 써 보는 UX',13:'UI와 움직임',17:'내 사이트에 적용',18:'사용자와 기준',22:'화면 수정과 배포',28:'사용성 점검',32:'정리와 공유'})[i]
    const subs=subStepsOf(i)
@@ -32,9 +33,9 @@ function menu(){
    const badge=subs?`<span class="stepCount" data-scene-count="${i}">${i===n&&activeIdx>=0?(activeIdx+1)+'/'+subs.length:subs.length}</span>`:''
    const locked=!admin&&!st.free
    const subHtml=subs&&i===n?`<div class="subSteps" data-scene-subs="${i}">${subs.map((s,idx)=>`<button class="subStep ${idx===activeIdx?'subOn':''}" ${locked&&idx!==activeIdx?'disabled':''} data-sub-raw="${s.raw}" onclick="jumpSubStep(${i},${s.raw})"><span class="subDot"></span><span>${esc(s.label)}</span></button>`).join('')}</div>`:''
-   return `${label?'<div class="unitName">'+label+'</div>':''}<button class="nav ${i===n?'on':''}" ${locked&&i!==n?'disabled':''} onclick="${i===n&&typeof partOverviews!=='undefined'&&partOverviews[i]?'renderPartOverview('+i+')':'go('+i+')'}" aria-current="${i===n?'step':'false'}"><span class=num>${String(a+j+1).padStart(2,'0')}</span><span class=lab>${esc(t)}</span>${badge}<span class=tick data-index="${i}"></span></button>${subHtml}`
+   return `${label?'<div class="unitName">'+label+'</div>':''}<button class="nav ${i===n?'on':''}" ${locked&&i!==n?'disabled':''} onclick="${i===n&&typeof partOverviews!=='undefined'&&partOverviews[i]?'renderPartOverview('+i+')':'go('+i+')'}" aria-current="${i===n?'step':'false'}"><span class=num>${String(winter()?displayNumber(i):a+j+1).padStart(2,'0')}</span><span class=lab>${esc(t)}</span>${badge}<span class=tick data-index="${i}"></span></button>${subHtml}`
   }).join('')
-  return `<details ${a<=curPos&&curPos<b?'open':''}><summary>${title}<small>${b-a}</small></summary>${content}</details>`
+  return `<details ${a<=curPos&&curPos<b?'open':''}><summary>${title}<small>${b-a+(winter()&&a===0?2:0)}</small></summary>${content}</details>`
  }
  $('nav').innerHTML=sections.map(g=>group(g)).join('')
  if(localReview)showNotes()

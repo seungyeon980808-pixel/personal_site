@@ -411,11 +411,17 @@ function scene(){
  if(admin&&course.design&&!$('cue')?.dataset.slideCue)$('cue').textContent=deck[n].customNote||(typeof deck[n].action==='number'&&labRef()?.currentTip?.())||deck[n].note
  $('bar').innerHTML=`<div id=foot></div>${admin?`<div class=pace role=group aria-label="수강생 이동 방식"><button aria-pressed="${!st.free}" title="모든 수강생을 현재 장면으로 모읍니다" onclick="if(st.free)sendStage(n,false)">강사 따라가기</button><button aria-pressed="${st.free}" title="수강생이 각자 장면을 선택합니다" onclick="if(!st.free)sendStage(n,true)">자유 이동</button></div>`:`<b>${st.free?'자유 이동 중':'강사 따라가는 중'}</b>`}`
  const pos=course.design?teachingOrder.indexOf(n):n
- $('foot').innerHTML=admin||st.free?`<button class=line onclick="advanceStage(-1)" ${pos>0?'':'disabled'}>← 이전</button><b>${pos+1} / ${stages.length}</b><button class=green onclick="advanceStage(1)" ${pos<stages.length-1?'':'disabled'}>다음 →</button>`:`진도 ${me?.done.length||0} / ${stages.length}`
+ $('foot').innerHTML=admin||st.free?`<button class=line onclick="advanceStage(-1)" ${pos>0?'':'disabled'}>← 이전</button><b>${winter()?displayNumber(n):pos+1} / ${stages.length+(winter()?2:0)}</b><button class=green onclick="advanceStage(1)" ${pos<stages.length-1?'':'disabled'}>다음 →</button>`:`진도 ${me?.done.length||0} / ${stages.length}`
  if(!admin&&!screenMode)student()
  studio19.sceneChanged()
+ if(winter()&&n===1)prep19.refresh()
 }
-function go(i){if(!$('board').hidden)return toast('결과 공유를 종료한 뒤 이동할 수 있습니다.');if(!admin&&!st.free&&i===n){$('layout').className='';reflectPanels();return}if(i<0||i>=stages.length)return;$('layout').className='';reflectPanels();if(admin)sendStage(i,st.free);else if(st.free){n=i;scene()}}
+function go(i){
+ if(code==='1219'&&$('dBar')&&i!==1&&!studio19.started()&&$('board').hidden){
+  if(!admin&&!screenMode)return toast('강사가 시작하면 강의로 이동합니다.')
+  if(admin&&n===1&&i===0)return studio19.start().catch(()=>toast('강의 시작에 실패했습니다.'))
+ }
+ if(!$('board').hidden)return toast('결과 공유를 종료한 뒤 이동할 수 있습니다.');if(!admin&&!st.free&&i===n){$('layout').className='';reflectPanels();return}if(i<0||i>=stages.length)return;$('layout').className='';reflectPanels();if(admin)sendStage(i,st.free);else if(st.free){n=i;scene()}}
 async function sendStage(i,free){await sync({n:i,free})}
 function student(){
  showSetup()
@@ -467,7 +473,7 @@ function roster(users){
  }
  $('answers').innerHTML=`<div class=between><b>도움 요청 ${helped.length}</b><b>응답 ${answers.length}</b></div>`+[...helped.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${esc(u.help)}</p><button class=line onclick="sync({resolve:'${u.id}'})">해결 완료</button></div>`),...answers.map(u=>`<div class=msg><b>${esc(label(u))}</b><p>${course.design&&n===36&&/^https?:\/\//i.test(u.answer)?resource('제출작 보기',esc(u.answer)):esc(u.answer)}</p></div>`)].join('')
 }
-document.addEventListener('keydown',e=>{if(focus19.blockKey(e)||e.repeat||e.defaultPrevented||e.isComposing||e.target.closest?.('[contenteditable=true],[role=slider],[role=tab],[role=radio]')||!$('board')?.hidden)return;if((admin||st?.free&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advanceStage(e.key==='ArrowRight'?1:-1)}})
+document.addEventListener('keydown',e=>{if(focus19.blockKey(e)||e.repeat||e.defaultPrevented||e.isComposing||e.target.closest?.('[contenteditable=true],[role=slider],[role=tab],[role=radio]')||!$('board')?.hidden)return;if((admin||st?.free&&!screenMode||code==="1219"&&n===1&&!screenMode)&&st&&!e.metaKey&&!e.ctrlKey&&!e.altKey&&!$('box').open&&!['INPUT','TEXTAREA','SELECT'].includes(e.target.tagName)&&['ArrowLeft','ArrowRight'].includes(e.key)){e.preventDefault();advanceStage(e.key==='ArrowRight'?1:-1)}})
 function dress(){
  document.querySelectorAll('button:not(.btn,.nav,.subStep,.ib,.send,.pill,.ibProfile,#viewSwitch,#talk button),a:not(.btn,.nav,.ib,#talk a)').forEach(el=>{
  el.classList.add('btn')

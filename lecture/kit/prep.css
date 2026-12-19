@@ -47,7 +47,7 @@
 :is(#desk19,#app #talk #job) .prepBoard19 .copy19{padding:4px 7px;min-height:0;vertical-align:middle;color:var(--ds-ink-3);border:0!important;box-shadow:none;background:none;margin:0;font-size:16px}
 .prepActions{margin-top:24px}
 .msg19{margin-right:auto;color:var(--ds-ink-2);font-size:16px}
-:is(#desk19,#app #talk #job) .prepBoard19 :is(.prepActions button,.test19,.install19,select,.prompt19 button){margin:0;font-size:17px;font-weight:600;padding:10px 16px;border:var(--rule19);border-radius:10px;color:var(--ds-ink);background:var(--ds-raise);cursor:pointer;text-decoration:none}
+:is(#desk19,#app #talk #job) .prepBoard19 :is(.prepActions button,.install19,select,.prompt19 button){margin:0;font-size:17px;font-weight:600;padding:10px 16px;border:var(--rule19);border-radius:10px;color:var(--ds-ink);background:var(--ds-raise);cursor:pointer;text-decoration:none}
 :is(#desk19,#app #talk #job) .prepBoard19 :is(.forward19,.install19,.finish19 button){background:var(--ds-selected);padding-inline:26px}
 :is(#desk19,#app #talk #job) .prepBoard19 :is(.help19,.stats19,.back19){color:var(--ds-ink-2);border:0!important;background:none;box-shadow:none;padding-inline:4px;font-weight:500}
 :is(#desk19,#app #talk #job) .prepBoard19 details{margin:16px 0 0;padding:0;border:0;font-size:17px}
@@ -74,8 +74,6 @@
 @container(max-width:620px){
  .prepGrid{grid-template-columns:1fr;gap:24px}
  .prepGrid>section+section,.prepGrid>section{padding:0;border:0}
- .agentTabs{display:block}
- :is(#desk19,#app #talk #job) .agentTabs button{display:block;width:100%;padding:10px}
  .prepBoard19 .msg19:empty{display:none}
  .prepActions{justify-content:space-between}
  .prepGrid dt{margin-top:12px}
@@ -94,3 +92,24 @@
 @container(max-width:345px){
  .prepBoard19 .joinGrid dd:first-of-type{padding-bottom:14px}
 }
+#app #talk #job .prepBoard19 .agentTabs button{text-align:center;padding:12px 0;font-size:clamp(16px,2.6cqw,23px)}
+#app #talk #job .prepBoard19[data-page]:not([data-page="0"]) h2{margin-block:2.4cqw;font-size:clamp(30px,4.6cqw,48px)}
+.prepBoard19 .page19{min-height:0}
+.why19{font-size:clamp(18px,2.25cqw,22px);margin-top:18px}
+.why19>div{display:grid;grid-template-columns:30% 1fr;gap:12px;margin-top:10px}
+.why19 span,.agentHint{color:var(--ds-ink-2)}
+.agentHint{margin-top:10px}
+#app #talk #job .prepBoard19 .tasks19>details{margin:0;border-top:var(--rule19);padding-bottom:0}
+#app #talk #job .prepBoard19 .tasks19>details>summary{font-size:clamp(18px,2.5cqw,23px);padding-block:13px;font-weight:620}
+#app #talk #job .prepBoard19 .tasks19>details[open]>summary{color:var(--ds-ink)}
+.tasks19 label,.waiting19 label{display:flex;align-items:center;gap:8px;margin:14px 0;font-size:18px}
+.tasks19 .verify19,.tasks19 .open19{margin-top:0}
+.tasks19 .kitPanel{display:block}
+.tasks19 .kitButtons{margin-top:10px;display:flex;flex-wrap:wrap}
+.tasks19 .u004{max-width:100%}
+#app #talk #job .prepBoard19 .tasks19 .kitPanel p{margin:0}
+@container(max-width:560px){.why19>div{grid-template-columns:1fr;gap:2px}}
+@media(max-width:740px){
+ [data-winter] #app.schoolRoom:has(.prepBoard19) .head #foot{display:none!important}
+}
+#app #talk #job .tasks19 label{display:flex;align-items:center;gap:9px;margin:14px 0;font-size:18px}

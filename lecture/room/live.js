@@ -70,7 +70,7 @@ async function manageCourseRoom(key=new URLSearchParams(location.search).get('co
  <div class="courseNumber"><span>연수 번호</span><strong>${number}</strong></div>
  <h1>${esc(selected.title)}</h1>
  <p class="courseMeta">${esc(selected.org)} · ${selected.sessions}차시</p>
- <div class="courseState">${active?(number==='1219'&&active.free?'자유 입장 · ':'진행 중 · ')+ (selected.design?displayNumber(active.n):active.n+1)+'장 · '+esc(selected.topics[active.n]):'시작 전 · 새 회차는 빈 명단으로 시작합니다.'}</div>
+ <div class="courseState">${active?(number==='1219'&&active.free?'자유 입장 · ':'진행 중 · ')+ (selected.design?displayNumber(active.n,number==='1219'):active.n+1)+'장 · '+esc(selected.topics[active.n]):'시작 전 · 새 회차는 빈 명단으로 시작합니다.'}</div>
  <button id="openCourse" class="green full">${active?'강의 이어가기':'연수 시작'}</button>
  <button id="shareCourse" class="full space">수강생 초대 링크 복사</button>
  <button class="btn gh full space" onclick="logout()">로그아웃</button></div>`)
@@ -108,7 +108,7 @@ async function currentRooms(exclude=''){
  return result.sort((a,b)=>b.count-a.count||b.started-a.started)
 }
 function roomLink(r){
- return `<a class="roomChoice" target="_top" href="?teacher&room=${r.code}"><span><b>${r.code}</b> · 등록 ${r.count}명<small>${catalog[r.course]?.design?displayNumber(r.n):r.n+1}장 · ${esc(catalog[r.course]?.topics[r.n]||'')}</small></span><span>입장 →</span></a>`
+ return `<a class="roomChoice" target="_top" href="?teacher&room=${r.code}"><span><b>${r.code}</b> · 등록 ${r.count}명<small>${catalog[r.course]?.design?displayNumber(r.n,r.code==='1219'):r.n+1}장 · ${esc(catalog[r.course]?.topics[r.n]||'')}</small></span><span>입장 →</span></a>`
 }
 async function otherRooms(target){
  try{
@@ -186,7 +186,10 @@ function connect(){
   }
   if(first||force){
    if($('box').open&&$('box').querySelector('.dict'))$('box').close()
-   if(first||admin||screenMode||!st.free)n=st.n
+   if(code==='1219'&&!admin&&!screenMode&&(first||n===1)){
+    // Keep unfinished preparation on screen until the participant joins.
+    n=!first&&studio19.started()&&prep19.waiting()&&!st.free?st.n:1
+   }else if(first||admin||screenMode||!st.free)n=st.n
    scene()
    if(admin){renderList();publishTrial();drawTrial()}
   }else if(!admin&&!screenMode)student()
